@@ -141,7 +141,7 @@ Versi terkunci: AGP 8.5.2 · Kotlin 1.9.24 · Gradle 8.9 · compileSdk/targetSdk
 1. Salin file `dist/VidPrompt-1.0.2-release.apk` ke HP Android (8.0 / API 26 ke atas).
 2. Buka file itu dari File Manager / browser unduhan HP.
 3. Bila diminta, izinkan **“Instal aplikasi tidak dikenal”** untuk aplikasi yang dipakai membuka file (hanya untuk instalasi ini).
-4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon hijau teal dengan kartu putih & segitiga teal).
+4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon teal dengan balon bicara putih berisi simbol prompt `>_`).
 5. Update berikutnya: pasang APK baru di atas yang lama (tanda tangan sama) — data tetap ada.
 
 ## 7. Backup tanpa coding
@@ -175,6 +175,11 @@ Ringkas: **17/17** uji logika inti lolos; **118/118** asersi UI lolos (HP 360×7
 ## 8b. Known issues & roadmap
 
 Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`). Putaran 3 (2026-12-02): `DESIGN.md` pemilik diverifikasi Playwright lalu diterapkan (ROADMAP §3b, DES-01…DES-12; keputusan T-14: tema terang + satu blok `night` pada sidebar). Masih ditunggu dari pemilik: T-17 (kepadatan header mobile) dan BARU-03 (`aria-live`).
+
+## 8c. Kredit & lisensi pihak ketiga
+
+- Ikon aplikasi & merek: ditelusuri ulang (trace) menjadi vektor dari **"Simple Prompt icon"** oleh Rikas Dzihab di Vecteezy (sumber 47428370; lisensi Free, **atribusi wajib**). Pratinjau: `audit/icons/preview-2026-12-02.png`.
+- Font: Plus Jakarta Sans (tokotype) & JetBrains Mono (JetBrains) — SIL OFL 1.1 (`app/src/main/assets/www/fonts/OFL-*.txt`).
 
 ## 9. Repositori & deploy key
 

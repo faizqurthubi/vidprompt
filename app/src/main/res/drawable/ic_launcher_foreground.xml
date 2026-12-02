@@ -4,12 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- kartu prompt -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,26 h32 a8,8 0 0 1 8,8 v40 a8,8 0 0 1 -8,8 h-32 a8,8 0 0 1 -8,-8 v-40 a8,8 0 0 1 8,-8 z" />
-    <!-- segitiga play (accent docs/DESIGN.md; tanpa titik amber: hanya satu aksen) -->
-    <path
-        android:fillColor="#0F5C5A"
-        android:pathData="M46,40 l20,14 l-20,14 z" />
+    <!-- Trace ulang "Simple Prompt icon" (Rikas Dzihab, Vecteezy 47428370; lisensi Free, atribusi di README):
+         balon bicara + simbol prompt >_ . Garis putih 5/108 di atas latar accent docs/DESIGN.md. -->
+    <group
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <path android:pathData="M36,32 H72 A9,9 0 0 1 81,41 V63 A9,9 0 0 1 72,72 H63 L54,80 L45,72 H36 A9,9 0 0 1 27,63 V41 A9,9 0 0 1 36,32 Z" />
+        <path android:pathData="M38,44 L47,52.5 L38,61" />
+        <path android:pathData="M54,61 H65" />
+    </group>
 </vector>
