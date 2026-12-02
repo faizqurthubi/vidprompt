@@ -13,11 +13,11 @@
   <div class="app">
     <aside id="sidebar" class="sidebar" aria-label="Daftar project" tabindex="-1">
       <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8,7 H16 A2,2 0 0 1 18,9 V14 A2,2 0 0 1 16,16 H14 L12,17.8 L10,16 H8 A2,2 0 0 1 6,14 V9 A2,2 0 0 1 8,7 Z"/><path d="M8.5,9.9 L11,11.7 L8.5,13.5"/><path d="M12.4,13.5 H15"/></svg></span><span>VidPrompt</span></div>
-      <button class="btn block" data-action="new-project">Project baru</button>
+      <button class="btn block" data-action="new-project"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></svg></span>Project baru</button>
       <div class="side-label">Project</div>
       <ul id="projectList" class="project-list"></ul>
       <div class="side-foot">
-        <button class="side-link" data-nav="backup">Backup &amp; Pengaturan</button>
+        <button class="side-link" data-nav="backup"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 12a9 3 0 0 0 5 2.69" /> <path d="M21 9.3V5" /> <path d="M3 5v14a9 3 0 0 0 6.47 2.88" /> <path d="M12 12v4h4" /> <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></svg></span>Backup &amp; Pengaturan</button>
         <div class="save-row"><span class="dot off" id="connDot" title="Status koneksi" aria-hidden="true"></span><span id="saveStatus" class="save-status">–</span></div>
       </div>
     </aside>
@@ -27,15 +27,15 @@
         <header class="topbar">
           <button class="icon-btn menu-btn" data-action="open-drawer" aria-label="Buka menu project" aria-expanded="false" aria-controls="sidebar"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
           <div class="project-title"><h1 id="projectName">–</h1><span id="projectCode"></span></div>
-          <button class="btn small ghost" data-action="project-settings">Atur</button>
+          <button class="btn small ghost icon-only" data-action="project-settings" aria-label="Atur project" title="Atur project"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg></span></button>
         </header>
         <div id="sampleBanner" class="banner" hidden><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z M12 10v5 M12 18h.01"/></svg></span><span>Data contoh: periksa dan sesuaikan sebelum digunakan.</span></div>
         <nav class="tabs" aria-label="Bagian project">
-          <button data-nav="generator">Generator</button>
-          <button data-nav="character">Character</button>
-          <button data-nav="products">Produk</button>
-          <button data-nav="templates">Template</button>
-          <button data-nav="history">Riwayat</button>
+          <button data-nav="generator"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6" /> <path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7" /> <path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1" /> <path d="M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1" /> <path d="M9 6v12" /></svg></span>Generator</button>
+          <button data-nav="character"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg></span>Character</button>
+          <button data-nav="products"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></svg></span>Produk</button>
+          <button data-nav="templates"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="9" height="7" x="3" y="14" rx="1" /> <rect width="5" height="7" x="16" y="14" rx="1" /></svg></span>Template</button>
+          <button data-nav="history"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></svg></span>Riwayat</button>
         </nav>
       </div>
       <section id="page" class="page" aria-live="polite"></section>

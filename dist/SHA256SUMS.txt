@@ -1,3 +1,4 @@
 e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43  dist/VidPrompt-1.0.0-release.apk
 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775  dist/VidPrompt-1.0.1-release.apk
 a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a  dist/VidPrompt-1.0.2-release.apk
+ae4a2739648015b7f9fe7cba47629bc8463748f586902fe3fd015990f58a3dde  dist/VidPrompt-1.0.3-release.apk

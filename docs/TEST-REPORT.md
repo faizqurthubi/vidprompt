@@ -75,26 +75,26 @@ Mencakup: maks satu tombol primary per layar di 6 rute + state hasil (D1–D2), 
 | 14 | Layout HP & tablet/desktop, tanpa overflow horizontal | UI: `documentElement.scrollWidth <= innerWidth` di 6 halaman × 3 viewport (360, 820, 1280) = 18 pemeriksaan; HP: sidebar jadi drawer (☰), scrim menutup; desktop: sidebar kiri, project aktif ditandai, tombol ☰ disembunyikan, generator 2 kolom | ✅ | `A1c`, `A2 *`, `A3 *`, `B1 *`, `B2 *`, `B3 *`, `C1 *` |
 | 15 | Package ID, versionCode, ikon launcher, tanda tangan APK | `aapt2 dump badging`: `id.vidprompt.app`, versionCode 1, versionName 1.0.0, minSdk 26, targetSdk 34, label `VidPrompt`, ikon adaptif `res/BW.xml` (bukan ikon bawaan). `apksigner verify`: **v2 OK**, signer `CN=VidPrompt`, SHA-256 `40c7dc75…03f72`. `zipalign -c 4`: OK. Isi `assets/www/*.js|css` di APK identik (md5) dengan source | ✅ | bagian D |
 
-## D. Bukti verifikasi APK (dist/VidPrompt-1.0.2-release.apk)
+## D. Bukti verifikasi APK (dist/VidPrompt-1.0.3-release.apk)
 
-Dibangun 2026-12-02 dari commit setelah perbaikan BARU-04 (pemilih dokumen untuk `<input type="file">` non-gambar di `MainActivity.kt`) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build (a11y **terpisah** dari suite UI di sandbox 2 GB): core 17/17, UI 118/118, a11y 58/58.
+Dibangun 2026-12-02 dari commit ICON-01…05 (ikon launcher & merek baru, ikon Lucide di tombol/navigasi) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build (a11y **terpisah** dari suite UI di sandbox 2 GB): core 17/17, UI 118/118, a11y 58/58, kontras token 27/27.
 
 ```
-package: name='id.vidprompt.app' versionCode='3' versionName='1.0.2' compileSdkVersion='34'
+package: name='id.vidprompt.app' versionCode='4' versionName='1.0.3' compileSdkVersion='34'
 sdkVersion:'26'  targetSdkVersion:'34'
 application-label:'VidPrompt'
-application-icon-65534:'res/BW.xml'          ← adaptive icon (drawable vector sendiri; warna accent DESIGN.md)
+application-icon-65534:'res/BW.xml'          ← adaptive icon: ic_launcher_foreground/monochrome.xml (balon prompt >_, stroke putih 5/108)
 launchable-activity: name='id.vidprompt.app.MainActivity'
 uses-permission: name='id.vidprompt.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'   ← satu-satunya izin (internal androidx); TIDAK ada android.permission.INTERNET
-isi aset: assets/www/{index.html,styles.css,core.js,app.js} + assets/www/fonts/{PlusJakartaSans-var-latin.woff2,JetBrainsMono-var-latin.woff2,OFL-*.txt}; app.js fallback "1.0.2 (web preview)"
+isi aset: assets/www/{index.html,styles.css,core.js,app.js} + assets/www/fonts/{*.woff2,OFL-*.txt} + assets/www/licenses/lucide.txt (ISC); app.js fallback "1.0.3 (web preview)"
 apksigner verify: Verifies · v2 scheme: true · Signer #1 certificate DN: CN=VidPrompt, OU=Mobile, O=VidPrompt, L=Jakarta, ST=Jakarta, C=ID
-                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0 & v1.0.1 → update tanpa kehilangan data)
-ukuran: 1.812.908 byte
-SHA-256 APK: a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a
-(v1.0.1: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775 · v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
+                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0–v1.0.2 → update tanpa kehilangan data)
+ukuran: 1.817.136 byte
+SHA-256 APK: ae4a2739648015b7f9fe7cba47629bc8463748f586902fe3fd015990f58a3dde
+(v1.0.2: a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a · v1.0.1: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775 · v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
 ```
 
-Catatan BARU-04: perbaikan `acceptMimeTypes()` hanya diverifikasi lewat kompilasi, isi APK, dan telaah logika; **belum diuji di WebView Android nyata**.
+Catatan ICON: tombol ikon-saja diukur 44×44 di Chromium (desktop 1280 & mobile 360) dengan `aria-label` benar; screenshot `audit/screenshots/icons-v1.0.3/`. Perbaikan BARU-04 (pemilih dokumen CSV) & tampilan ikon **belum diuji di WebView/launcher Android nyata**.
 ## E. Belum diuji pada perangkat Android nyata
 
 1. **Instalasi & peluncuran APK di HP** (termasuk prompt “instal dari sumber tidak dikenal”, tampilan ikon launcher di launcher nyata, ikon tema monochrome).
@@ -104,4 +104,4 @@ Catatan BARU-04: perbaikan `acceptMimeTypes()` hanya diverifikasi lewat kompilas
 5. **Performa & ukuran**: data besar (ratusan produk/riwayat, foto referensi) di perangkat kelas bawah.
 6. **Emulator** tidak tersedia di lingkungan build (tanpa KVM); tidak ada tangkapan layar dari perangkat.
 
-Rekomendasi uji manual 15 menit di HP: pasang APK v1.0.1 **di atas** v1.0.0 (data lama harus tetap) → buka → project contoh tampil dengan banner Data contoh → **Buat prompt** → **Salin prompt** → tempel ke aplikasi catatan → **Character → Buka kunci → Batal** → **Backup & Pengaturan → Ekspor semua project** → pilih folder Download → tutup aplikasi → buka lagi → data tetap → **Impor semua project…** dari file tadi → pilih *salinan baru*. Catatan v1.0.1: tampilan baru (latar krem, aksen teal, font Plus Jakarta Sans), ikon launcher teal, tile status di Generator, tombol utama berpindah ke **Salin prompt** setelah prompt dibuat → **Product Bank → Impor CSV → Pilih file CSV**: pemilih dokumen (bukan galeri) terbuka dan file `.csv` bisa dipilih (perbaikan BARU-04).
+Rekomendasi uji manual 15 menit di HP: pasang APK v1.0.1 **di atas** v1.0.0 (data lama harus tetap) → buka → project contoh tampil dengan banner Data contoh → **Buat prompt** → **Salin prompt** → tempel ke aplikasi catatan → **Character → Buka kunci → Batal** → **Backup & Pengaturan → Ekspor semua project** → pilih folder Download → tutup aplikasi → buka lagi → data tetap → **Impor semua project…** dari file tadi → pilih *salinan baru*. Catatan v1.0.1: tampilan baru (latar krem, aksen teal, font Plus Jakarta Sans), ikon launcher teal, tile status di Generator, tombol utama berpindah ke **Salin prompt** setelah prompt dibuat → **Product Bank → Impor CSV → Pilih file CSV**: pemilih dokumen (bukan galeri) terbuka dan file `.csv` bisa dipilih (perbaikan BARU-04) → perhatikan ikon launcher baru (balon prompt) di launcher dan ikon di setiap tombol (ICON-01…05).
