@@ -1,6 +1,9 @@
 {
   "meta": {
-    "ranAt": "2026-12-02T12:53:49.730Z",
+    "label": "baseline",
+    "ranAt": "2026-12-02T13:29:01.092Z",
+    "sourceCommit": "0c60eff",
+    "sourceDirtyApp": false,
     "viewports": {
       "mobile": {
         "width": 375,
@@ -23,7 +26,7 @@
       "history",
       "backup"
     ],
-    "note": "Kondisi sebelum perbaikan; verifikasi temuan HANDOFF-AI.md"
+    "note": "Verifikasi temuan HANDOFF-AI.md dengan data terkomputasi; label=baseline"
   },
   "findings": {
     "13_DESIGN_MD": {
@@ -56,7 +59,7 @@
     },
     "03_TAP_TARGETS_mobile": {
       "id": "03_TAP_TARGETS_mobile",
-      "threshold": "44x44",
+      "threshold": "44x44 (target efektif: kotak label untuk input berlabel)",
       "count": 32,
       "byShape": {
         "button.btn 57x38": 6,
@@ -80,7 +83,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -92,7 +97,9 @@
           "type": "",
           "text": "+ Produk",
           "w": 87.9,
-          "h": 38
+          "h": 38,
+          "self": "88x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -104,7 +111,9 @@
           "type": "",
           "text": "Kelola Product Bank",
           "w": 167.1,
-          "h": 38
+          "h": 38,
+          "self": "167x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -116,7 +125,9 @@
           "type": "",
           "text": "Kelola Prompt Bank",
           "w": 164.5,
-          "h": 38
+          "h": 38,
+          "self": "164x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -128,7 +139,9 @@
           "type": "",
           "text": "Buka",
           "w": 41.1,
-          "h": 21
+          "h": 21,
+          "self": "41x21",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -140,7 +153,9 @@
           "type": "",
           "text": "Buka",
           "w": 41.1,
-          "h": 21
+          "h": 21,
+          "self": "41x21",
+          "via": "self"
         },
         {
           "route": "character",
@@ -152,7 +167,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -164,7 +181,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -176,7 +195,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -188,7 +209,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -200,7 +223,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -212,7 +237,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -224,7 +251,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -236,7 +265,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -248,7 +279,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -260,7 +293,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -272,7 +307,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -284,7 +321,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -296,7 +335,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -308,7 +349,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -320,7 +363,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -332,7 +377,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -344,7 +391,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -356,7 +405,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -368,7 +419,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -380,7 +433,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -392,7 +447,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -404,7 +461,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -416,7 +475,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -428,7 +489,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "history",
@@ -440,7 +503,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "backup",
@@ -452,7 +517,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         }
       ]
     },
@@ -512,6 +579,18 @@
         "backup": 4
       }
     },
+    "OVERFLOW_X_mobile": {
+      "id": "OVERFLOW_X_mobile",
+      "horizontalOverflowPerRoute": {
+        "generator": false,
+        "character": false,
+        "products": false,
+        "templates": false,
+        "history": false,
+        "backup": false
+      },
+      "any": false
+    },
     "06_STICKY_mobile": {
       "id": "06_STICKY_mobile",
       "before": 0,
@@ -542,28 +621,90 @@
     },
     "09_FOCUS_RING_mobile": {
       "id": "09_FOCUS_RING_mobile",
+      "method": "focus() lalu Shift+Tab, Tab (modality keyboard)",
       "select": {
-        "outlineStyle": "none",
-        "outlineWidth": "0px",
-        "outlineColor": "rgb(17, 24, 39)",
+        "selector": "[data-gen-product]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(191, 219, 254)",
+        "borderColor": "rgb(29, 78, 216)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 1.42,
+        "ratioOutlineVsBodyBg": 1.29,
+        "ratioOutlineVsOwnBg": 1.42
+      },
+      "buttonPrimary": {
+        "selector": "#btnGenerate",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgb(29, 78, 216)",
+        "backgroundColor": "rgb(29, 78, 216)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 2.84
+      },
+      "buttonSmall": {
+        "selector": "[data-action=\"product-new\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
         "borderColor": "rgb(156, 163, 175)",
-        "ratioOutlineVsWhite": 17.74,
-        "ratioOutlineVsBodyBg": 16.14
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 19.03
       },
-      "button": {
-        "outlineStyle": "none",
-        "outlineWidth": "0px",
-        "outlineColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 1
+      "buttonGhost": {
+        "selector": "[data-action=\"project-settings\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgba(0, 0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 1.1
       },
-      "activeElementAfterFocus": "btnGenerate"
+      "menuBtn": {
+        "selector": "[data-action=\"open-drawer\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgb(156, 163, 175)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 19.03
+      }
     },
     "12_REDUCED_MOTION_EMULATED": {
       "id": "12_REDUCED_MOTION_EMULATED",
       "matches": true,
       "sidebarTransition": "0.25s",
-      "toastTransitionRule": "lihat CSS .toast (transition: opacity .3s)",
       "scrollBehavior": "auto"
+    },
+    "12_SCROLL_BEHAVIOR_REDUCED": {
+      "id": "12_SCROLL_BEHAVIOR_REDUCED",
+      "scrollIntoViewBehaviors": [
+        "smooth"
+      ],
+      "activeAfterGenerate": "BODY"
     },
     "01_MODAL_FOCUS_TRAP_mobile": {
       "id": "01_MODAL_FOCUS_TRAP_mobile",
@@ -571,13 +712,17 @@
       "activeInsideModal": false,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx64nd4z_ecd6xzsane-title",
+      "modalHasAriaLabelledby": "modal_mx65wmg8_4jg2jopzwe-title",
+      "appInertWhileOpen": false,
       "tabsOutsideModal": 12,
       "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT"
     },
     "01b_MODAL_ESCAPE_mobile": {
       "id": "01b_MODAL_ESCAPE_mobile",
-      "closedByEscape": true
+      "closedByEscape": true,
+      "focusRestoredToOpener": false,
+      "appInertAfterClose": false,
+      "appInertWhileOpen": false
     },
     "02_DRAWER_mobile": {
       "id": "02_DRAWER_mobile",
@@ -590,7 +735,10 @@
       "sidebarTabIndex": null,
       "tabsLeavingSidebar": 10,
       "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT",
-      "closedByEscape": false
+      "closedByEscape": false,
+      "focusReturnedToMenuBtn": false,
+      "sidebarInertAfterClose": false,
+      "menuBtnAriaExpandedAfterClose": null
     },
     "04_CSV_PICKER_mobile": {
       "id": "04_CSV_PICKER_mobile",
@@ -602,7 +750,8 @@
       "labelText": "Pilih file CSV",
       "labelHasFor": null,
       "activeElementWhenModalOpen": "BUTTON[product-csv]",
-      "fileChooserOpenedByLabelEnter": false,
+      "activeAfterFocusInput": "BUTTON",
+      "fileChooserOpenedByEnterOnInput": false,
       "extraModalOpenedByEnter": 1
     },
     "05_PHOTO_LABEL_mobile": {
@@ -612,7 +761,7 @@
       "labelText": null,
       "ariaLabel": null,
       "ariaLabelledby": null,
-      "wrapperSpanText": "Foto referensi produk (opsional)",
+      "wrapperLabelText": "Foto referensi produk (opsional)",
       "pfFieldsWithLabel": [
         {
           "pf": "name",
@@ -678,12 +827,16 @@
     },
     "03b_TAP_TARGETS_STATES_mobile": {
       "id": "03b_TAP_TARGETS_STATES_mobile",
-      "count": 56,
+      "count": 55,
       "byState": {
         "modal-csv": 1,
         "modal-produk": 11,
-        "modal-template": 18,
+        "modal-template": 17,
         "character-edit": 26
+      },
+      "byVia": {
+        "self": 50,
+        "self+label": 5
       },
       "byShape": {
         "button 155x38": 1,
@@ -698,8 +851,9 @@
         "button[button] 163x34": 1,
         "button[button] 210x34": 1,
         "button[button] 147x34": 2,
-        "input[checkbox] 22x22": 6,
+        "input[checkbox] 317x40": 4,
         "input 169x40": 2,
+        "input[checkbox] 169x40": 1,
         "button[button] 343x38": 1,
         "button 111x34": 13,
         "button 130x34": 13
@@ -712,7 +866,9 @@
           "type": "",
           "text": "Unduh contoh CSV",
           "w": 155,
-          "h": 38
+          "h": 38,
+          "self": "155x38",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -722,7 +878,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -732,7 +890,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -742,7 +902,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -752,7 +914,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -762,7 +926,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -772,7 +938,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -782,7 +950,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -792,7 +962,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -802,7 +974,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -812,7 +986,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -822,7 +998,9 @@
           "action": "pf-photo-remove",
           "text": "Hapus foto",
           "w": 93,
-          "h": 34
+          "h": 34,
+          "self": "93x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -832,7 +1010,9 @@
           "action": "tpl-var",
           "text": "{{input.}}",
           "w": 100,
-          "h": 34
+          "h": 34,
+          "self": "100x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -842,7 +1022,9 @@
           "action": "tpl-var",
           "text": "{{produk.nama}}",
           "w": 139,
-          "h": 34
+          "h": 34,
+          "self": "139x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -852,7 +1034,9 @@
           "action": "tpl-var",
           "text": "{{produk.kategori}}",
           "w": 171,
-          "h": 34
+          "h": 34,
+          "self": "171x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -862,7 +1046,9 @@
           "action": "tpl-var",
           "text": "{{produk.visual}}",
           "w": 155,
-          "h": 34
+          "h": 34,
+          "self": "155x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -872,7 +1058,9 @@
           "action": "tpl-var",
           "text": "{{produk.konsistensi}}",
           "w": 194,
-          "h": 34
+          "h": 34,
+          "self": "194x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -882,7 +1070,9 @@
           "action": "tpl-var",
           "text": "{{character.name}}",
           "w": 163,
-          "h": 34
+          "h": 34,
+          "self": "163x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -892,7 +1082,9 @@
           "action": "tpl-var",
           "text": "{{character.appearance}}",
           "w": 210,
-          "h": 34
+          "h": 34,
+          "self": "210x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -902,7 +1094,9 @@
           "action": "tpl-var",
           "text": "{{project.nama}}",
           "w": 147,
-          "h": 34
+          "h": 34,
+          "self": "147x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -912,7 +1106,9 @@
           "action": "tpl-var",
           "text": "{{project.kode}}",
           "w": 147,
-          "h": 34
+          "h": 34,
+          "self": "147x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -921,8 +1117,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 317,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -931,8 +1129,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 317,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -941,8 +1141,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 317,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -951,18 +1153,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
-        },
-        {
-          "state": "modal-template",
-          "tag": "input",
-          "cls": "",
-          "type": "checkbox",
-          "action": "",
-          "text": "",
-          "w": 22,
-          "h": 22
+          "w": 317,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -972,7 +1166,9 @@
           "action": "",
           "text": "",
           "w": 169,
-          "h": 40
+          "h": 40,
+          "self": "169x40",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -982,7 +1178,9 @@
           "action": "",
           "text": "",
           "w": 169,
-          "h": 40
+          "h": 40,
+          "self": "169x40",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -991,8 +1189,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 169,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -1002,7 +1202,9 @@
           "action": "tpl-input-add",
           "text": "+ Tambah input",
           "w": 343,
-          "h": 38
+          "h": 38,
+          "self": "343x38",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1011,7 +1213,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1020,7 +1224,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1029,7 +1235,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1038,7 +1246,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1047,7 +1257,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1056,7 +1268,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1065,7 +1279,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1074,7 +1290,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1083,7 +1301,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1092,7 +1312,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1101,7 +1323,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1110,7 +1334,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1119,7 +1345,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1128,7 +1356,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1137,7 +1367,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1146,7 +1378,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1155,7 +1389,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1164,7 +1400,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1173,7 +1411,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1182,7 +1422,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1191,7 +1433,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1200,7 +1444,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1209,7 +1455,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1218,7 +1466,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1227,7 +1477,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -1236,7 +1488,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         }
       ]
     },
@@ -1253,16 +1507,20 @@
     },
     "07_RESULT_HEADING_mobile": {
       "id": "07_RESULT_HEADING_mobile",
+      "scrollIntoViewBehaviors": [
+        "smooth"
+      ],
+      "headingFocused": false,
       "headingsInsideResult": [],
       "preHeightPx": 3815,
-      "resultTopAfterScroll": 570,
+      "resultTopAfterScroll": 0,
       "resultHasTabindex": null,
       "resultHasAriaLive": "polite",
       "focusedAfterGenerate": "BODY"
     },
     "03_TAP_TARGETS_tablet": {
       "id": "03_TAP_TARGETS_tablet",
-      "threshold": "44x44",
+      "threshold": "44x44 (target efektif: kotak label untuk input berlabel)",
       "count": 32,
       "byShape": {
         "button.btn 57x38": 6,
@@ -1286,7 +1544,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -1298,7 +1558,9 @@
           "type": "",
           "text": "+ Produk",
           "w": 87.9,
-          "h": 38
+          "h": 38,
+          "self": "88x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -1310,7 +1572,9 @@
           "type": "",
           "text": "Kelola Product Bank",
           "w": 167.1,
-          "h": 38
+          "h": 38,
+          "self": "167x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -1322,7 +1586,9 @@
           "type": "",
           "text": "Kelola Prompt Bank",
           "w": 164.5,
-          "h": 38
+          "h": 38,
+          "self": "164x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -1334,7 +1600,9 @@
           "type": "",
           "text": "Buka",
           "w": 41.1,
-          "h": 21
+          "h": 21,
+          "self": "41x21",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -1346,7 +1614,9 @@
           "type": "",
           "text": "Buka",
           "w": 41.1,
-          "h": 21
+          "h": 21,
+          "self": "41x21",
+          "via": "self"
         },
         {
           "route": "character",
@@ -1358,7 +1628,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -1370,7 +1642,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -1382,7 +1656,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -1394,7 +1670,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1406,7 +1684,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1418,7 +1698,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1430,7 +1712,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1442,7 +1726,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1454,7 +1740,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1466,7 +1754,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1478,7 +1768,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1490,7 +1782,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1502,7 +1796,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1514,7 +1810,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1526,7 +1824,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1538,7 +1838,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1550,7 +1852,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1562,7 +1866,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1574,7 +1880,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1586,7 +1894,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1598,7 +1908,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1610,7 +1922,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1622,7 +1936,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -1634,7 +1950,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "history",
@@ -1646,7 +1964,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "backup",
@@ -1658,7 +1978,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         }
       ]
     },
@@ -1718,6 +2040,18 @@
         "backup": 4
       }
     },
+    "OVERFLOW_X_tablet": {
+      "id": "OVERFLOW_X_tablet",
+      "horizontalOverflowPerRoute": {
+        "generator": false,
+        "character": false,
+        "products": false,
+        "templates": false,
+        "history": false,
+        "backup": false
+      },
+      "any": false
+    },
     "06_STICKY_tablet": {
       "id": "06_STICKY_tablet",
       "before": 0,
@@ -1748,21 +2082,77 @@
     },
     "09_FOCUS_RING_tablet": {
       "id": "09_FOCUS_RING_tablet",
+      "method": "focus() lalu Shift+Tab, Tab (modality keyboard)",
       "select": {
-        "outlineStyle": "none",
-        "outlineWidth": "0px",
-        "outlineColor": "rgb(17, 24, 39)",
+        "selector": "[data-gen-product]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(191, 219, 254)",
+        "borderColor": "rgb(29, 78, 216)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 1.42,
+        "ratioOutlineVsBodyBg": 1.29,
+        "ratioOutlineVsOwnBg": 1.42
+      },
+      "buttonPrimary": {
+        "selector": "#btnGenerate",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgb(29, 78, 216)",
+        "backgroundColor": "rgb(29, 78, 216)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 2.84
+      },
+      "buttonSmall": {
+        "selector": "[data-action=\"product-new\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
         "borderColor": "rgb(156, 163, 175)",
-        "ratioOutlineVsWhite": 17.74,
-        "ratioOutlineVsBodyBg": 16.14
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 19.03
       },
-      "button": {
-        "outlineStyle": "none",
-        "outlineWidth": "0px",
-        "outlineColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 1
+      "buttonGhost": {
+        "selector": "[data-action=\"project-settings\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgba(0, 0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 1.1
       },
-      "activeElementAfterFocus": "btnGenerate"
+      "menuBtn": {
+        "selector": "[data-action=\"open-drawer\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgb(156, 163, 175)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 19.03
+      }
     },
     "01_MODAL_FOCUS_TRAP_tablet": {
       "id": "01_MODAL_FOCUS_TRAP_tablet",
@@ -1770,13 +2160,17 @@
       "activeInsideModal": false,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx64nhoe_elvn3ng8xu-title",
+      "modalHasAriaLabelledby": "modal_mx65wrk0_4go7jmbr1y-title",
+      "appInertWhileOpen": false,
       "tabsOutsideModal": 12,
       "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT"
     },
     "01b_MODAL_ESCAPE_tablet": {
       "id": "01b_MODAL_ESCAPE_tablet",
-      "closedByEscape": true
+      "closedByEscape": true,
+      "focusRestoredToOpener": false,
+      "appInertAfterClose": false,
+      "appInertWhileOpen": false
     },
     "02_DRAWER_tablet": {
       "id": "02_DRAWER_tablet",
@@ -1789,7 +2183,10 @@
       "sidebarTabIndex": null,
       "tabsLeavingSidebar": 10,
       "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT",
-      "closedByEscape": false
+      "closedByEscape": false,
+      "focusReturnedToMenuBtn": false,
+      "sidebarInertAfterClose": false,
+      "menuBtnAriaExpandedAfterClose": null
     },
     "04_CSV_PICKER_tablet": {
       "id": "04_CSV_PICKER_tablet",
@@ -1801,7 +2198,8 @@
       "labelText": "Pilih file CSV",
       "labelHasFor": null,
       "activeElementWhenModalOpen": "BUTTON[product-csv]",
-      "fileChooserOpenedByLabelEnter": false,
+      "activeAfterFocusInput": "BUTTON",
+      "fileChooserOpenedByEnterOnInput": false,
       "extraModalOpenedByEnter": 1
     },
     "05_PHOTO_LABEL_tablet": {
@@ -1811,7 +2209,7 @@
       "labelText": null,
       "ariaLabel": null,
       "ariaLabelledby": null,
-      "wrapperSpanText": "Foto referensi produk (opsional)",
+      "wrapperLabelText": "Foto referensi produk (opsional)",
       "pfFieldsWithLabel": [
         {
           "pf": "name",
@@ -1884,6 +2282,10 @@
         "modal-template": 18,
         "character-edit": 26
       },
+      "byVia": {
+        "self": 50,
+        "self+label": 6
+      },
       "byShape": {
         "button 155x38": 1,
         "button[button] 130x34": 5,
@@ -1897,8 +2299,9 @@
         "button[button] 163x34": 1,
         "button[button] 210x34": 1,
         "button[button] 147x34": 2,
-        "input[checkbox] 22x22": 6,
+        "input[checkbox] 670x40": 5,
         "input 280x40": 2,
+        "input[checkbox] 74x40": 1,
         "button[button] 696x38": 1,
         "button 111x34": 13,
         "button 130x34": 13
@@ -1911,7 +2314,9 @@
           "type": "",
           "text": "Unduh contoh CSV",
           "w": 155,
-          "h": 38
+          "h": 38,
+          "self": "155x38",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1921,7 +2326,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1931,7 +2338,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1941,7 +2350,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1951,7 +2362,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1961,7 +2374,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1971,7 +2386,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1981,7 +2398,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -1991,7 +2410,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -2001,7 +2422,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -2011,7 +2434,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -2021,7 +2446,9 @@
           "action": "pf-photo-remove",
           "text": "Hapus foto",
           "w": 93,
-          "h": 34
+          "h": 34,
+          "self": "93x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2031,7 +2458,9 @@
           "action": "tpl-var",
           "text": "{{input.}}",
           "w": 100,
-          "h": 34
+          "h": 34,
+          "self": "100x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2041,7 +2470,9 @@
           "action": "tpl-var",
           "text": "{{produk.nama}}",
           "w": 139,
-          "h": 34
+          "h": 34,
+          "self": "139x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2051,7 +2482,9 @@
           "action": "tpl-var",
           "text": "{{produk.kategori}}",
           "w": 171,
-          "h": 34
+          "h": 34,
+          "self": "171x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2061,7 +2494,9 @@
           "action": "tpl-var",
           "text": "{{produk.visual}}",
           "w": 155,
-          "h": 34
+          "h": 34,
+          "self": "155x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2071,7 +2506,9 @@
           "action": "tpl-var",
           "text": "{{produk.konsistensi}}",
           "w": 194,
-          "h": 34
+          "h": 34,
+          "self": "194x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2081,7 +2518,9 @@
           "action": "tpl-var",
           "text": "{{character.name}}",
           "w": 163,
-          "h": 34
+          "h": 34,
+          "self": "163x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2091,7 +2530,9 @@
           "action": "tpl-var",
           "text": "{{character.appearance}}",
           "w": 210,
-          "h": 34
+          "h": 34,
+          "self": "210x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2101,7 +2542,9 @@
           "action": "tpl-var",
           "text": "{{project.nama}}",
           "w": 147,
-          "h": 34
+          "h": 34,
+          "self": "147x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2111,7 +2554,9 @@
           "action": "tpl-var",
           "text": "{{project.kode}}",
           "w": 147,
-          "h": 34
+          "h": 34,
+          "self": "147x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2120,8 +2565,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 670,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -2130,8 +2577,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 670,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -2140,8 +2589,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 670,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -2150,8 +2601,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 670,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -2160,8 +2613,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 670,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -2171,7 +2626,9 @@
           "action": "",
           "text": "",
           "w": 280,
-          "h": 40
+          "h": 40,
+          "self": "280x40",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2181,7 +2638,9 @@
           "action": "",
           "text": "",
           "w": 280,
-          "h": 40
+          "h": 40,
+          "self": "280x40",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -2190,8 +2649,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 74,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -2201,7 +2662,9 @@
           "action": "tpl-input-add",
           "text": "+ Tambah input",
           "w": 696,
-          "h": 38
+          "h": 38,
+          "self": "696x38",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2210,7 +2673,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2219,7 +2684,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2228,7 +2695,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2237,7 +2706,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2246,7 +2717,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2255,7 +2728,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2264,7 +2739,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2273,7 +2750,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2282,7 +2761,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2291,7 +2772,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2300,7 +2783,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2309,7 +2794,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2318,7 +2805,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2327,7 +2816,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2336,7 +2827,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2345,7 +2838,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2354,7 +2849,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2363,7 +2860,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2372,7 +2871,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2381,7 +2882,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2390,7 +2893,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2399,7 +2904,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2408,7 +2915,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2417,7 +2926,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2426,7 +2937,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -2435,7 +2948,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         }
       ]
     },
@@ -2452,16 +2967,20 @@
     },
     "07_RESULT_HEADING_tablet": {
       "id": "07_RESULT_HEADING_tablet",
+      "scrollIntoViewBehaviors": [
+        "smooth"
+      ],
+      "headingFocused": false,
       "headingsInsideResult": [],
       "preHeightPx": 1932,
-      "resultTopAfterScroll": 791,
+      "resultTopAfterScroll": 0,
       "resultHasTabindex": null,
       "resultHasAriaLive": "polite",
       "focusedAfterGenerate": "BODY"
     },
     "03_TAP_TARGETS_desktop": {
       "id": "03_TAP_TARGETS_desktop",
-      "threshold": "44x44",
+      "threshold": "44x44 (target efektif: kotak label untuk input berlabel)",
       "count": 32,
       "byShape": {
         "button.btn 57x38": 6,
@@ -2485,7 +3004,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -2497,7 +3018,9 @@
           "type": "",
           "text": "+ Produk",
           "w": 87.9,
-          "h": 38
+          "h": 38,
+          "self": "88x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -2509,7 +3032,9 @@
           "type": "",
           "text": "Kelola Product Bank",
           "w": 167.1,
-          "h": 38
+          "h": 38,
+          "self": "167x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -2521,7 +3046,9 @@
           "type": "",
           "text": "Kelola Prompt Bank",
           "w": 164.5,
-          "h": 38
+          "h": 38,
+          "self": "164x38",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -2533,7 +3060,9 @@
           "type": "",
           "text": "Buka",
           "w": 41.1,
-          "h": 21
+          "h": 21,
+          "self": "41x21",
+          "via": "self"
         },
         {
           "route": "generator",
@@ -2545,7 +3074,9 @@
           "type": "",
           "text": "Buka",
           "w": 41.1,
-          "h": 21
+          "h": 21,
+          "self": "41x21",
+          "via": "self"
         },
         {
           "route": "character",
@@ -2557,7 +3088,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -2569,7 +3102,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -2581,7 +3116,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "products",
@@ -2593,7 +3130,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2605,7 +3144,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2617,7 +3158,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2629,7 +3172,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2641,7 +3186,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2653,7 +3200,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2665,7 +3214,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2677,7 +3228,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2689,7 +3242,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2701,7 +3256,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2713,7 +3270,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2725,7 +3284,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2737,7 +3298,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2749,7 +3312,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2761,7 +3326,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2773,7 +3340,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2785,7 +3354,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2797,7 +3368,9 @@
           "type": "",
           "text": "Pakai",
           "w": 64.7,
-          "h": 38
+          "h": 38,
+          "self": "65x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2809,7 +3382,9 @@
           "type": "",
           "text": "Ubah",
           "w": 63.1,
-          "h": 38
+          "h": 38,
+          "self": "63x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2821,7 +3396,9 @@
           "type": "",
           "text": "Duplikat",
           "w": 86.2,
-          "h": 38
+          "h": 38,
+          "self": "86x38",
+          "via": "self"
         },
         {
           "route": "templates",
@@ -2833,7 +3410,9 @@
           "type": "",
           "text": "Hapus",
           "w": 70.2,
-          "h": 38
+          "h": 38,
+          "self": "70x38",
+          "via": "self"
         },
         {
           "route": "history",
@@ -2845,7 +3424,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         },
         {
           "route": "backup",
@@ -2857,7 +3438,9 @@
           "type": "",
           "text": "Atur",
           "w": 57.3,
-          "h": 38
+          "h": 38,
+          "self": "57x38",
+          "via": "self"
         }
       ]
     },
@@ -2916,6 +3499,18 @@
         "history": 1,
         "backup": 4
       }
+    },
+    "OVERFLOW_X_desktop": {
+      "id": "OVERFLOW_X_desktop",
+      "horizontalOverflowPerRoute": {
+        "generator": false,
+        "character": false,
+        "products": false,
+        "templates": false,
+        "history": false,
+        "backup": false
+      },
+      "any": false
     },
     "06_STICKY_desktop": {
       "id": "06_STICKY_desktop",
@@ -3007,21 +3602,64 @@
     },
     "09_FOCUS_RING_desktop": {
       "id": "09_FOCUS_RING_desktop",
+      "method": "focus() lalu Shift+Tab, Tab (modality keyboard)",
       "select": {
-        "outlineStyle": "none",
-        "outlineWidth": "0px",
-        "outlineColor": "rgb(17, 24, 39)",
+        "selector": "[data-gen-product]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(191, 219, 254)",
+        "borderColor": "rgb(29, 78, 216)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 1.42,
+        "ratioOutlineVsBodyBg": 1.29,
+        "ratioOutlineVsOwnBg": 1.42
+      },
+      "buttonPrimary": {
+        "selector": "#btnGenerate",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgb(29, 78, 216)",
+        "backgroundColor": "rgb(29, 78, 216)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 2.84
+      },
+      "buttonSmall": {
+        "selector": "[data-action=\"product-new\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
         "borderColor": "rgb(156, 163, 175)",
-        "ratioOutlineVsWhite": 17.74,
-        "ratioOutlineVsBodyBg": 16.14
+        "backgroundColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 19.03
       },
-      "button": {
-        "outlineStyle": "none",
-        "outlineWidth": "0px",
-        "outlineColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 1
+      "buttonGhost": {
+        "selector": "[data-action=\"project-settings\"]",
+        "focusedViaKeyboard": true,
+        "hasFocus": true,
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "borderColor": "rgba(0, 0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "ratioOutlineVsWhite": 19.03,
+        "ratioOutlineVsBodyBg": 17.31,
+        "ratioOutlineVsOwnBg": 1.1
       },
-      "activeElementAfterFocus": "btnGenerate"
+      "menuBtn": null
     },
     "01_MODAL_FOCUS_TRAP_desktop": {
       "id": "01_MODAL_FOCUS_TRAP_desktop",
@@ -3029,13 +3667,17 @@
       "activeInsideModal": false,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx64nlod_2qkyo8sxue-title",
+      "modalHasAriaLabelledby": "modal_mx65ww82_6i5wlv8qsv-title",
+      "appInertWhileOpen": false,
       "tabsOutsideModal": 12,
       "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT"
     },
     "01b_MODAL_ESCAPE_desktop": {
       "id": "01b_MODAL_ESCAPE_desktop",
-      "closedByEscape": true
+      "closedByEscape": true,
+      "focusRestoredToOpener": false,
+      "appInertAfterClose": false,
+      "appInertWhileOpen": false
     },
     "04_CSV_PICKER_desktop": {
       "id": "04_CSV_PICKER_desktop",
@@ -3047,7 +3689,8 @@
       "labelText": "Pilih file CSV",
       "labelHasFor": null,
       "activeElementWhenModalOpen": "BUTTON[product-csv]",
-      "fileChooserOpenedByLabelEnter": false,
+      "activeAfterFocusInput": "BUTTON",
+      "fileChooserOpenedByEnterOnInput": false,
       "extraModalOpenedByEnter": 1
     },
     "05_PHOTO_LABEL_desktop": {
@@ -3057,7 +3700,7 @@
       "labelText": null,
       "ariaLabel": null,
       "ariaLabelledby": null,
-      "wrapperSpanText": "Foto referensi produk (opsional)",
+      "wrapperLabelText": "Foto referensi produk (opsional)",
       "pfFieldsWithLabel": [
         {
           "pf": "name",
@@ -3130,6 +3773,10 @@
         "modal-template": 18,
         "character-edit": 26
       },
+      "byVia": {
+        "self": 50,
+        "self+label": 6
+      },
       "byShape": {
         "button 155x38": 1,
         "button[button] 130x34": 5,
@@ -3143,8 +3790,9 @@
         "button[button] 163x34": 1,
         "button[button] 210x34": 1,
         "button[button] 147x34": 2,
-        "input[checkbox] 22x22": 6,
+        "input[checkbox] 802x40": 5,
         "input 346x40": 2,
+        "input[checkbox] 74x40": 1,
         "button[button] 828x38": 1,
         "button 111x34": 13,
         "button 130x34": 13
@@ -3157,7 +3805,9 @@
           "type": "",
           "text": "Unduh contoh CSV",
           "w": 155,
-          "h": 38
+          "h": 38,
+          "self": "155x38",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3167,7 +3817,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3177,7 +3829,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3187,7 +3841,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3197,7 +3853,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3207,7 +3865,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3217,7 +3877,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3227,7 +3889,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3237,7 +3901,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3247,7 +3913,9 @@
           "action": "pf-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3257,7 +3925,9 @@
           "action": "pf-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "modal-produk",
@@ -3267,7 +3937,9 @@
           "action": "pf-photo-remove",
           "text": "Hapus foto",
           "w": 93,
-          "h": 34
+          "h": 34,
+          "self": "93x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3277,7 +3949,9 @@
           "action": "tpl-var",
           "text": "{{input.}}",
           "w": 100,
-          "h": 34
+          "h": 34,
+          "self": "100x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3287,7 +3961,9 @@
           "action": "tpl-var",
           "text": "{{produk.nama}}",
           "w": 139,
-          "h": 34
+          "h": 34,
+          "self": "139x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3297,7 +3973,9 @@
           "action": "tpl-var",
           "text": "{{produk.kategori}}",
           "w": 171,
-          "h": 34
+          "h": 34,
+          "self": "171x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3307,7 +3985,9 @@
           "action": "tpl-var",
           "text": "{{produk.visual}}",
           "w": 155,
-          "h": 34
+          "h": 34,
+          "self": "155x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3317,7 +3997,9 @@
           "action": "tpl-var",
           "text": "{{produk.konsistensi}}",
           "w": 194,
-          "h": 34
+          "h": 34,
+          "self": "194x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3327,7 +4009,9 @@
           "action": "tpl-var",
           "text": "{{character.name}}",
           "w": 163,
-          "h": 34
+          "h": 34,
+          "self": "163x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3337,7 +4021,9 @@
           "action": "tpl-var",
           "text": "{{character.appearance}}",
           "w": 210,
-          "h": 34
+          "h": 34,
+          "self": "210x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3347,7 +4033,9 @@
           "action": "tpl-var",
           "text": "{{project.nama}}",
           "w": 147,
-          "h": 34
+          "h": 34,
+          "self": "147x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3357,7 +4045,9 @@
           "action": "tpl-var",
           "text": "{{project.kode}}",
           "w": 147,
-          "h": 34
+          "h": 34,
+          "self": "147x34",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3366,8 +4056,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 802,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -3376,8 +4068,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 802,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -3386,8 +4080,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 802,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -3396,8 +4092,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 802,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -3406,8 +4104,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 802,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -3417,7 +4117,9 @@
           "action": "",
           "text": "",
           "w": 346,
-          "h": 40
+          "h": 40,
+          "self": "346x40",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3427,7 +4129,9 @@
           "action": "",
           "text": "",
           "w": 346,
-          "h": 40
+          "h": 40,
+          "self": "346x40",
+          "via": "self"
         },
         {
           "state": "modal-template",
@@ -3436,8 +4140,10 @@
           "type": "checkbox",
           "action": "",
           "text": "",
-          "w": 22,
-          "h": 22
+          "w": 74,
+          "h": 40,
+          "self": "22x22",
+          "via": "self+label"
         },
         {
           "state": "modal-template",
@@ -3447,7 +4153,9 @@
           "action": "tpl-input-add",
           "text": "+ Tambah input",
           "w": 828,
-          "h": 38
+          "h": 38,
+          "self": "828x38",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3456,7 +4164,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3465,7 +4175,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3474,7 +4186,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3483,7 +4197,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3492,7 +4208,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3501,7 +4219,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3510,7 +4230,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3519,7 +4241,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3528,7 +4252,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3537,7 +4263,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3546,7 +4274,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3555,7 +4285,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3564,7 +4296,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3573,7 +4307,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3582,7 +4318,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3591,7 +4329,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3600,7 +4340,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3609,7 +4351,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3618,7 +4362,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3627,7 +4373,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3636,7 +4384,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3645,7 +4395,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3654,7 +4406,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3663,7 +4417,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3672,7 +4428,9 @@
           "action": "char-marker",
           "text": "Tidak berlaku",
           "w": 111,
-          "h": 34
+          "h": 34,
+          "self": "111x34",
+          "via": "self"
         },
         {
           "state": "character-edit",
@@ -3681,7 +4439,9 @@
           "action": "char-marker",
           "text": "Belum diketahui",
           "w": 130,
-          "h": 34
+          "h": 34,
+          "self": "130x34",
+          "via": "self"
         }
       ]
     },
@@ -3698,9 +4458,13 @@
     },
     "07_RESULT_HEADING_desktop": {
       "id": "07_RESULT_HEADING_desktop",
+      "scrollIntoViewBehaviors": [
+        "smooth"
+      ],
+      "headingFocused": false,
       "headingsInsideResult": [],
       "preHeightPx": 2539,
-      "resultTopAfterScroll": -294,
+      "resultTopAfterScroll": -1,
       "resultHasTabindex": null,
       "resultHasAriaLive": "polite",
       "focusedAfterGenerate": "BODY"
@@ -3712,7 +4476,11 @@
       "focus ring #bfdbfe on #ffffff": 1.42,
       "focus ring #bfdbfe on #f3f4f8": 1.29,
       "muted #4b5563 on #ffffff": 7.56,
-      "tabs inactive #4b5563 on #ffffff": 7.56
+      "tabs inactive #4b5563 on #ffffff": 7.56,
+      "brand #1d4ed8 on #ffffff": 6.7,
+      "brand #1d4ed8 on body #f3f4f8": 6.1,
+      "#ffffff on sidebar #0f172a": 17.85,
+      "#ffffff on active #1e3a8a": 10.36
     }
   }
 }

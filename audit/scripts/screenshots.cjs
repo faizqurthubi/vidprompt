@@ -1,10 +1,10 @@
-/* Screenshot bukti "before" untuk audit-001 (tidak mengubah source aplikasi). */
+/* Screenshot bukti audit-001: argumen "before" (default) atau "after". Tidak mengubah source aplikasi. */
 'use strict';
 const path = require('path'); const fs = require('fs'); const http = require('http');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..');
 const WWW_DIR = path.join(ROOT, 'app/src/main/assets/www');
-const OUT = path.join(ROOT, 'audit/screenshots/before');
+const OUT = path.join(ROOT, 'audit/screenshots', process.argv[2] || 'before');
 const PORT = 8768;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 const server = http.createServer((req, res) => { const p = decodeURIComponent((req.url || '/').split('?')[0]); const f = path.join(WWW_DIR, p === '/' ? 'index.html' : p); if (!f.startsWith(WWW_DIR) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });

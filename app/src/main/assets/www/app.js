@@ -39,6 +39,8 @@
     setTimeout(function () { el.classList.add('hide'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 350); }, ms || 3500);
   }
   function appVersion() { return appInfo ? appInfo.versionName : '1.0.0 (web preview)'; }
+  function prefersReducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function isMobileLayout() { return !!(window.matchMedia && window.matchMedia('(max-width: 1023px)').matches); }
   function appPackage() { return appInfo ? appInfo.packageName : 'id.vidprompt.app'; }
   function onlineText() { return navigator.onLine ? 'Online' : 'Offline'; }
   function updateOnline() {
@@ -91,9 +93,32 @@
   }
 
   /* ------------------------------------------------------------- modals */
+  var FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  function focusables(root) {
+    if (!root) return [];
+    return $all(FOCUSABLE_SEL, root).filter(function (el) { return el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0; });
+  }
+  function focusEl(el) {
+    if (!el || !el.focus) return false;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    return true;
+  }
+  function setBackgroundInert(on) {
+    var app = $('.app'); if (!app) return;
+    if (on) { app.setAttribute('inert', ''); app.setAttribute('aria-hidden', 'true'); }
+    else { app.removeAttribute('inert'); app.removeAttribute('aria-hidden'); }
+  }
+  function trapTab(e, root) {
+    var f = focusables(root);
+    if (!f.length) { e.preventDefault(); focusEl(root); return; }
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (a === root || !root.contains(a)) { e.preventDefault(); focusEl(e.shiftKey ? last : first); return; }
+    if (e.shiftKey && a === first) { e.preventDefault(); focusEl(last); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); focusEl(first); }
+  }
   function openModal(opts) {
     var root = $('#modal-root');
-    var m = { id: VP.uid('modal'), opts: opts };
+    var m = { id: VP.uid('modal'), opts: opts, opener: document.activeElement };
     ui.modals.push(m);
     var layer = document.createElement('div');
     layer.className = 'modal-layer';
@@ -105,6 +130,14 @@
       (opts.footer ? '<div class="modal-foot">' + opts.footer + '</div>' : '') + '</div>';
     root.appendChild(layer);
     document.body.classList.add('modal-open');
+    // Fokus dipindah ke dalam modal SEBELUM latar dibuat inert (hindari aria-hidden pada elemen yang memegang fokus).
+    // Prioritas: [data-autofocus] -> kontrol pertama di body -> tombol pertama di footer -> wadah modal.
+    var modalEl = layer.querySelector('.modal');
+    modalEl.setAttribute('tabindex', '-1');
+    var bodyEl = layer.querySelector('.modal-body'), footEl = layer.querySelector('.modal-foot');
+    var initial = layer.querySelector('[data-autofocus]') || focusables(bodyEl)[0] || (footEl ? focusables(footEl)[0] : null) || modalEl;
+    focusEl(initial);
+    setBackgroundInert(true);
     if (opts.onMount) opts.onMount(layer);
     updateBackFlag();
     return m;
@@ -115,7 +148,13 @@
     var layer = document.getElementById(m.id);
     if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
     if (m.opts.onClose) m.opts.onClose();
-    if (!ui.modals.length) document.body.classList.remove('modal-open');
+    if (!ui.modals.length) {
+      document.body.classList.remove('modal-open');
+      setBackgroundInert(false);
+      // kembalikan fokus ke elemen pembuka modal bila masih ada
+      var op = m.opener;
+      if (op && op !== document.body && op !== document.documentElement && document.documentElement.contains(op) && !(op.closest && op.closest('[inert]'))) focusEl(op);
+    }
     updateBackFlag();
     return true;
   }
@@ -142,16 +181,25 @@
   window.VPApp = {
     handleBack: function () {
       if (ui.modals.length) { closeTopModal(); return true; }
-      if (ui.drawer) { ui.drawer = false; syncDrawer(); return true; }
+      if (ui.drawer) { closeDrawer(); return true; }
       return false;
     }
   };
 
   /* --------------------------------------------------------------- shell */
   function syncDrawer() {
-    document.body.classList.toggle('drawer-open', !!ui.drawer);
+    var sb = $('#sidebar'), mb = $('.menu-btn');
+    var open = !!ui.drawer;
+    var hadFocus = !!(sb && sb.contains(document.activeElement));
+    document.body.classList.toggle('drawer-open', open);
+    // Sidebar di luar layar (mobile, drawer tertutup) tidak boleh bisa difokus
+    if (sb) sb.inert = !!(isMobileLayout() && !open);
+    if (mb) mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open && hadFocus) focusEl(mb); // fokus ditinggalkan sidebar -> kembali ke tombol menu
     updateBackFlag();
   }
+  function openDrawer() { ui.drawer = true; syncDrawer(); focusEl($('#sidebar')); }
+  function closeDrawer() { var was = ui.drawer; ui.drawer = false; syncDrawer(); if (was) focusEl($('.menu-btn')); }
   function renderSidebar() {
     $('#projectList').innerHTML = data.projects.map(function (p) {
       var active = p.id === data.activeProjectId;
@@ -167,7 +215,12 @@
     $('#projectCode').textContent = p.code;
     var banner = $('#sampleBanner');
     banner.hidden = !p.isSample;
-    $all('.tabs [data-nav], .side-link[data-nav]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-nav') === ui.page); });
+    $all('.tabs [data-nav], .side-link[data-nav]').forEach(function (b) {
+      var on = b.getAttribute('data-nav') === ui.page;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    var pn = $('#projectName'); if (pn) pn.title = p.name; // nama lengkap tetap bisa dilihat saat terpotong
   }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function render() {
@@ -224,8 +277,9 @@
       '<button class="btn small" data-action="product-edit" data-id="' + esc(product.id) + '">Lengkapi BAHAN</button></div>';
   }
   function resultHtml(r) {
-    if (!r) return '<div class="placeholder"><h3>Hasil prompt</h3><p class="muted">Lengkapi langkah di samping, lalu tekan <b>Buat Prompt</b>. Hasilnya satu prompt lengkap di dalam fenced block; metadata ditampilkan di luar blok. Hasil otomatis tersimpan ke Riwayat.</p></div>';
-    return '<div class="meta-row"><span class="pill">Project: ' + esc(r.meta.projectCode) + '</span><span class="pill">Produk: ' + esc(r.meta.productName) + '</span><span class="pill">Template: ' + esc(r.meta.templateName) + '</span>' + (r.isDemo ? '<span class="pill demo">DATA CONTOH</span>' : '') + '</div>' +
+    var head = '<h2 class="result-heading" id="resultHeading" tabindex="-1">Hasil prompt</h2>';
+    if (!r) return head + '<div class="placeholder"><p class="muted">Lengkapi langkah di samping, lalu tekan <b>Buat Prompt</b>. Hasilnya satu prompt lengkap di dalam fenced block; metadata ditampilkan di luar blok. Hasil otomatis tersimpan ke Riwayat.</p></div>';
+    return head + '<div class="meta-row"><span class="pill">Project: ' + esc(r.meta.projectCode) + '</span><span class="pill">Produk: ' + esc(r.meta.productName) + '</span><span class="pill">Template: ' + esc(r.meta.templateName) + '</span>' + (r.isDemo ? '<span class="pill demo">DATA CONTOH</span>' : '') + '</div>' +
       '<pre class="prompt" id="promptPre">' + esc(r.fenced) + '</pre>' +
       '<div class="row-actions"><button class="btn primary" data-action="copy-full">Copy Prompt</button><button class="btn" data-action="copy-content">Salin Isi Saja</button></div>' +
       '<p class="muted small"><b>Copy Prompt</b> = metadata + fenced block lengkap. <b>Salin Isi Saja</b> = isi prompt tanpa metadata dan tanpa tanda fence. Hasil tidak dapat diedit agar Character Bible dan BAHAN wajib tidak terhapus. Sudah tersimpan di Riwayat.</p>';
@@ -291,8 +345,10 @@
     ui.result = r;
     persist();
     render();
+    // Orientasi: fokus ke heading hasil (dibacakan screen reader), lalu gulir ke kartu hasil
+    focusEl($('#resultHeading'));
     var card = $('#resultCard');
-    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     toast('Prompt dibuat dan disimpan ke riwayat project ini.');
   }
 
@@ -426,7 +482,7 @@
       if (f.hint) s += '<small class="hint">' + esc(f.hint) + '</small>';
       return s + '</label>';
     }).join('') +
-      '<div class="field"><span>Foto referensi produk (opsional)</span><div class="photo-row">' +
+      '<div class="field"><label class="field-label" for="productPhoto">Foto referensi produk (opsional)</label><div class="photo-row">' +
       (draft.referencePhoto ? '<img class="photo-preview" id="photoPreview" src="' + esc(draft.referencePhoto.dataUrl) + '" alt="Foto referensi">' : '<img class="photo-preview hidden" id="photoPreview" alt="">') +
       '<div class="photo-controls"><input type="file" id="productPhoto" accept="image/*"><div class="chips"><button type="button" class="chip" data-action="pf-photo-remove">Hapus foto</button></div>' +
       '<small class="hint">Foto dikompresi (maks. 640 px) dan disimpan lokal di data aplikasi. Saat memakai prompt di layanan AI tujuan, unggah foto secara manual ke layanan tersebut.</small></div></div></div>' +
@@ -530,7 +586,7 @@
       title: 'Impor produk dari CSV',
       size: 'lg',
       body: '<p class="muted small">Kolom: <code>nama, link, kategori, masalah, pengalaman, kekurangan, alternatif, visual, konsistensi</code> (nama kolom Inggris juga diterima). Data dengan koma dan tanda kutip didukung (CSV standar; pemisah <code>,</code> <code>;</code> tab atau <code>|</code> terdeteksi otomatis). Baris tidak valid dilewati dan dilaporkan; produk lama tidak dihapus.</p>' +
-        '<div class="row-actions"><label class="btn small file-btn">Pilih file CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label><button class="btn small" data-action="csv-example">Unduh contoh CSV</button></div>' +
+        '<div class="row-actions"><label class="btn small file-btn">Pilih file CSV<input type="file" id="csvFile" class="sr-file" accept=".csv,text/csv,text/plain" title="Pilih file CSV"></label><button class="btn small" data-action="csv-example">Unduh contoh CSV</button></div>' +
         '<label class="field"><span>Atau tempel isi CSV</span><textarea id="csvText" rows="6" placeholder="nama,link,kategori,masalah,pengalaman,kekurangan,alternatif,visual,konsistensi"></textarea></label>' +
         '<div class="row-actions"><button class="btn primary" data-action="csv-preview">Pratinjau</button></div><div id="csvPreview"></div>',
       footer: '<button class="btn" data-action="modal-close">Tutup</button><button class="btn primary" data-action="csv-save" id="csvSave" disabled>Simpan produk valid</button>',
@@ -600,7 +656,7 @@
     var d = el.__tplDraft;
     var box = el.querySelector('#tplInputs'); if (!box) return;
     box.innerHTML = d.extraInputs.length ? d.extraInputs.map(function (i, idx) {
-      return '<div class="input-row" data-idx="' + idx + '"><input class="ti-label" data-ti="label" placeholder="Label input, mis. Storyboard" value="' + esc(i.label) + '"><input data-ti="placeholder" placeholder="Placeholder (opsional)" value="' + esc(i.placeholder) + '"><label class="check"><input type="checkbox" data-ti="required"' + (i.required ? ' checked' : '') + '> wajib</label><button type="button" class="icon-btn" data-action="tpl-input-remove" data-idx="' + idx + '" aria-label="Hapus input">🗑</button></div>';
+      return '<div class="input-row" data-idx="' + idx + '"><input class="ti-label" data-ti="label" aria-label="Label input tambahan ' + (idx + 1) + '" placeholder="Label input, mis. Storyboard" value="' + esc(i.label) + '"><input data-ti="placeholder" aria-label="Placeholder input tambahan ' + (idx + 1) + '" placeholder="Placeholder (opsional)" value="' + esc(i.placeholder) + '"><label class="check"><input type="checkbox" data-ti="required" aria-label="Input tambahan ' + (idx + 1) + ' wajib diisi"' + (i.required ? ' checked' : '') + '> wajib</label><button type="button" class="icon-btn" data-action="tpl-input-remove" data-idx="' + idx + '" aria-label="Hapus input">🗑</button></div>';
     }).join('') : '<p class="muted small">Belum ada input tambahan.</p>';
     var vars = el.querySelector('#tplVars'); if (vars) vars.innerHTML = templateVariablesHtml(d);
   }
@@ -933,16 +989,16 @@
     if (!VP.getProject(data, id)) return;
     data.activeProjectId = id;
     ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.page = 'generator';
+    ui.drawer = false; syncDrawer();
     persist(); render();
-    syncDrawer();
   }
 
   /* -------------------------------------------------------------- events */
   var actions = {
-    'open-drawer': function () { ui.drawer = true; syncDrawer(); },
-    'close-drawer': function () { ui.drawer = false; syncDrawer(); },
+    'open-drawer': function () { openDrawer(); },
+    'close-drawer': function () { closeDrawer(); },
     'switch-project': function (id) { switchProject(id); },
-    'new-project': function () { ui.drawer = false; syncDrawer(); openNewProject(); },
+    'new-project': function () { closeDrawer(); openNewProject(); },
     'project-settings': function () { openProjectSettings(); },
     'np-create': function (id, btn) { createProjectFromModal(btn.closest('.modal-layer')); },
     'pj-save': function (id, btn) { projectSave(btn.closest('.modal-layer')); },
@@ -1053,7 +1109,15 @@
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && ui.modals.length) closeTopModal();
+    if (ui.modals.length) {
+      if (e.key === 'Escape') { e.preventDefault(); closeTopModal(); return; }
+      if (e.key === 'Tab') { var layer = document.getElementById(ui.modals[ui.modals.length - 1].id); if (layer) trapTab(e, layer); }
+      return;
+    }
+    if (ui.drawer) {
+      if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); return; }
+      if (e.key === 'Tab' && isMobileLayout()) { var sb = $('#sidebar'); if (sb) trapTab(e, sb); }
+    }
   });
   document.addEventListener('submit', function (e) { e.preventDefault(); });
   window.addEventListener('online', updateOnline);
@@ -1064,7 +1128,13 @@
     if (native && native.getAppInfo) { try { appInfo = JSON.parse(native.getAppInfo()); } catch (e) { appInfo = null; } }
     load();
     render();
+    syncDrawer();
     updateOnline();
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(max-width: 1023px)');
+      var onChange = function () { syncDrawer(); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // untuk pengujian otomatis

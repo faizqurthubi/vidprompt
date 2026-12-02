@@ -1,0 +1,239 @@
+{
+  "ranAt": "2026-12-02T13:37:52.842Z",
+  "passed": 58,
+  "failed": 0,
+  "results": [
+    {
+      "name": "01a fokus awal di dalam modal",
+      "status": "PASS"
+    },
+    {
+      "name": "01b latar dibuat inert saat modal terbuka",
+      "status": "PASS"
+    },
+    {
+      "name": "01b2 role=dialog, aria-modal=true, aria-labelledby ada",
+      "status": "PASS"
+    },
+    {
+      "name": "01c 14 Tab + 3 Shift+Tab semuanya tetap di dalam modal",
+      "status": "PASS"
+    },
+    {
+      "name": "01d Escape menutup modal",
+      "status": "PASS"
+    },
+    {
+      "name": "01e fokus kembali ke tombol pembuka (Atur)",
+      "status": "PASS"
+    },
+    {
+      "name": "01f inert dilepas setelah tutup",
+      "status": "PASS"
+    },
+    {
+      "name": "01g tidak ada modal tambahan",
+      "status": "PASS"
+    },
+    {
+      "name": "02a sidebar inert saat drawer tertutup (mobile)",
+      "status": "PASS"
+    },
+    {
+      "name": "02b aria-expanded=false pada tombol menu",
+      "status": "PASS"
+    },
+    {
+      "name": "02c fokus pindah ke sidebar",
+      "status": "PASS"
+    },
+    {
+      "name": "02d sidebar tidak inert saat terbuka",
+      "status": "PASS"
+    },
+    {
+      "name": "02e aria-expanded=true",
+      "status": "PASS"
+    },
+    {
+      "name": "02f Tab berikutnya tetap di sidebar",
+      "status": "PASS"
+    },
+    {
+      "name": "02g Escape menutup drawer",
+      "status": "PASS"
+    },
+    {
+      "name": "02h fokus kembali ke tombol menu",
+      "status": "PASS"
+    },
+    {
+      "name": "02i sidebar inert lagi setelah tutup",
+      "status": "PASS"
+    },
+    {
+      "name": "02j pilih project menutup drawer & fokus ke tombol menu",
+      "status": "PASS"
+    },
+    {
+      "name": "04a fokus awal = #csvFile (input file, bukan tombol di belakang)",
+      "status": "PASS"
+    },
+    {
+      "name": "04b input tidak display:none, tabIndex >= 0, berlabel \"Pilih file CSV\"",
+      "status": "PASS"
+    },
+    {
+      "name": "04c label menampilkan ring fokus (:focus-within) saat input difokus",
+      "status": "PASS"
+    },
+    {
+      "name": "04d Enter pada input membuka pemilih file",
+      "status": "PASS"
+    },
+    {
+      "name": "04e tidak ada modal tambahan yang terbuka",
+      "status": "PASS"
+    },
+    {
+      "name": "05a #productPhoto memiliki <label for> dengan teks yang benar",
+      "status": "PASS"
+    },
+    {
+      "name": "05b semua kontrol editor produk bernama aksesibel",
+      "status": "PASS"
+    },
+    {
+      "name": "05c input file foto minimal 44 px tinggi",
+      "status": "PASS"
+    },
+    {
+      "name": "05d input template dinamis (label, placeholder, required) bernama aksesibel",
+      "status": "PASS"
+    },
+    {
+      "name": "05e tidak ada kontrol tanpa nama di editor template",
+      "status": "PASS"
+    },
+    {
+      "name": "03a tidak ada target < 44 px di rute utama (mobile)",
+      "status": "PASS"
+    },
+    {
+      "name": "03b mode edit character: chip/textarea >= 44 px",
+      "status": "PASS"
+    },
+    {
+      "name": "03c editor produk (chip marker 44 px, input file 44 px)",
+      "status": "PASS"
+    },
+    {
+      "name": "06a header tetap di atas (top = 0) setelah scroll 600 px",
+      "status": "PASS"
+    },
+    {
+      "name": "06b tidak ada overflow horizontal",
+      "status": "PASS"
+    },
+    {
+      "name": "06c body bukan scroll container (overflow visible)",
+      "status": "PASS"
+    },
+    {
+      "name": "08a tepat satu H1 = nama project",
+      "status": "PASS"
+    },
+    {
+      "name": "08b tab aktif punya aria-current=\"page\", lainnya tidak",
+      "status": "PASS"
+    },
+    {
+      "name": "08c tautan sidebar aktif (backup) punya aria-current=\"page\"",
+      "status": "PASS"
+    },
+    {
+      "name": "07a hasil memuat heading <h2 id=\"resultHeading\">",
+      "status": "PASS"
+    },
+    {
+      "name": "07b fokus dipindah ke heading hasil setelah generate",
+      "status": "PASS"
+    },
+    {
+      "name": "07c kartu hasil terlihat di viewport (smooth scroll)",
+      "status": "PASS"
+    },
+    {
+      "name": "07d scrollIntoView memakai behavior smooth bila tidak ada reduced motion",
+      "status": "PASS"
+    },
+    {
+      "name": "09a select: ring solid >= 2px, >= 3:1 terhadap latar",
+      "status": "PASS"
+    },
+    {
+      "name": "09b tombol utama: ring solid >= 2px dengan offset (terpisah dari tombol), >= 3:1 terhadap latar",
+      "status": "PASS"
+    },
+    {
+      "name": "09c tombol kecil: ring sama dengan tombol lain",
+      "status": "PASS"
+    },
+    {
+      "name": "09d kontrol sidebar (latar gelap): ring putih >= 3:1 terhadap latar sidebar",
+      "status": "PASS"
+    },
+    {
+      "name": "18a title atribut memuat nama lengkap",
+      "status": "PASS"
+    },
+    {
+      "name": "18b nama ditampilkan maksimal 2 baris (bukan elipsis 1 baris)",
+      "status": "PASS"
+    },
+    {
+      "name": "18c nama lengkap tetap ada di DOM untuk screen reader",
+      "status": "PASS"
+    },
+    {
+      "name": "12a media query terdeteksi",
+      "status": "PASS"
+    },
+    {
+      "name": "12b transisi sidebar dinonaktifkan",
+      "status": "PASS"
+    },
+    {
+      "name": "12c scrollIntoView ke hasil memakai behavior \"auto\" (bukan smooth)",
+      "status": "PASS"
+    },
+    {
+      "name": "tablet: tidak ada target < 44 px & tidak ada overflow horizontal di 5 rute",
+      "status": "PASS"
+    },
+    {
+      "name": "tablet: header sticky menahan di atas (top = 0)",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop: tidak ada target < 44 px & tidak ada overflow horizontal di 5 rute",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop: header sticky menahan di atas (top = 0)",
+      "status": "PASS"
+    },
+    {
+      "name": "16 paragraf rute satu kolom dibatasi (<= 75ch ~ 760 px)",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop: sidebar statis tidak inert",
+      "status": "PASS"
+    },
+    {
+      "name": "T-umum tidak ada error JS di konsol pada seluruh sesi",
+      "status": "PASS"
+    }
+  ]
+}

@@ -49,7 +49,10 @@ vidprompt/
 │       └── res/                      # tema, warna, ikon launcher adaptif (vector)
 ├── tests/
 │   ├── core.test.js                  # 17 uji logika inti (node --test)
-│   └── ui/ui.test.cjs                # 90 asersi UI end-to-end (Playwright/Chromium): HP, tablet, desktop
+│   ├── ui/ui.test.cjs                # 90 asersi UI end-to-end (Playwright/Chromium): HP, tablet, desktop
+│   └── ui/a11y.test.cjs              # 58 asersi regresi aksesibilitas & mobile (fokus, target sentuh, sticky, reduced motion)
+├── audit/                              # bukti audit UI: laporan before/after, data mentah, screenshot, skrip ukur
+├── ROADMAP.md                          # acuan perbaikan: semua kritik terkodifikasi + status ceklis
 ├── docs/
 │   ├── TEST-REPORT.md                # daftar ceklis + bukti uji
 │   └── ui-test-results.json          # hasil terakhir uji UI
@@ -156,6 +159,7 @@ node --test tests/core.test.js
 # UI end-to-end (Playwright + Chromium headless) — antarmuka yang sama dengan yang dibundel di APK
 cd tests/ui && npm init -y && npm i -D playwright@1.49.1 && npx playwright install chromium && cd ../..
 node tests/ui/ui.test.cjs        # butuh modul playwright di NODE_PATH atau dipasang di tests/ui
+node tests/ui/a11y.test.cjs       # regresi aksesibilitas/mobile (fokus keyboard, target sentuh, sticky, reduced motion)
 ```
 
 Hasil terakhir dan daftar ceklis dengan bukti: **[docs/TEST-REPORT.md](docs/TEST-REPORT.md)**.
@@ -165,6 +169,10 @@ Ringkas: **17/17** uji logika inti lolos; **90/90** asersi UI lolos (HP 360×740
 **Belum diuji**: aplikasi **belum dijalankan di HP/emulator Android sungguhan** (lingkungan build tidak menyediakan perangkat/emulator). Yang diuji hanyalah logika inti (Node), antarmuka (Chromium headless), dan artefak APK (signature, badging, alignment). Lihat daftar lengkap di `docs/TEST-REPORT.md`.
 
 ---
+
+## 8b. Known issues & roadmap
+
+Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`), dan daftar keputusan yang masih ditunggu dari pemilik (`DESIGN.md`, dark theme, motion, em dash, kerapatan header).
 
 ## 9. Repositori & deploy key
 

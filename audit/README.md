@@ -23,7 +23,7 @@ audit/
 │   └── before/                       ← 7 screenshot bukti (mobile @2x, desktop @1x)
 └── scripts/
     ├── baseline.cjs                  ← mengukur temuan 01–18 → raw/baseline-<tanggal>.json
-    └── screenshots-before.cjs        ← menghasilkan screenshots/before/
+    └── screenshots.cjs               ← menghasilkan screenshots/before/ atau after/ (argumen)
 ```
 
 ## Menjalankan ulang
@@ -33,7 +33,8 @@ Prasyarat: Node 20+ dan Playwright 1.49.1 dengan Chromium (di lingkungan ini: `/
 ```bash
 cd /home/user/vidprompt
 NODE_PATH=/home/user/uitools/node_modules node audit/scripts/baseline.cjs
-NODE_PATH=/home/user/uitools/node_modules node audit/scripts/screenshots-before.cjs
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/screenshots.cjs before   # atau: after
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/baseline.cjs after      # label bebas: baseline/after/…
 ```
 
 Skrip menjalankan server statis sendiri (port 8766 / 8768, hanya 127.0.0.1) yang melayani `app/src/main/assets/www/` — tidak perlu build Gradle dan tidak mengubah apa pun di `app/`.

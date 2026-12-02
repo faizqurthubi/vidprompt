@@ -28,7 +28,9 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(f).pipe(res);
 });
 
-const result = { meta: { ranAt: new Date().toISOString(), viewports: VIEWPORTS, routes: ROUTES, note: 'Kondisi sebelum perbaikan; verifikasi temuan HANDOFF-AI.md' }, findings: {} };
+const LABEL = (process.argv[2] || 'baseline').replace(/[^a-z0-9-]/gi, '');
+const cp = require('child_process');
+const result = { meta: { label: LABEL, ranAt: new Date().toISOString(), sourceCommit: cp.execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(), sourceDirtyApp: !!cp.execSync('git status --porcelain -- app/', { cwd: ROOT }).toString().trim(), viewports: VIEWPORTS, routes: ROUTES, note: 'Verifikasi temuan HANDOFF-AI.md dengan data terkomputasi; label=' + LABEL }, findings: {} };
 const F = result.findings;
 function put(no, data) { F[no] = Object.assign({ id: no }, data); console.log('step', no); }
 
@@ -76,6 +78,11 @@ async function go(page, route) {
   for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
     const ctx = await browser.newContext({ viewport: vp, locale: 'id-ID', reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      window.__auditTarget = function (el) { var r = el.getBoundingClientRect(); var eff = r, via = 'self'; if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.labels && el.labels.length) { eff = el.labels[0].getBoundingClientRect(); via = 'self+label'; } return { w: Math.max(eff.width, r.width), h: Math.max(eff.height, r.height), selfW: r.width, selfH: r.height, via: via }; };
+      var orig = Element.prototype.scrollIntoView; window.__scrollBehaviors = [];
+      Element.prototype.scrollIntoView = function (o) { window.__scrollBehaviors.push(o && o.behavior ? o.behavior : 'auto'); return orig.call(this, o); };
+    });
     await page.goto(BASE + '/index.html', { waitUntil: 'load' });
     await page.waitForSelector('#projectList li');
 
@@ -91,8 +98,9 @@ async function go(page, route) {
           if (r.width === 0 || r.height === 0) return;
           const cs = getComputedStyle(el);
           if (cs.visibility === 'hidden') return;
-          if (r.height < 44 || r.width < 44) {
-            out.push({ route: null, tag: el.tagName.toLowerCase(), cls: el.className && el.className.baseVal === undefined ? String(el.className).slice(0, 60) : '', id: el.id || '', action: el.getAttribute('data-action') || '', nav: el.getAttribute('data-nav') || '', type: el.getAttribute('type') || '', text: (el.textContent || el.value || '').trim().slice(0, 30), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 });
+          const t = window.__auditTarget(el);
+          if (t.h < 44 || t.w < 44) {
+            out.push({ route: null, tag: el.tagName.toLowerCase(), cls: el.className && el.className.baseVal === undefined ? String(el.className).slice(0, 60) : '', id: el.id || '', action: el.getAttribute('data-action') || '', nav: el.getAttribute('data-nav') || '', type: el.getAttribute('type') || '', text: (el.textContent || el.value || '').trim().slice(0, 30), w: Math.round(t.w * 10) / 10, h: Math.round(t.h * 10) / 10, self: Math.round(t.selfW) + 'x' + Math.round(t.selfH), via: t.via });
           }
         });
         return out;
@@ -101,7 +109,7 @@ async function go(page, route) {
     }
     const byShape = {};
     small.forEach(i => { const k = `${i.tag}${i.cls ? '.' + i.cls.split(' ')[0] : ''}${i.type ? '[' + i.type + ']' : ''} ${Math.round(i.w)}x${Math.round(i.h)}`; byShape[k] = (byShape[k] || 0) + 1; });
-    put(`03_TAP_TARGETS_${vpName}`, { threshold: '44x44', count: small.length, byShape, sample: small.slice(0, 40) });
+    put(`03_TAP_TARGETS_${vpName}`, { threshold: '44x44 (target efektif: kotak label untuk input berlabel)', count: small.length, byShape, sample: small.slice(0, 40) });
 
     /* 08 semantik: H1, ARIA tab */
     await go(page, 'generator');
@@ -115,8 +123,9 @@ async function go(page, route) {
 
     /* 11 em dash pada teks yang dirender, semua rute */
     let emDash = 0; const emDashRoutes = {};
-    for (const route of ROUTES) { await go(page, route); const n = await page.evaluate(() => (document.body.innerText.match(/—/g) || []).length); emDash += n; emDashRoutes[route] = n; }
+    const overflowX = {}; for (const route of ROUTES) { await go(page, route); const m = await page.evaluate(() => ({ em: (document.body.innerText.match(/—/g) || []).length, overflow: document.documentElement.scrollWidth > window.innerWidth })); emDash += m.em; emDashRoutes[route] = m.em; overflowX[route] = m.overflow; }
     put(`11_EM_DASH_${vpName}`, { total: emDash, perRoute: emDashRoutes });
+    put(`OVERFLOW_X_${vpName}`, { horizontalOverflowPerRoute: overflowX, any: Object.values(overflowX).some(Boolean) });
 
     /* 06 sticky header */
     await go(page, 'generator');
@@ -148,32 +157,26 @@ async function go(page, route) {
       put('16b_LINE_LENGTH_ONECOLUMN_desktop', ll);
     }
 
-    /* 09 focus ring: computed style + rasio kontras */
+    /* 09 focus ring: fokus lewat keyboard (Shift+Tab, Tab) lalu computed style + rasio kontras */
     await go(page, 'generator');
-    put(`09_FOCUS_RING_${vpName}`, await page.evaluate(() => {
-      function lum(c) { const m = c.match(/\d+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); }
-      function ratio(a, b) { const l1 = lum(a), l2 = lum(b); return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; }
-      const input = document.querySelector('[data-gen-product]');
-      input.focus();
-      const ics = getComputedStyle(input);
-      const btn = document.querySelector('#btnGenerate');
-      btn.focus();
-      const bcs = getComputedStyle(btn);
-      const toRgb = cs => cs.indexOf('rgb') === 0 ? cs : cs;
-      return {
-        select: { outlineStyle: ics.outlineStyle, outlineWidth: ics.outlineWidth, outlineColor: ics.outlineColor, borderColor: ics.borderColor, ratioOutlineVsWhite: ratio(toRgb(ics.outlineColor), 'rgb(255, 255, 255)'), ratioOutlineVsBodyBg: ratio(toRgb(ics.outlineColor), 'rgb(243, 244, 248)') },
-        button: { outlineStyle: bcs.outlineStyle, outlineWidth: bcs.outlineWidth, outlineColor: bcs.outlineColor, ratioOutlineVsWhite: bcs.outlineColor.startsWith('rgb') ? ratio(toRgb(bcs.outlineColor), 'rgb(255, 255, 255)') : null },
-        activeElementAfterFocus: document.activeElement.id || document.activeElement.tagName
-      };
-    }));
+    const kbFocus = async (sel) => { await page.evaluate((s) => document.querySelector(s).focus(), sel); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); };
+    const readRing = (sel) => page.evaluate((s) => { const el = document.querySelector(s); const cs = getComputedStyle(el); function lum(c) { const m = c.match(/\d+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); } function ratio(a, b) { if (!/^rgb/.test(a) || !/^rgb/.test(b)) return null; const l1 = lum(a), l2 = lum(b); return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; } return { selector: s, focusedViaKeyboard: document.activeElement === el, hasFocus: document.hasFocus(), outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth, outlineOffset: cs.outlineOffset, outlineColor: cs.outlineColor, borderColor: cs.borderColor, backgroundColor: cs.backgroundColor, ratioOutlineVsWhite: ratio(cs.outlineColor, 'rgb(255, 255, 255)'), ratioOutlineVsBodyBg: ratio(cs.outlineColor, 'rgb(243, 244, 248)'), ratioOutlineVsOwnBg: ratio(cs.outlineColor, cs.backgroundColor) }; }, sel);
+    await kbFocus('[data-gen-product]'); const ringSelect = await readRing('[data-gen-product]');
+    await kbFocus('#btnGenerate'); const ringPrimary = await readRing('#btnGenerate');
+    await kbFocus('[data-action="product-new"]'); const ringSmall = await readRing('[data-action="product-new"]');
+    await kbFocus('[data-action="project-settings"]'); const ringGhost = await readRing('[data-action="project-settings"]');
+    let ringMenuBtn = null; if (await page.isVisible('[data-action="open-drawer"]')) { await kbFocus('[data-action="open-drawer"]'); ringMenuBtn = await readRing('[data-action="open-drawer"]'); }
+    put(`09_FOCUS_RING_${vpName}`, { method: 'focus() lalu Shift+Tab, Tab (modality keyboard)', select: ringSelect, buttonPrimary: ringPrimary, buttonSmall: ringSmall, buttonGhost: ringGhost, menuBtn: ringMenuBtn });
 
     /* 12 reduced motion (emulsi) */
     if (vpName === 'mobile') {
       const rmCtx = await browser.newContext({ viewport: vp, reducedMotion: 'reduce' });
       const rm = await rmCtx.newPage();
+      await rm.addInitScript(() => { var orig = Element.prototype.scrollIntoView; window.__scrollBehaviors = []; Element.prototype.scrollIntoView = function (o) { window.__scrollBehaviors.push(o && o.behavior ? o.behavior : 'auto'); return orig.call(this, o); }; });
       await rm.goto(BASE + '/index.html', { waitUntil: 'load' });
       await rm.waitForSelector('#projectList li');
-      put('12_REDUCED_MOTION_EMULATED', await rm.evaluate(() => ({ matches: window.matchMedia('(prefers-reduced-motion: reduce)').matches, sidebarTransition: getComputedStyle(document.querySelector('#sidebar')).transitionDuration, toastTransitionRule: 'lihat CSS .toast (transition: opacity .3s)', scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior })));
+      put('12_REDUCED_MOTION_EMULATED', await rm.evaluate(() => ({ matches: window.matchMedia('(prefers-reduced-motion: reduce)').matches, sidebarTransition: getComputedStyle(document.querySelector('#sidebar')).transitionDuration, scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior })));
+      if (await rm.isEnabled('#btnGenerate')) { await rm.click('#btnGenerate'); await rm.waitForSelector('#promptPre'); put('12_SCROLL_BEHAVIOR_REDUCED', await rm.evaluate(() => ({ scrollIntoViewBehaviors: window.__scrollBehaviors.slice(), activeAfterGenerate: document.activeElement.id || document.activeElement.tagName }))); }
       await rmCtx.close();
     }
 
@@ -181,13 +184,13 @@ async function go(page, route) {
     await go(page, 'generator');
     await page.click('[data-action="project-settings"]');
     await page.waitForSelector('.modal');
-    const focus01 = await page.evaluate(() => ({ activeAfterOpen: (document.activeElement.id || document.activeElement.tagName + '.' + document.activeElement.className).toString().slice(0, 60), activeInsideModal: !!document.activeElement.closest('.modal'), modalHasRole: document.querySelector('.modal').getAttribute('role'), modalHasAriaModal: document.querySelector('.modal').getAttribute('aria-modal'), modalHasAriaLabelledby: document.querySelector('.modal').getAttribute('aria-labelledby') }));
+    const focus01 = await page.evaluate(() => ({ activeAfterOpen: (document.activeElement.id || document.activeElement.tagName + '.' + document.activeElement.className).toString().slice(0, 60), activeInsideModal: !!document.activeElement.closest('.modal'), modalHasRole: document.querySelector('.modal').getAttribute('role'), modalHasAriaModal: document.querySelector('.modal').getAttribute('aria-modal'), modalHasAriaLabelledby: document.querySelector('.modal').getAttribute('aria-labelledby'), appInertWhileOpen: !!(document.querySelector('.app') && document.querySelector('.app').hasAttribute('inert')) }));
     let escaped = 0; const seq = [];
     for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); const inside = await page.evaluate(() => !!document.activeElement.closest('.modal')); seq.push(inside ? 'in' : 'OUT'); if (!inside) escaped++; }
     put(`01_MODAL_FOCUS_TRAP_${vpName}`, Object.assign(focus01, { tabsOutsideModal: escaped, sequence: seq.join(',') }));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(80);
-    put(`01b_MODAL_ESCAPE_${vpName}`, { closedByEscape: (await page.locator('.modal').count()) === 0 });
+    put(`01b_MODAL_ESCAPE_${vpName}`, { closedByEscape: (await page.locator('.modal').count()) === 0, focusRestoredToOpener: await page.evaluate(() => { const a = document.activeElement; return !!(a && a.getAttribute && a.getAttribute('data-action') === 'project-settings'); }), appInertAfterClose: await page.evaluate(() => { const app = document.querySelector('.app'); return !!app && app.hasAttribute('inert'); }), appInertWhileOpen: focus01.appInertWhileOpen });
     await page.evaluate(() => { const m = document.querySelector('.modal-layer'); if (m) m.remove(); document.body.classList.remove('modal-open'); });
 
     /* 02 drawer (hanya viewport dengan tombol menu) */
@@ -199,7 +202,7 @@ async function go(page, route) {
       for (let i = 0; i < 10; i++) { await page.keyboard.press('Tab'); const inSide = await page.evaluate(() => !!document.activeElement.closest('#sidebar')); seq2.push(inSide ? 'in' : 'OUT'); if (!inSide) out++; }
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
-      put(`02_DRAWER_${vpName}`, Object.assign(f02, { tabsLeavingSidebar: out, sequence: seq2.join(','), closedByEscape: !(await page.evaluate(() => document.body.classList.contains('drawer-open'))) }));
+      put(`02_DRAWER_${vpName}`, Object.assign(f02, { tabsLeavingSidebar: out, sequence: seq2.join(','), closedByEscape: !(await page.evaluate(() => document.body.classList.contains('drawer-open'))), focusReturnedToMenuBtn: await page.evaluate(() => { const a = document.activeElement; return !!(a && a.getAttribute && a.getAttribute('data-action') === 'open-drawer'); }), sidebarInertAfterClose: await page.evaluate(() => document.querySelector('#sidebar').inert === true), menuBtnAriaExpandedAfterClose: await page.evaluate(() => document.querySelector('[data-action="open-drawer"]').getAttribute('aria-expanded')) }));
       await page.evaluate(() => document.body.classList.remove('drawer-open'));
     }
 
@@ -209,16 +212,17 @@ async function go(page, route) {
     await page.waitForSelector('.modal');
     let chooserOpened = 0; page.once('filechooser', () => chooserOpened++);
     const csvInfo = await page.evaluate(() => { const el = document.querySelector('#csvFile'); const cs = getComputedStyle(el); const label = el.closest('label'); return { hiddenAttr: el.hasAttribute('hidden'), display: cs.display, visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length), focusable: el.tabIndex >= 0 && !el.disabled && cs.display !== 'none', labels: el.labels ? el.labels.length : null, labelText: label ? label.textContent.trim() : null, labelHasFor: label ? label.getAttribute('for') : null }; });
-    // Label <label> tidak bisa difokus. Fokus tetap di tombol "Impor CSV" di belakang modal (bukti 01).
-    const activeNow = await page.evaluate(() => { const a = document.activeElement; return a ? (a.tagName + (a.getAttribute('data-action') ? '[' + a.getAttribute('data-action') + ']' : '')) : null; });
+    const activeNow = await page.evaluate(() => { const a = document.activeElement; return a ? (a.tagName + (a.id ? '#' + a.id : '') + (a.getAttribute('data-action') ? '[' + a.getAttribute('data-action') + ']' : '')) : null; });
+    await page.focus('#csvFile').catch(() => {});
+    const activeAfterFocusInput = await page.evaluate(() => { const a = document.activeElement; return a ? (a.tagName + (a.id ? '#' + a.id : '')) : null; });
     await page.keyboard.press('Enter');
     await page.waitForTimeout(300);
-    put(`04_CSV_PICKER_${vpName}`, Object.assign(csvInfo, { activeElementWhenModalOpen: activeNow, fileChooserOpenedByLabelEnter: chooserOpened > 0, extraModalOpenedByEnter: (await page.locator('.modal').count()) - 1 }));
+    put(`04_CSV_PICKER_${vpName}`, Object.assign(csvInfo, { activeElementWhenModalOpen: activeNow, activeAfterFocusInput, fileChooserOpenedByEnterOnInput: chooserOpened > 0, extraModalOpenedByEnter: (await page.locator('.modal').count()) - 1 }));
     // buang modal tambahan yang mungkin terbuka oleh Enter di belakang modal
     while (await page.locator('.modal').count() > 1) { await page.keyboard.press('Escape'); await page.waitForTimeout(80); }
     const smallModal = await page.evaluate(() => {
       const out = []; const modal = document.querySelector('.modal');
-      modal.querySelectorAll('button, a, input, select, textarea, .chip').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.height < 44 || r.width < 44) out.push({ state: 'modal-csv', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 40), type: el.getAttribute('type') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }); });
+      modal.querySelectorAll('button, a, input, select, textarea, .chip').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const t = window.__auditTarget(el); if (t.h < 44 || t.w < 44) out.push({ state: 'modal-csv', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 40), type: el.getAttribute('type') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(t.w), h: Math.round(t.h), self: Math.round(t.selfW) + 'x' + Math.round(t.selfH), via: t.via }); });
       return out;
     });
     await page.click('.modal-foot [data-action="modal-close"]');
@@ -227,8 +231,8 @@ async function go(page, route) {
     // editor produk: label foto + target sentuh chip
     await page.click('[data-action="product-new"]');
     await page.waitForSelector('[data-pf="name"]');
-    const photoInfo = await page.evaluate(() => { const el = document.querySelector('#productPhoto'); const wrap = el.closest('.field'); return { id: el.id, type: el.type, labels: el.labels ? el.labels.length : null, labelText: el.labels && el.labels[0] ? el.labels[0].textContent.trim().slice(0, 60) : null, ariaLabel: el.getAttribute('aria-label'), ariaLabelledby: el.getAttribute('aria-labelledby'), wrapperSpanText: wrap ? wrap.querySelector('span').textContent.trim().slice(0, 60) : null, pfFieldsWithLabel: Array.from(document.querySelectorAll('[data-pf]')).map(t => ({ pf: t.getAttribute('data-pf'), labels: t.labels ? t.labels.length : 0 })) }; });
-    const smallProduct = await page.evaluate(() => { const out = []; document.querySelectorAll('.modal button, .modal input, .modal textarea').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.height < 44 || r.width < 44) out.push({ state: 'modal-produk', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 30), type: el.getAttribute('type') || '', action: el.getAttribute('data-action') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }); }); return out; });
+    const photoInfo = await page.evaluate(() => { const el = document.querySelector('#productPhoto'); const wrap = el.closest('.field'); return { id: el.id, type: el.type, labels: el.labels ? el.labels.length : null, labelText: el.labels && el.labels[0] ? el.labels[0].textContent.trim().slice(0, 60) : null, ariaLabel: el.getAttribute('aria-label'), ariaLabelledby: el.getAttribute('aria-labelledby'), wrapperLabelText: wrap ? (wrap.querySelector('span, .field-label') || {}).textContent : null, pfFieldsWithLabel: Array.from(document.querySelectorAll('[data-pf]')).map(t => ({ pf: t.getAttribute('data-pf'), labels: t.labels ? t.labels.length : 0 })) }; });
+    const smallProduct = await page.evaluate(() => { const out = []; document.querySelectorAll('.modal button, .modal input, .modal textarea').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const t = window.__auditTarget(el); if (t.h < 44 || t.w < 44) out.push({ state: 'modal-produk', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 30), type: el.getAttribute('type') || '', action: el.getAttribute('data-action') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(t.w), h: Math.round(t.h), self: Math.round(t.selfW) + 'x' + Math.round(t.selfH), via: t.via }); }); return out; });
     put(`05_PHOTO_LABEL_${vpName}`, photoInfo);
     await page.click('.modal-foot [data-action="modal-close"]');
     await page.waitForTimeout(80);
@@ -240,7 +244,7 @@ async function go(page, route) {
     await page.click('[data-action="tpl-input-add"]');
     await page.waitForTimeout(100);
     put(`05b_TEMPLATE_INPUT_LABELS_${vpName}`, await page.evaluate(() => Array.from(document.querySelectorAll('#tplInputs input')).map(el => ({ ti: el.getAttribute('data-ti'), type: el.type, hasLabel: !!(el.labels && el.labels.length), ariaLabel: el.getAttribute('aria-label'), placeholder: el.getAttribute('placeholder') }))));
-    const smallTemplate = await page.evaluate(() => { const out = []; document.querySelectorAll('.modal button, .modal input, .modal textarea, .modal .chip').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.height < 44 || r.width < 44) out.push({ state: 'modal-template', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 30), type: el.getAttribute('type') || '', action: el.getAttribute('data-action') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }); }); return out; });
+    const smallTemplate = await page.evaluate(() => { const out = []; document.querySelectorAll('.modal button, .modal input, .modal textarea, .modal .chip').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const t = window.__auditTarget(el); if (t.h < 44 || t.w < 44) out.push({ state: 'modal-template', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 30), type: el.getAttribute('type') || '', action: el.getAttribute('data-action') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(t.w), h: Math.round(t.h), self: Math.round(t.selfW) + 'x' + Math.round(t.selfH), via: t.via }); }); return out; });
     await page.click('.modal-foot [data-action="modal-close"]');
     await page.waitForTimeout(80);
 
@@ -250,12 +254,13 @@ async function go(page, route) {
     await page.waitForSelector('.modal [data-x="ok"]');
     await page.click('.modal [data-x="ok"]');
     await page.waitForTimeout(100);
-    const smallChar = await page.evaluate(() => { const out = []; document.querySelectorAll('#page button, #page textarea, #page input, #page .chip').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.height < 44 || r.width < 44) out.push({ state: 'character-edit', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 30), action: el.getAttribute('data-action') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }); }); return out; });
+    const smallChar = await page.evaluate(() => { const out = []; document.querySelectorAll('#page button, #page textarea, #page input, #page .chip').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const t = window.__auditTarget(el); if (t.h < 44 || t.w < 44) out.push({ state: 'character-edit', tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 30), action: el.getAttribute('data-action') || '', text: (el.textContent || '').trim().slice(0, 24), w: Math.round(t.w), h: Math.round(t.h), self: Math.round(t.selfW) + 'x' + Math.round(t.selfH), via: t.via }); }); return out; });
     await page.click('[data-action="char-cancel"]');
     await page.waitForTimeout(80);
     const states = smallModal.concat(smallProduct, smallTemplate, smallChar);
     const byState = {}; states.forEach(i => { byState[i.state] = (byState[i.state] || 0) + 1; });
-    put(`03b_TAP_TARGETS_STATES_${vpName}`, { count: states.length, byState, byShape: states.reduce((acc, i) => { const k = `${i.tag}${i.type ? '[' + i.type + ']' : ''} ${i.w}x${i.h}`; acc[k] = (acc[k] || 0) + 1; return acc; }, {}), sample: states.slice(0, 60) });
+    const viaCount = {}; states.forEach(i => { viaCount[i.via] = (viaCount[i.via] || 0) + 1; });
+    put(`03b_TAP_TARGETS_STATES_${vpName}`, { count: states.length, byState, byVia: viaCount, byShape: states.reduce((acc, i) => { const k = `${i.tag}${i.type ? '[' + i.type + ']' : ''} ${i.w}x${i.h}`; acc[k] = (acc[k] || 0) + 1; return acc; }, {}), sample: states.slice(0, 60) });
 
     /* 18b nama project panjang: elipsis & akses nama lengkap */
     await go(page, 'generator');
@@ -277,7 +282,8 @@ async function go(page, route) {
     if (await page.isEnabled('#btnGenerate')) {
       await page.click('#btnGenerate');
       await page.waitForSelector('#promptPre');
-      put(`07_RESULT_HEADING_${vpName}`, await page.evaluate(() => ({ headingsInsideResult: Array.from(document.querySelectorAll('#resultCard h1,#resultCard h2,#resultCard h3,#resultCard h4')).map(h => h.tagName + ':' + h.textContent.trim()), preHeightPx: Math.round(document.querySelector('#promptPre').getBoundingClientRect().height), resultTopAfterScroll: Math.round(document.querySelector('#resultCard').getBoundingClientRect().top), resultHasTabindex: document.querySelector('#resultCard').getAttribute('tabindex'), resultHasAriaLive: document.querySelector('#page').getAttribute('aria-live'), focusedAfterGenerate: document.activeElement.tagName + (document.activeElement.id ? '#' + document.activeElement.id : '') })));
+      await page.waitForTimeout(800);
+      put(`07_RESULT_HEADING_${vpName}`, await page.evaluate(() => ({ scrollIntoViewBehaviors: window.__scrollBehaviors.slice(), headingFocused: document.activeElement.id === 'resultHeading', headingsInsideResult: Array.from(document.querySelectorAll('#resultCard h1,#resultCard h2,#resultCard h3,#resultCard h4')).map(h => h.tagName + ':' + h.textContent.trim()), preHeightPx: Math.round(document.querySelector('#promptPre').getBoundingClientRect().height), resultTopAfterScroll: Math.round(document.querySelector('#resultCard').getBoundingClientRect().top), resultHasTabindex: document.querySelector('#resultCard').getAttribute('tabindex'), resultHasAriaLive: document.querySelector('#page').getAttribute('aria-live'), focusedAfterGenerate: document.activeElement.tagName + (document.activeElement.id ? '#' + document.activeElement.id : '') })));
     } else put(`07_RESULT_HEADING_${vpName}`, { skipped: 'Buat Prompt tidak aktif pada state ini' });
 
     await ctx.close();
@@ -287,14 +293,14 @@ async function go(page, route) {
   put('CONTRAST_EXTRA', await (async () => {
     function lum(c) { const m = c.match(/\d+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); }
     function ratio(a, b) { const l1 = lum(a), l2 = lum(b); return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; }
-    return { 'proj-meta #9ca3af on active #1e3a8a': ratio('rgb(156, 163, 175)', 'rgb(30, 58, 138)'), 'proj-meta #9ca3af on sidebar #0f172a': ratio('rgb(156, 163, 175)', 'rgb(15, 23, 42)'), 'focus ring #bfdbfe on #ffffff': ratio('rgb(191, 219, 254)', 'rgb(255, 255, 255)'), 'focus ring #bfdbfe on #f3f4f8': ratio('rgb(191, 219, 254)', 'rgb(243, 244, 248)'), 'muted #4b5563 on #ffffff': ratio('rgb(75, 85, 99)', 'rgb(255, 255, 255)'), 'tabs inactive #4b5563 on #ffffff': ratio('rgb(75, 85, 99)', 'rgb(255, 255, 255)') };
+    return { 'proj-meta #9ca3af on active #1e3a8a': ratio('rgb(156, 163, 175)', 'rgb(30, 58, 138)'), 'proj-meta #9ca3af on sidebar #0f172a': ratio('rgb(156, 163, 175)', 'rgb(15, 23, 42)'), 'focus ring #bfdbfe on #ffffff': ratio('rgb(191, 219, 254)', 'rgb(255, 255, 255)'), 'focus ring #bfdbfe on #f3f4f8': ratio('rgb(191, 219, 254)', 'rgb(243, 244, 248)'), 'muted #4b5563 on #ffffff': ratio('rgb(75, 85, 99)', 'rgb(255, 255, 255)'), 'tabs inactive #4b5563 on #ffffff': ratio('rgb(75, 85, 99)', 'rgb(255, 255, 255)'), 'brand #1d4ed8 on #ffffff': ratio('rgb(29, 78, 216)', 'rgb(255, 255, 255)'), 'brand #1d4ed8 on body #f3f4f8': ratio('rgb(29, 78, 216)', 'rgb(243, 244, 248)'), '#ffffff on sidebar #0f172a': ratio('rgb(255, 255, 255)', 'rgb(15, 23, 42)'), '#ffffff on active #1e3a8a': ratio('rgb(255, 255, 255)', 'rgb(30, 58, 138)') };
   })());
 
   await browser.close();
   server.close();
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const stamp = new Date().toISOString().slice(0, 10);
-  const file = path.join(OUT_DIR, `baseline-${stamp}.json`);
+  const file = path.join(OUT_DIR, `${LABEL}-${stamp}.json`);
   fs.writeFileSync(file, JSON.stringify(result, null, 2));
   console.log('Tersimpan:', path.relative(ROOT, file));
   console.log(JSON.stringify(Object.fromEntries(Object.entries(F).map(([k, v]) => [k, Array.isArray(v) ? `array(${v.length})` : typeof v === 'object' && v ? Object.keys(v).length + ' keys' : v])), null, 1));

@@ -14,6 +14,19 @@ $ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose --print-certs dist/V
 $ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging dist/VidPrompt-1.0.0-release.apk
 ```
 
+## A2. Suite regresi aksesibilitas & mobile (ditambahkan setelah audit 2026-12-02)
+
+```bash
+node tests/ui/a11y.test.cjs                   # 58 asersi → docs/a11y-test-results.json
+node audit/scripts/baseline.cjs after         # pengukuran temuan audit → audit/raw/after-<tanggal>.json
+```
+
+| Suite | Jumlah | Lulus | Gagal | Bukti |
+|---|---|---|---|---|
+| Aksesibilitas & mobile (`tests/ui/a11y.test.cjs`) | 58 | **58** | 0 | `docs/a11y-test-results.json` |
+
+Mencakup: focus trap modal + inert + fokus kembali (01), drawer fokus/Escape/inert (02), picker CSV via keyboard (04), label aksesibel (05), target sentuh ≥ 44 px di 5 rute + state edit (03), sticky header & tanpa overflow (06), heading & fokus hasil generate (07), H1 & `aria-current` (08), focus ring ≥ 3:1 (09), nama project panjang (18), `prefers-reduced-motion` (12), panjang baris (16), tanpa error konsol. Rincian before/after: `audit/anti-slop/audit-001-after-2026-12-02.md`. **Catatan:** perbaikan ini berada di source setelah rilis v1.0.0; APK v1.0.0 belum memuatnya.
+
 ## B. Hasil ringkas
 
 | Suite | Jumlah | Lulus | Gagal | Bukti |
