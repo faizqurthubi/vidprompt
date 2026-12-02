@@ -13,6 +13,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.view.View
 import android.webkit.ConsoleMessage
+import android.webkit.MimeTypeMap
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -51,14 +52,19 @@ class MainActivity : ComponentActivity() {
     private lateinit var assetLoader: WebViewAssetLoader
     private var pendingExport: String? = null
     private var pendingExportName: String = "vidprompt.json"
-    private var photoCallback: ValueCallback<Array<Uri>>? = null
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
 
     private val exportJsonLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> onExportPicked(uri) }
     private val exportCsvLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> onExportPicked(uri) }
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> onImportPicked(uri) }
     private val photoLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        photoCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
-        photoCallback = null
+        fileChooserCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+        fileChooserCallback = null
+    }
+    // <input type="file"> non-gambar (mis. impor CSV produk): pemilih dokumen Android (SAF) dengan filter MIME dari atribut accept.
+    private val fileChooserLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        fileChooserCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+        fileChooserCallback = null
     }
 
     private val backCallback = object : OnBackPressedCallback(false) {
@@ -146,13 +152,16 @@ class MainActivity : ComponentActivity() {
                 filePathCallback: ValueCallback<Array<Uri>>,
                 fileChooserParams: FileChooserParams
             ): Boolean {
-                photoCallback?.onReceiveValue(null)
-                photoCallback = filePathCallback
+                // mode multiple/capture tidak dipakai aplikasi; selalu pilih satu file.
+                fileChooserCallback?.onReceiveValue(null)
+                fileChooserCallback = filePathCallback
+                val mimes = acceptMimeTypes(fileChooserParams.acceptTypes)
                 return try {
-                    photoLauncher.launch("image/*")
+                    if (mimes.contentEquals(arrayOf("image/*"))) photoLauncher.launch("image/*")
+                    else fileChooserLauncher.launch(mimes)
                     true
                 } catch (e: ActivityNotFoundException) {
-                    photoCallback = null
+                    fileChooserCallback = null
                     false
                 }
             }
@@ -162,6 +171,30 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         }
+    }
+
+    /**
+     * Terjemahkan atribut accept <input type="file"> (MIME atau ekstensi seperti ".csv") menjadi daftar MIME untuk SAF.
+     * Hanya gambar -> ["image/*"] (pemilih foto). Ada token yang tak dikenal -> ["*/*"] agar file tetap bisa dipilih.
+     */
+    private fun acceptMimeTypes(raw: Array<String>?): Array<String> {
+        val tokens = raw.orEmpty().flatMap { it.split(',') }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return arrayOf("*/*")
+        val resolved = LinkedHashSet<String>()
+        for (t in tokens) {
+            when {
+                t == "*/*" -> return arrayOf("*/*")
+                t.startsWith(".") -> {
+                    val m = MimeTypeMap.getSingleton().getMimeTypeFromExtension(t.substring(1))
+                        ?: return arrayOf("*/*")
+                    resolved.add(m.lowercase())
+                }
+                t.startsWith("image/") -> resolved.add("image/*")
+                t.contains('/') -> resolved.add(t)
+                else -> return arrayOf("*/*")
+            }
+        }
+        return resolved.toTypedArray().ifEmpty { arrayOf("*/*") }
     }
 
     private fun showErrorPage(message: String) {

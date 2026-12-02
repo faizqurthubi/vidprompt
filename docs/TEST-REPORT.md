@@ -75,25 +75,26 @@ Mencakup: maks satu tombol primary per layar di 6 rute + state hasil (D1–D2), 
 | 14 | Layout HP & tablet/desktop, tanpa overflow horizontal | UI: `documentElement.scrollWidth <= innerWidth` di 6 halaman × 3 viewport (360, 820, 1280) = 18 pemeriksaan; HP: sidebar jadi drawer (☰), scrim menutup; desktop: sidebar kiri, project aktif ditandai, tombol ☰ disembunyikan, generator 2 kolom | ✅ | `A1c`, `A2 *`, `A3 *`, `B1 *`, `B2 *`, `B3 *`, `C1 *` |
 | 15 | Package ID, versionCode, ikon launcher, tanda tangan APK | `aapt2 dump badging`: `id.vidprompt.app`, versionCode 1, versionName 1.0.0, minSdk 26, targetSdk 34, label `VidPrompt`, ikon adaptif `res/BW.xml` (bukan ikon bawaan). `apksigner verify`: **v2 OK**, signer `CN=VidPrompt`, SHA-256 `40c7dc75…03f72`. `zipalign -c 4`: OK. Isi `assets/www/*.js|css` di APK identik (md5) dengan source | ✅ | bagian D |
 
-## D. Bukti verifikasi APK (dist/VidPrompt-1.0.1-release.apk)
+## D. Bukti verifikasi APK (dist/VidPrompt-1.0.2-release.apk)
 
-Dibangun 2026-12-02 dari commit putaran 3 (`DESIGN.md` diterapkan) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build: core 17/17, UI 118/118, a11y 58/58 (a11y dijalankan **terpisah**, bukan beruntun setelah suite UI di sandbox 2 GB — beruntun, langkah awal time-out dan hasilnya 36/58; berdiri sendiri 58/58 tiga kali).
+Dibangun 2026-12-02 dari commit setelah perbaikan BARU-04 (pemilih dokumen untuk `<input type="file">` non-gambar di `MainActivity.kt`) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build (a11y **terpisah** dari suite UI di sandbox 2 GB): core 17/17, UI 118/118, a11y 58/58.
 
 ```
-package: name='id.vidprompt.app' versionCode='2' versionName='1.0.1' compileSdkVersion='34'
+package: name='id.vidprompt.app' versionCode='3' versionName='1.0.2' compileSdkVersion='34'
 sdkVersion:'26'  targetSdkVersion:'34'
 application-label:'VidPrompt'
 application-icon-65534:'res/BW.xml'          ← adaptive icon (drawable vector sendiri; warna accent DESIGN.md)
 launchable-activity: name='id.vidprompt.app.MainActivity'
 uses-permission: name='id.vidprompt.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'   ← satu-satunya izin (internal androidx); TIDAK ada android.permission.INTERNET
-isi aset: assets/www/{index.html,styles.css,core.js,app.js} + assets/www/fonts/{PlusJakartaSans-var-latin.woff2,JetBrainsMono-var-latin.woff2,OFL-*.txt}
-apksigner verify: Verifies · v2 scheme: true (v3: false) · Signer #1 certificate DN: CN=VidPrompt, OU=Mobile, O=VidPrompt, L=Jakarta, ST=Jakarta, C=ID
-                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0 → update tanpa kehilangan data)
-ukuran: 1.812.252 byte (v1.0.0: 1.743.480; +68 KB terutama font bundel)
-SHA-256 APK: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775
-(v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
+isi aset: assets/www/{index.html,styles.css,core.js,app.js} + assets/www/fonts/{PlusJakartaSans-var-latin.woff2,JetBrainsMono-var-latin.woff2,OFL-*.txt}; app.js fallback "1.0.2 (web preview)"
+apksigner verify: Verifies · v2 scheme: true · Signer #1 certificate DN: CN=VidPrompt, OU=Mobile, O=VidPrompt, L=Jakarta, ST=Jakarta, C=ID
+                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0 & v1.0.1 → update tanpa kehilangan data)
+ukuran: 1.812.908 byte
+SHA-256 APK: a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a
+(v1.0.1: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775 · v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
 ```
 
+Catatan BARU-04: perbaikan `acceptMimeTypes()` hanya diverifikasi lewat kompilasi, isi APK, dan telaah logika; **belum diuji di WebView Android nyata**.
 ## E. Belum diuji pada perangkat Android nyata
 
 1. **Instalasi & peluncuran APK di HP** (termasuk prompt “instal dari sumber tidak dikenal”, tampilan ikon launcher di launcher nyata, ikon tema monochrome).
@@ -103,4 +104,4 @@ SHA-256 APK: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775
 5. **Performa & ukuran**: data besar (ratusan produk/riwayat, foto referensi) di perangkat kelas bawah.
 6. **Emulator** tidak tersedia di lingkungan build (tanpa KVM); tidak ada tangkapan layar dari perangkat.
 
-Rekomendasi uji manual 15 menit di HP: pasang APK v1.0.1 **di atas** v1.0.0 (data lama harus tetap) → buka → project contoh tampil dengan banner Data contoh → **Buat prompt** → **Salin prompt** → tempel ke aplikasi catatan → **Character → Buka kunci → Batal** → **Backup & Pengaturan → Ekspor semua project** → pilih folder Download → tutup aplikasi → buka lagi → data tetap → **Impor semua project…** dari file tadi → pilih *salinan baru*. Catatan v1.0.1: tampilan baru (latar krem, aksen teal, font Plus Jakarta Sans), ikon launcher teal, tile status di Generator, tombol utama berpindah ke **Salin prompt** setelah prompt dibuat.
+Rekomendasi uji manual 15 menit di HP: pasang APK v1.0.1 **di atas** v1.0.0 (data lama harus tetap) → buka → project contoh tampil dengan banner Data contoh → **Buat prompt** → **Salin prompt** → tempel ke aplikasi catatan → **Character → Buka kunci → Batal** → **Backup & Pengaturan → Ekspor semua project** → pilih folder Download → tutup aplikasi → buka lagi → data tetap → **Impor semua project…** dari file tadi → pilih *salinan baru*. Catatan v1.0.1: tampilan baru (latar krem, aksen teal, font Plus Jakarta Sans), ikon launcher teal, tile status di Generator, tombol utama berpindah ke **Salin prompt** setelah prompt dibuat → **Product Bank → Impor CSV → Pilih file CSV**: pemilih dokumen (bukan galeri) terbuka dan file `.csv` bisa dipilih (perbaikan BARU-04).

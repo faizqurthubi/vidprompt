@@ -67,7 +67,7 @@
     input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', err.id);
     focusEl(input);
   }
-  function appVersion() { return appInfo ? appInfo.versionName : '1.0.1 (web preview)'; }
+  function appVersion() { return appInfo ? appInfo.versionName : '1.0.2 (web preview)'; }
   function prefersReducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function isMobileLayout() { return !!(window.matchMedia && window.matchMedia('(max-width: 1023px)').matches); }
   function appPackage() { return appInfo ? appInfo.packageName : 'id.vidprompt.app'; }
