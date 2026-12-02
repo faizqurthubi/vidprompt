@@ -43,17 +43,19 @@ vidprompt/
 │       │   └── NativeBridge.kt       # Bridge JS↔Kotlin: simpan/load data, clipboard, SAF ekspor/impor, info, flag Back
 │       ├── assets/www/
 │       │   ├── index.html            # kerangka UI (Bahasa Indonesia)
-│       │   ├── styles.css            # mobile-first, kontras tinggi, tombol besar, tanpa overflow horizontal
+│       │   ├── styles.css            # mobile-first; token docs/DESIGN.md di :root (warna, font, radius, elevasi); tanpa overflow horizontal
+│       │   ├── fonts/                # font bundel woff2 variabel (Plus Jakarta Sans, JetBrains Mono; OFL 1.1) + lisensi
 │       │   ├── core.js               # LOGIKA MURNI (tanpa DOM): model data, validasi, penyusun prompt, CSV, backup
 │       │   └── app.js                # UI: render, navigasi, modal, aksi; semua data pengguna di-escape
 │       └── res/                      # tema, warna, ikon launcher adaptif (vector)
 ├── tests/
 │   ├── core.test.js                  # 17 uji logika inti (node --test)
-│   ├── ui/ui.test.cjs                # 90 asersi UI end-to-end (Playwright/Chromium): HP, tablet, desktop
+│   ├── ui/ui.test.cjs                # 118 asersi UI end-to-end (Playwright/Chromium): HP, tablet, desktop + 28 aturan docs/DESIGN.md
 │   └── ui/a11y.test.cjs              # 58 asersi regresi aksesibilitas & mobile (fokus, target sentuh, sticky, reduced motion)
 ├── audit/                              # bukti audit UI: laporan before/after, data mentah, screenshot, skrip ukur
 ├── ROADMAP.md                          # acuan perbaikan: semua kritik terkodifikasi + status ceklis
 ├── docs/
+│   ├── DESIGN.md                    # salinan DESIGN.md pemilik (Drive, draft-v1): token & aturan desain yang diterapkan
 │   ├── TEST-REPORT.md                # daftar ceklis + bukti uji
 │   └── ui-test-results.json          # hasil terakhir uji UI
 ├── dist/                             # APK release (biner) — hasil build
@@ -164,7 +166,7 @@ node tests/ui/a11y.test.cjs       # regresi aksesibilitas/mobile (fokus keyboard
 
 Hasil terakhir dan daftar ceklis dengan bukti: **[docs/TEST-REPORT.md](docs/TEST-REPORT.md)**.
 
-Ringkas: **17/17** uji logika inti lolos; **90/90** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800; tanpa error konsol; tanpa scroll horizontal di semua halaman). APK diverifikasi dengan `apksigner verify` (skema v2 OK) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 1, label VidPrompt, ikon adaptif, tanpa izin INTERNET).
+Ringkas: **17/17** uji logika inti lolos; **118/118** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800; 90 asersi alur + 28 aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **58/58** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK diverifikasi dengan `apksigner verify` (skema v2 OK) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 1, label VidPrompt, ikon adaptif, tanpa izin INTERNET).
 
 **Belum diuji**: aplikasi **belum dijalankan di HP/emulator Android sungguhan** (lingkungan build tidak menyediakan perangkat/emulator). Yang diuji hanyalah logika inti (Node), antarmuka (Chromium headless), dan artefak APK (signature, badging, alignment). Lihat daftar lengkap di `docs/TEST-REPORT.md`.
 
@@ -172,7 +174,7 @@ Ringkas: **17/17** uji logika inti lolos; **90/90** asersi UI lolos (HP 360×740
 
 ## 8b. Known issues & roadmap
 
-Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`), dan daftar keputusan yang masih ditunggu dari pemilik (`DESIGN.md`, dark theme, motion, em dash, kerapatan header).
+Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`). Putaran 3 (2026-12-02): `DESIGN.md` pemilik diverifikasi Playwright lalu diterapkan (ROADMAP §3b, DES-01…DES-12; keputusan T-14: tema terang + satu blok `night` pada sidebar). Masih ditunggu dari pemilik: T-17 (kepadatan header mobile) dan BARU-03 (`aria-live`).
 
 ## 9. Repositori & deploy key
 

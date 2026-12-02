@@ -1,0 +1,610 @@
+{
+  "title": "ElevateOS: The Resident Experience Operating System",
+  "bodyStyle": {
+    "bg": "oklch(0.16 0.004 60)",
+    "color": "oklch(0.95 0.012 80)",
+    "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "size": "16px"
+  },
+  "buttons": [
+    {
+      "text": "Platform",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 44
+    },
+    {
+      "text": "Integrations",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 44
+    },
+    {
+      "text": "Services & Events",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 44
+    },
+    {
+      "text": "Solutions",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 44
+    },
+    {
+      "text": "Why ElevateOS",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 44
+    },
+    {
+      "text": "Resources",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 44
+    },
+    {
+      "text": "Book a demo",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "4px",
+      "height": 36
+    },
+    {
+      "text": "",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "16px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 36
+    },
+    {
+      "text": "",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "16px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 0
+    },
+    {
+      "text": "Book a demo",
+      "color": "oklch(0.15 0.01 60)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "600",
+      "radius": "3.35544e+07px",
+      "height": 36
+    },
+    {
+      "text": "Book a demo",
+      "color": "oklch(0.15 0.01 60)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "600",
+      "radius": "3.35544e+07px",
+      "height": 0
+    },
+    {
+      "text": "",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "16px",
+      "weight": "400",
+      "radius": "6px",
+      "height": 0
+    }
+  ],
+  "headings": [
+    {
+      "text": "One app for everything your bu",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "72px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 220
+    },
+    {
+      "text": "Your residents have twelve app",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "48px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 207
+    },
+    {
+      "text": "Too many apps and logins",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "20px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 28
+    },
+    {
+      "text": "Hardware that works alone",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "20px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 28
+    },
+    {
+      "text": "Amenities that only cost money",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "20px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 56
+    },
+    {
+      "text": "Community nobody has time to r",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "20px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 56
+    },
+    {
+      "text": "What happens when a building r",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "48px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 104
+    },
+    {
+      "text": "Attract more residents, keep t",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "48px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 155
+    },
+    {
+      "text": "One login for residents and st",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "30px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 75
+    },
+    {
+      "text": "Keep every lock, intercom and ",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "30px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 75
+    },
+    {
+      "text": "Hotel-style services residents",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "30px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 75
+    },
+    {
+      "text": "Resident events that build com",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "30px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 75
+    }
+  ],
+  "body": [
+    {
+      "text": "Turn a building into a communi",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "12px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 32
+    },
+    {
+      "text": "Run the property from your poc",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "12px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 32
+    },
+    {
+      "text": "Keep the hardware. Lose the he",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "12px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 32
+    },
+    {
+      "text": "The resident app that pays you",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "12px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 32
+    },
+    {
+      "text": "Featured",
+      "color": "oklch(0.95 0.012 80)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "700",
+      "radius": "0px",
+      "height": 20
+    },
+    {
+      "text": "Intercom · Package Room · Visi",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "12px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 78
+    },
+    {
+      "text": "By category",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "11.52px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 17
+    },
+    {
+      "text": "Featured brands",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "11.52px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 17
+    },
+    {
+      "text": "integrations. Don't see yours?",
+      "color": "oklch(0.7 0.012 75)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 60
+    },
+    {
+      "text": "Request an integration →",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, sans-serif",
+      "size": "14px",
+      "weight": "600",
+      "radius": "0px",
+      "height": 40
+    },
+    {
+      "text": "ElevateOS Network",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "11.52px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 17
+    },
+    {
+      "text": "Events",
+      "color": "oklch(0.72 0.075 65)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "font": "\"Archivo Variable\", \"Archivo Fallback\", Archivo, ui-sans-serif, system-ui, sans-serif",
+      "size": "11.52px",
+      "weight": "400",
+      "radius": "0px",
+      "height": 17
+    }
+  ],
+  "vars": [
+    [
+      "--device-tile",
+      "oklch(97% 0 0)"
+    ],
+    [
+      "--brand-surface",
+      "oklch(100% 0 0)"
+    ],
+    [
+      "--radius",
+      ".5rem"
+    ],
+    [
+      "--ink",
+      "oklch(16% .004 60)"
+    ],
+    [
+      "--surface",
+      "oklch(20% .005 60)"
+    ],
+    [
+      "--bone",
+      "oklch(95% .012 80)"
+    ],
+    [
+      "--bronze",
+      "oklch(72% .075 65)"
+    ],
+    [
+      "--bronze-soft",
+      "oklch(72% .075 65/.14)"
+    ],
+    [
+      "--status-live-foreground",
+      "oklch(72% .075 65)"
+    ],
+    [
+      "--background",
+      "oklch(16% .004 60)"
+    ],
+    [
+      "--foreground",
+      "oklch(95% .012 80)"
+    ],
+    [
+      "--card",
+      "oklch(20% .005 60)"
+    ],
+    [
+      "--card-foreground",
+      "oklch(95% .012 80)"
+    ],
+    [
+      "--popover",
+      "oklch(19% .005 60)"
+    ],
+    [
+      "--popover-foreground",
+      "oklch(95% .012 80)"
+    ],
+    [
+      "--primary",
+      "oklch(72% .075 65)"
+    ],
+    [
+      "--primary-foreground",
+      "oklch(15% .01 60)"
+    ],
+    [
+      "--secondary",
+      "oklch(25% .006 60)"
+    ],
+    [
+      "--secondary-foreground",
+      "oklch(95% .012 80)"
+    ],
+    [
+      "--muted",
+      "oklch(24% .005 60)"
+    ],
+    [
+      "--muted-foreground",
+      "oklch(70% .012 75)"
+    ],
+    [
+      "--accent",
+      "oklch(27% .01 65)"
+    ],
+    [
+      "--accent-foreground",
+      "oklch(95% .012 80)"
+    ],
+    [
+      "--destructive",
+      "oklch(65% .2 25)"
+    ],
+    [
+      "--destructive-foreground",
+      "oklch(95% .012 80)"
+    ],
+    [
+      "--border",
+      "oklch(100% 0 0/.09)"
+    ],
+    [
+      "--input",
+      "oklch(100% 0 0/.14)"
+    ],
+    [
+      "--ring",
+      "oklch(72% .075 65)"
+    ],
+    [
+      "--gradient-bronze",
+      "linear-gradient(135deg, oklch(80% .07 75), oklch(62% .08 55))"
+    ],
+    [
+      "--gradient-fade",
+      "linear-gradient(180deg, transparent, oklch(16% .004 60))"
+    ],
+    [
+      "--gradient-veil",
+      "linear-gradient(90deg, oklch(16% .004 60/.96) 30%, oklch(16% .004 60/.4))"
+    ],
+    [
+      "--shadow-glow",
+      "0 30px 80px -30px oklch(72% .075 65/.45)"
+    ],
+    [
+      "--grid-line",
+      "oklch(100% 0 0/.04)"
+    ],
+    [
+      "--customer-logo-color",
+      "#cfc8bd"
+    ],
+    [
+      "--moment-glass",
+      "oklch(16% .004 60/.82)"
+    ],
+    [
+      "--moment-line",
+      "oklch(100% 0 0/.19)"
+    ],
+    [
+      "--moment-shadow",
+      "0 14px 38px oklch(0% 0 0/.38)"
+    ],
+    [
+      "--moment-shade",
+      "linear-gradient(180deg,transparent 45%,oklch(10% .004 60/.65))"
+    ],
+    [
+      "--moment-gold",
+      "linear-gradient(135deg,oklch(91% .12 90),oklch(72% .12 65))"
+    ],
+    [
+      "--moment-avatar",
+      "oklch(48% .06 60)"
+    ]
+  ],
+  "fonts": [
+    {
+      "family": "Archivo Variable",
+      "weight": "100 900",
+      "status": "unloaded"
+    },
+    {
+      "family": "Archivo Variable",
+      "weight": "100 900",
+      "status": "unloaded"
+    },
+    {
+      "family": "Archivo Variable",
+      "weight": "100 900",
+      "status": "loaded"
+    },
+    {
+      "family": "Instrument Sans",
+      "weight": "400",
+      "status": "loaded"
+    },
+    {
+      "family": "Instrument Sans",
+      "weight": "500",
+      "status": "loaded"
+    },
+    {
+      "family": "Instrument Sans",
+      "weight": "600",
+      "status": "loaded"
+    },
+    {
+      "family": "IBM Plex Mono",
+      "weight": "600",
+      "status": "unloaded"
+    },
+    {
+      "family": "Archivo Fallback",
+      "weight": "100 900",
+      "status": "loaded"
+    },
+    {
+      "family": "Archivo Fallback",
+      "weight": "550 900",
+      "status": "loaded"
+    },
+    {
+      "family": "Archivo Fallback",
+      "weight": "100 549",
+      "status": "loaded"
+    },
+    {
+      "family": "Instrument Sans Fallback",
+      "weight": "100 449",
+      "status": "loaded"
+    },
+    {
+      "family": "Instrument Sans Fallback",
+      "weight": "450 549",
+      "status": "loaded"
+    },
+    {
+      "family": "Instrument Sans Fallback",
+      "weight": "550 900",
+      "status": "loaded"
+    }
+  ],
+  "url": "https://www.elevateos.com/",
+  "capturedAt": "2026-12-02T14:15:30.886Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

@@ -17,7 +17,7 @@ const PORT = 8765;
 const BASE = `http://127.0.0.1:${PORT}`;
 
 /* ---------------------------------------------------------- static server */
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   const file = path.join(WWW_DIR, urlPath === '/' ? 'index.html' : urlPath);
@@ -162,7 +162,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.selectOption('[data-gen-template]', { label: 'Prompt Video Bagian 1' });
       await sleep(100);
       ok('A7a Buat Prompt dinonaktifkan tanpa storyboard', !(await page.isEnabled('#btnGenerate')));
-      ok('A7b status menunjukkan input kurang: Storyboard', /Input template belum diisi: .*Storyboard/.test(await page.textContent('#genStatus')));
+      ok('A7b status (tile) menunjukkan input kurang: Storyboard', /Input template\s*Belum diisi: .*Storyboard/.test(await page.textContent('#genStatus')));
       await page.fill('[data-input="storyboard"]', '0-10 | talent melempar celana, kamera handheld | SFX kain');
       await sleep(100);
       ok('A7c setelah storyboard diisi, tombol aktif', await page.isEnabled('#btnGenerate'));
@@ -201,7 +201,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.fill('[data-pf="link"]', 'shopee.co.id/kaos-uji');
       await page.click('[data-action="pf-save"]');
       await sleep(150);
-      ok('A9 link tanpa http(s) ditolak (modal masih terbuka, toast error)', (await page.locator('.modal').count()) === 1 && /Link tidak valid/.test(await page.textContent('.toast:last-child')));
+      ok('A9 link tanpa http(s) ditolak (modal masih terbuka, error di bawah input + aria-invalid)', (await page.locator('.modal').count()) === 1 && (await page.locator('.field-error.is-on').count()) === 1 && /Link tidak valid/.test(await page.textContent('.field-error.is-on')) && (await page.getAttribute('[data-pf="link"]', 'aria-invalid')) === 'true');
       await page.click('.modal [data-action="modal-close"]');
     });
     await step('A10 Impor CSV: pratinjau, baris tidak valid dilaporkan, produk lama tetap', async () => {
@@ -268,7 +268,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const act = d.projects.find(p => p.id === d.activeProjectId);
       const sampleP = d.projects.find(p => p.name === 'Contoh Video Produk');
       ok('A13a project baru aktif, 5 template bawaan, character belum dikunci', d.projects.length === 2 && act.name === 'Project Uji Kedua' && act.templates.length === 5 && act.character.locked === false);
-      ok('A13b diarahkan ke halaman Character dalam mode isi', (await page.locator('[data-char]').count()) === 13 && /Simpan dan Kunci/.test(await page.textContent('[data-action="char-save"]')));
+      ok('A13b diarahkan ke halaman Character dalam mode isi', (await page.locator('[data-char]').count()) === 13 && /Simpan dan kunci/.test(await page.textContent('[data-action="char-save"]')));
       ok('A13c data project lama tidak tercampur (produk 0 vs 3)', act.products.length === 0 && sampleP.products.length === 3);
       // duplikat
       await page.click('[data-action="project-settings"]');
@@ -406,6 +406,87 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       }
     });
     ok('C2 tidak ada error JS di konsol (tablet)', errors.length === 0, errors.join(' || '));
+    await ctx.close();
+  }
+
+  /* ========================= D. Aturan DESIGN.md (docs/DESIGN.md) ======== */
+  console.log('\n== D. Aturan DESIGN.md: satu primary per layar, tanpa pil aksi, font bundel, token, tile ==');
+  {
+    const { ctx, page } = await newPage({ width: 1440, height: 900 });
+    await step('D1 Maksimal satu tombol primary per layar (termasuk sidebar)', async () => {
+      for (const nav of ['generator', 'character', 'products', 'templates', 'history', 'backup']) {
+        await goNav(page, nav);
+        const n = await page.locator('button.btn.primary:visible').count();
+        ok(`D1 ${nav}: primary terlihat = ${n} (maks 1)`, n <= 1);
+      }
+    });
+    await step('D2 Setelah prompt dibuat, primary = "Salin prompt" (kartu hasil), "Buat prompt" turun jadi secondary', async () => {
+      await goNav(page, 'generator');
+      await page.click('#btnGenerate'); await sleep(150);
+      const primaries = await page.locator('button.btn.primary:visible').evaluateAll(els => els.map(e => e.getAttribute('data-action')));
+      ok('D2a tepat satu primary dan itu copy-full ("Salin prompt")', primaries.length === 1 && primaries[0] === 'copy-full', JSON.stringify(primaries));
+      ok('D2b #btnGenerate bukan primary lagi', !(await page.locator('#btnGenerate').evaluate(e => e.classList.contains('primary'))));
+      ok('D2c "Salin prompt" di pojok kartu hasil (card-head) dan judul hasil lebih dulu', await page.locator('.result-card .card-head h2#resultHeading').count() === 1 && await page.locator('.result-card .card-head [data-action="copy-full"]').count() === 1);
+      ok('D2d blok prompt: monospace bundel di atas canvas', await page.locator('#promptPre').evaluate(el => { const cs = getComputedStyle(el); return /JetBrains Mono/.test(cs.fontFamily) && cs.backgroundColor === 'rgb(246, 244, 239)'; }));
+    });
+    await step('D3 Pil (radius 999) hanya untuk status/tag, tidak untuk tombol aksi', async () => {
+      const pillButtons = await page.evaluate(() => Array.from(document.querySelectorAll('button')).filter(b => { const cs = getComputedStyle(b); return parseFloat(cs.borderTopLeftRadius) >= 100 && b.offsetParent !== null; }).map(b => b.textContent.trim().slice(0, 30)));
+      ok('D3 tidak ada tombol beradius pil', pillButtons.length === 0, JSON.stringify(pillButtons));
+      const chips = await page.locator('.chip').count();
+      ok('D3b tidak ada elemen .chip (tombol aksi lama)', chips === 0);
+    });
+    await step('D4 Font bundel termuat (Plus Jakarta Sans UI, JetBrains Mono prompt)', async () => {
+      const f = await page.evaluate(async () => { await document.fonts.ready; return { pjs: document.fonts.check('16px "Plus Jakarta Sans"', 'Buat prompt'), pjs700: document.fonts.check('700 16px "Plus Jakarta Sans"', 'Buat'), jbm: document.fonts.check('16px "JetBrains Mono"', '## TUGAS'), body: getComputedStyle(document.body).fontFamily, prompt: getComputedStyle(document.querySelector('#promptPre')).fontFamily, tab: getComputedStyle(document.querySelector('.tabs button')).fontFamily }; });
+      ok('D4 document.fonts.check PJS 400/700 & JBM', f.pjs && f.pjs700 && f.jbm, JSON.stringify(f));
+      ok('D4b body, tombol tab, dan blok prompt memakai keluarga font bundel', /^\u0022Plus Jakarta Sans\u0022/.test(f.body) && /^\u0022Plus Jakarta Sans\u0022/.test(f.tab) && /^\u0022JetBrains Mono\u0022/.test(f.prompt), JSON.stringify(f));
+    });
+    await step('D5 Tidak ada emoji di teks antarmuka; ikon berupa SVG aria-hidden', async () => {
+      const txt = await page.evaluate(() => document.body.textContent);
+      const emoji = txt.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu) || [];
+      ok('D5 tanpa emoji', emoji.length === 0, JSON.stringify(emoji));
+      const bad = await page.evaluate(() => Array.from(document.querySelectorAll('svg')).filter(s => !s.closest('[aria-hidden="true"]')).length);
+      ok('D5b semua svg dekoratif dibungkus aria-hidden', bad === 0);
+    });
+    await step('D6 Token & skala: variabel :root = DESIGN.md, konten maks 1120 px, baris maks 70ch, ukuran font >= 13 px', async () => {
+      const t = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); const g = n => cs.getPropertyValue(n).trim(); return { canvas: g('--canvas'), surface: g('--surface'), ink: g('--ink'), accent: g('--accent'), night: g('--night'), page: getComputedStyle(document.querySelector('.page')).maxWidth, p: getComputedStyle(document.querySelector('.card p') || document.body).maxWidth, h1: getComputedStyle(document.querySelector('#projectName')).fontSize, h1w: getComputedStyle(document.querySelector('#projectName')).fontWeight }; });
+      ok('D6 token :root sama dengan DESIGN.md', t.canvas === '#F6F4EF' && t.surface === '#FFFFFF' && t.ink === '#14181F' && t.accent === '#0F5C5A' && t.night === '#0E1A1C', JSON.stringify(t));
+      ok('D6b konten maks 1120 px; paragraf <= 70ch; h1 topbar 16 px/700', t.page === '1120px' && parseFloat(t.p) < 760 && t.h1 === '16px' && t.h1w === '700', JSON.stringify(t));
+      const small = await page.evaluate(() => { const out = {}; document.querySelectorAll('#page *, .topbar *, .sidebar *').forEach(el => { if (!el.childNodes.length) return; const has = Array.prototype.some.call(el.childNodes, n => n.nodeType === 3 && n.textContent.trim()); if (!has) return; const cs = getComputedStyle(el); if (cs.display === 'none') return; const s = parseFloat(cs.fontSize); if (s < 13) out[s + 'px ' + el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0]] = 1; }); return Object.keys(out); });
+      ok('D6c tidak ada teks < 13 px', small.length === 0, JSON.stringify(small));
+    });
+    await step('D7 Tile status generator: 3 tile (ikon keadaan + label + satu baris status), grid 2 kolom di desktop', async () => {
+      const tiles = await page.locator('#genStatus .checklist > li').evaluateAll(els => els.map(li => ({ cls: li.className, icon: !!li.querySelector('.tick svg[aria-hidden], .tick [aria-hidden] svg'), label: (li.querySelector('.tile-text b') || {}).textContent, status: (li.querySelector('.tile-status') || {}).textContent })));
+      ok('D7a tiga tile dengan ikon, label, dan status', tiles.length === 3 && tiles.every(x => x.icon && x.label && x.status), JSON.stringify(tiles));
+      const cols = await page.evaluate(() => getComputedStyle(document.querySelector('#genStatus .checklist')).gridTemplateColumns.split(' ').length);
+      ok('D7b grid 2 kolom di 1440 px', cols === 2);
+      const bad = await page.locator('#genStatus .checklist > li.bad').count();
+      ok('D7c pada data contoh semua tile berstatus ok (class ok, bukan bad)', bad === 0);
+    });
+    await step('D8 Satu blok night per layar (sidebar); toast bukan blok gelap', async () => {
+      const night = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter(el => { const cs = getComputedStyle(el); return cs.backgroundColor === 'rgb(14, 26, 28)' && el.offsetParent !== null; }).map(el => el.id || el.className));
+      ok('D8 hanya sidebar yang berlatar night', night.length === 1 && night[0] === 'sidebar', JSON.stringify(night));
+      await page.click('[data-action="copy-full"]'); await sleep(100);
+      const toastBg = await page.locator('.toast').last().evaluate(el => getComputedStyle(el).backgroundColor);
+      ok('D8b toast berlatar surface (bukan night)', toastBg === 'rgb(255, 255, 255)', toastBg);
+    });
+    await step('D9 Empty state riwayat pada project baru: satu kalimat + satu tombol', async () => {
+      await page.click('[data-action="new-project"]'); await sleep(80);
+      await page.fill('#npName', 'Uji empty state'); await page.click('[data-action="np-create"]'); await sleep(150);
+      await goNav(page, 'history');
+      const ph = await page.locator('#page .placeholder').evaluate(el => ({ text: el.textContent.trim().slice(0, 80), buttons: el.querySelectorAll('button').length }));
+      ok('D9 placeholder berisi 1 tombol', ph.buttons === 1 && /Belum ada riwayat/.test(ph.text), JSON.stringify(ph));
+    });
+    await step('D10 Error validasi tampil di bawah input (bukan toast), dengan aria-invalid & aria-describedby', async () => {
+      await goNav(page, 'products');
+      await page.click('[data-action="product-new"]'); await sleep(100);
+      await page.click('[data-action="pf-save"]'); await sleep(100);
+      const info = await page.evaluate(() => { const i = document.querySelector('[data-pf="name"]'); const e = i.closest('.field').querySelector('.field-error'); return { invalid: i.getAttribute('aria-invalid'), described: i.getAttribute('aria-describedby'), err: e ? e.textContent : null, visible: e ? e.offsetParent !== null : false, focused: document.activeElement === i, toasts: document.querySelectorAll('.toast.error').length }; });
+      ok('D10 nama produk kosong: error di bawah input, aria-invalid, fokus ke input, tanpa toast error', info.invalid === 'true' && !!info.described && /wajib diisi/.test(info.err || '') && info.visible && info.focused && info.toasts === 0, JSON.stringify(info));
+      await page.fill('[data-pf="name"]', 'Produk Uji'); await sleep(50);
+      const after = await page.evaluate(() => ({ invalid: document.querySelector('[data-pf="name"]').getAttribute('aria-invalid'), err: !!document.querySelector('.modal .field-error.is-on') }));
+      ok('D10b error hilang setelah diisi', after.invalid === null && !after.err, JSON.stringify(after));
+    });
+    ok('D11 tidak ada error JS di konsol (DESIGN.md)', errors.length === 0, errors.join(' || '));
     await ctx.close();
   }
 

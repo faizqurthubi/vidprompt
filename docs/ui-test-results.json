@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-02T14:00:48.491Z",
-  "passed": 90,
+  "ranAt": "2026-12-02T14:41:11.266Z",
+  "passed": 118,
   "failed": 0,
   "results": [
     {
@@ -132,7 +132,7 @@
       "status": "PASS"
     },
     {
-      "name": "A7b status menunjukkan input kurang: Storyboard",
+      "name": "A7b status (tile) menunjukkan input kurang: Storyboard",
       "status": "PASS"
     },
     {
@@ -168,7 +168,7 @@
       "status": "PASS"
     },
     {
-      "name": "A9 link tanpa http(s) ditolak (modal masih terbuka, toast error)",
+      "name": "A9 link tanpa http(s) ditolak (modal masih terbuka, error di bawah input + aria-invalid)",
       "status": "PASS"
     },
     {
@@ -361,6 +361,118 @@
     },
     {
       "name": "C2 tidak ada error JS di konsol (tablet)",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 generator: primary terlihat = 1 (maks 1)",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 character: primary terlihat = 1 (maks 1)",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 products: primary terlihat = 1 (maks 1)",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 templates: primary terlihat = 1 (maks 1)",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 history: primary terlihat = 0 (maks 1)",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 backup: primary terlihat = 1 (maks 1)",
+      "status": "PASS"
+    },
+    {
+      "name": "D2a tepat satu primary dan itu copy-full (\"Salin prompt\")",
+      "status": "PASS"
+    },
+    {
+      "name": "D2b #btnGenerate bukan primary lagi",
+      "status": "PASS"
+    },
+    {
+      "name": "D2c \"Salin prompt\" di pojok kartu hasil (card-head) dan judul hasil lebih dulu",
+      "status": "PASS"
+    },
+    {
+      "name": "D2d blok prompt: monospace bundel di atas canvas",
+      "status": "PASS"
+    },
+    {
+      "name": "D3 tidak ada tombol beradius pil",
+      "status": "PASS"
+    },
+    {
+      "name": "D3b tidak ada elemen .chip (tombol aksi lama)",
+      "status": "PASS"
+    },
+    {
+      "name": "D4 document.fonts.check PJS 400/700 & JBM",
+      "status": "PASS"
+    },
+    {
+      "name": "D4b body, tombol tab, dan blok prompt memakai keluarga font bundel",
+      "status": "PASS"
+    },
+    {
+      "name": "D5 tanpa emoji",
+      "status": "PASS"
+    },
+    {
+      "name": "D5b semua svg dekoratif dibungkus aria-hidden",
+      "status": "PASS"
+    },
+    {
+      "name": "D6 token :root sama dengan DESIGN.md",
+      "status": "PASS"
+    },
+    {
+      "name": "D6b konten maks 1120 px; paragraf <= 70ch; h1 topbar 16 px/700",
+      "status": "PASS"
+    },
+    {
+      "name": "D6c tidak ada teks < 13 px",
+      "status": "PASS"
+    },
+    {
+      "name": "D7a tiga tile dengan ikon, label, dan status",
+      "status": "PASS"
+    },
+    {
+      "name": "D7b grid 2 kolom di 1440 px",
+      "status": "PASS"
+    },
+    {
+      "name": "D7c pada data contoh semua tile berstatus ok (class ok, bukan bad)",
+      "status": "PASS"
+    },
+    {
+      "name": "D8 hanya sidebar yang berlatar night",
+      "status": "PASS"
+    },
+    {
+      "name": "D8b toast berlatar surface (bukan night)",
+      "status": "PASS"
+    },
+    {
+      "name": "D9 placeholder berisi 1 tombol",
+      "status": "PASS"
+    },
+    {
+      "name": "D10 nama produk kosong: error di bawah input, aria-invalid, fokus ke input, tanpa toast error",
+      "status": "PASS"
+    },
+    {
+      "name": "D10b error hilang setelah diisi",
+      "status": "PASS"
+    },
+    {
+      "name": "D11 tidak ada error JS di konsol (DESIGN.md)",
       "status": "PASS"
     }
   ]

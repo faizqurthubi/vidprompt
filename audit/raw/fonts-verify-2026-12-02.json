@@ -1,0 +1,119 @@
+{
+  "capturedAt": "2026-12-02T14:36:20.176Z",
+  "files": {
+    "JetBrainsMono-var-latin.woff2": 31432,
+    "PlusJakartaSans-var-latin.woff2": 27348
+  },
+  "checks": {
+    "declaredInStylesCss": true,
+    "loadErrors": [
+      {
+        "spec": "400 16px \"Plus Jakarta Sans\"",
+        "loaded": 1
+      },
+      {
+        "spec": "500 16px \"Plus Jakarta Sans\"",
+        "loaded": 1
+      },
+      {
+        "spec": "700 16px \"Plus Jakarta Sans\"",
+        "loaded": 1
+      },
+      {
+        "spec": "400 16px \"JetBrains Mono\"",
+        "loaded": 1
+      },
+      {
+        "spec": "500 16px \"JetBrains Mono\"",
+        "loaded": 1
+      }
+    ],
+    "fontFaces": [
+      {
+        "family": "Plus Jakarta Sans",
+        "weight": "200 800",
+        "status": "loaded"
+      },
+      {
+        "family": "JetBrains Mono",
+        "weight": "400 800",
+        "status": "loaded"
+      }
+    ],
+    "check": {
+      "pjs400": true,
+      "pjs500": true,
+      "pjs700": true,
+      "jbm400": true,
+      "jbm500": true
+    },
+    "metrics": {
+      "pjs400": 706,
+      "pjs500": 717,
+      "pjs700": 731,
+      "sys400": 703.2,
+      "sys700": 748.9,
+      "jbm400": 900,
+      "jbm500": 900,
+      "mono400": 867
+    },
+    "ink": {
+      "jbm400": 1272046,
+      "jbm500": 1484258,
+      "jbm700": 1679092,
+      "mono400": 1310646
+    },
+    "variableAxisWorks": {
+      "pjs": true,
+      "jbm": true
+    },
+    "glyphsFromBundle": {
+      "pjs": true,
+      "jbm": true
+    }
+  },
+  "viewports": {
+    "375": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflowX": false,
+      "overflowing": [],
+      "topbarH": 61,
+      "projectNameLines": [
+        1,
+        1
+      ],
+      "tabsH": 116,
+      "bodyFont": "\"Plus Jakarta Sans\", system-ui, sans-ser",
+      "sidebarFont": "\"Plus Jakarta Sans\", system-ui, sans-ser"
+    },
+    "768": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowX": false,
+      "overflowing": [],
+      "topbarH": 61,
+      "projectNameLines": [
+        1,
+        1
+      ],
+      "tabsH": 64,
+      "bodyFont": "\"Plus Jakarta Sans\", system-ui, sans-ser",
+      "sidebarFont": "\"Plus Jakarta Sans\", system-ui, sans-ser"
+    },
+    "1440": {
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowX": false,
+      "overflowing": [],
+      "topbarH": 61,
+      "projectNameLines": [
+        1,
+        1
+      ],
+      "tabsH": 64,
+      "bodyFont": "\"Plus Jakarta Sans\", system-ui, sans-ser",
+      "sidebarFont": "\"Plus Jakarta Sans\", system-ui, sans-ser"
+    }
+  }
+}

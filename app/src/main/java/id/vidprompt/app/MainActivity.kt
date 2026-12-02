@@ -168,8 +168,8 @@ class MainActivity : ComponentActivity() {
         val html = """<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <title>VidPrompt</title>
-            <style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#f3f4f8;color:#111827}
-            h1{font-size:22px}p{line-height:1.5}a{display:inline-block;margin-top:12px;padding:12px 18px;background:#1d4ed8;color:#fff;border-radius:10px;text-decoration:none;font-weight:600}</style>
+            <style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#F6F4EF;color:#14181F}
+            h1{font-size:22px}p{line-height:1.5}a{display:inline-block;margin-top:12px;padding:12px 20px;background:#0F5C5A;color:#fff;border-radius:10px;text-decoration:none;font-weight:500}</style>
             </head><body><h1>Halaman aplikasi gagal dimuat</h1><p>${escapeHtml(message)}</p>
             <p>Data Anda tetap tersimpan di storage aplikasi.</p>
             <a href="$START_URL">Muat ulang</a></body></html>"""

@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 const WWW_DIR = path.resolve(__dirname, '../../app/src/main/assets/www');
 const PORT = 8769;
 const BASE = `http://127.0.0.1:${PORT}`;
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   const file = path.join(WWW_DIR, urlPath === '/' ? 'index.html' : urlPath);
@@ -186,7 +186,7 @@ const UNLABELED_FN = `function () {
       const pri = await ring('#btnGenerate'); ok('09b tombol utama: ring solid >= 2px dengan offset (terpisah dari tombol), >= 3:1 terhadap latar', pri.focused && pri.style === 'solid' && pri.width >= 2 && pri.vsWhite >= 3 && pri.vsParentBg >= 3, JSON.stringify(pri));
       const small = await ring('[data-action="product-new"]'); ok('09c tombol kecil: ring sama dengan tombol lain', small.focused && small.style === 'solid' && small.color === pri.color, JSON.stringify(small));
       await page.click('[data-action="open-drawer"]'); await sleep(300);
-      const side = await ring('.side-link[data-nav="backup"]'); ok('09d kontrol sidebar (latar gelap): ring putih >= 3:1 terhadap latar sidebar', side.focused && side.style === 'solid' && side.width >= 2 && side.vsParentBg >= 3 && side.color === 'rgb(255, 255, 255)', JSON.stringify(side));
+      const side = await ring('.side-link[data-nav="backup"]'); ok('09d kontrol sidebar (latar night): ring on-night (#F6F4EF, token DESIGN.md) >= 3:1 terhadap latar sidebar', side.focused && side.style === 'solid' && side.width >= 2 && side.vsParentBg >= 3 && side.color === 'rgb(246, 244, 239)', JSON.stringify(side));
       await page.keyboard.press('Escape'); await sleep(300);
     });
     await step('T-18 Nama project panjang', async () => {
@@ -232,8 +232,13 @@ const UNLABELED_FN = `function () {
       ok(`${name}: header sticky menahan di atas (top = 0)`, r.scrollY > 400 && Math.abs(r.top) < 1, JSON.stringify(r));
       if (name === 'desktop') {
         await page.evaluate(() => document.querySelector('.tabs [data-nav="character"]').click()); await sleep(80);
-        const wide = await page.evaluate(() => Array.from(document.querySelectorAll('#page p')).filter(p => p.getBoundingClientRect().width > 760).length);
-        ok('16 paragraf rute satu kolom dibatasi (<= 75ch ~ 760 px)', wide === 0, wide);
+        /* 70 karakter NYATA (DESIGN.md), bukan 70ch: rata-rata lebar karakter teks Indonesia diukur dengan teks contoh pada font isi
+           (Plus Jakarta Sans: 0,48 em/karakter; glyph "0" 0,75 em sehingga 70ch = 109 karakter). Paragraf tidak boleh lebih lebar dari 70 karakter rata-rata. */
+        const r16 = await page.evaluate(() => { const mk = (txt) => { const s = document.createElement('span'); s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:16px "Plus Jakarta Sans", system-ui, sans-serif'; s.textContent = txt; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
+          const sample = 'Prompt baru hanya dapat dibuat jika Character Bible lengkap dan terkunci. Character yang terkunci otomatis masuk ke setiap prompt baru dan tidak dapat dihapus dari hasil prompt. Mengubah character hanya memengaruhi prompt baru; riwayat lama adalah snapshot. Jangan mengarang identitas atau informasi pribadi.';
+          const avg = mk(sample) / sample.length; const w70 = avg * 70;
+          const wide = Array.from(document.querySelectorAll('#page p')).filter(p => p.getBoundingClientRect().width > w70 + 1).map(p => p.className); return { avgPx: Math.round(avg * 100) / 100, w70: Math.round(w70), maxCss: getComputedStyle(document.querySelector('#page .card p')).maxWidth, wide }; });
+        ok('16 paragraf rute satu kolom dibatasi (<= 70 karakter nyata, DESIGN.md)', r16.wide.length === 0 && parseFloat(r16.maxCss) <= r16.w70 + 1, JSON.stringify(r16));
         ok(`${name}: sidebar statis tidak inert`, !(await page.evaluate(() => document.querySelector('#sidebar').inert)));
       }
     });

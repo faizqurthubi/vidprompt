@@ -8,12 +8,8 @@
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M38,26 h32 a8,8 0 0 1 8,8 v40 a8,8 0 0 1 -8,8 h-32 a8,8 0 0 1 -8,-8 v-40 a8,8 0 0 1 8,-8 z" />
-    <!-- segitiga play -->
+    <!-- segitiga play (accent docs/DESIGN.md; tanpa titik amber: hanya satu aksen) -->
     <path
-        android:fillColor="#1E3A8A"
+        android:fillColor="#0F5C5A"
         android:pathData="M46,40 l20,14 l-20,14 z" />
-    <!-- titik amber -->
-    <path
-        android:fillColor="#F59E0B"
-        android:pathData="M72,28 a6,6 0 1 0 0.01,0 z" />
 </vector>

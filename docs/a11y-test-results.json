@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T14:01:56.469Z",
+  "ranAt": "2026-12-02T14:42:19.265Z",
   "passed": 58,
   "failed": 0,
   "results": [
@@ -180,7 +180,7 @@
       "status": "PASS"
     },
     {
-      "name": "09d kontrol sidebar (latar gelap): ring putih >= 3:1 terhadap latar sidebar",
+      "name": "09d kontrol sidebar (latar night): ring on-night (#F6F4EF, token DESIGN.md) >= 3:1 terhadap latar sidebar",
       "status": "PASS"
     },
     {
@@ -224,7 +224,7 @@
       "status": "PASS"
     },
     {
-      "name": "16 paragraf rute satu kolom dibatasi (<= 75ch ~ 760 px)",
+      "name": "16 paragraf rute satu kolom dibatasi (<= 70 karakter nyata, DESIGN.md)",
       "status": "PASS"
     },
     {

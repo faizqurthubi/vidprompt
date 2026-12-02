@@ -64,6 +64,24 @@ async function go(page, route) {
     cssAnimationDeclarations: (css.match(/animation:/g) || []).length,
     reducedMotionGuardsInJs: (appjs.match(/prefers-reduced-motion|matchMedia/g) || []).length
   });
+  put('DESIGN_TOKENS_STATIC', (() => {
+    const cssNoComment = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const rootEnd = cssNoComment.indexOf('}', cssNoComment.indexOf(':root {'));
+    const outside = cssNoComment.slice(rootEnd + 1);
+    return {
+      designMdInRepo: fs.existsSync(path.resolve(ROOT, 'docs/DESIGN.md')),
+      fontFaceRules: (css.match(/@font-face/g) || []).length,
+      fontFiles: fs.existsSync(path.resolve(WWW_DIR, 'fonts')) ? fs.readdirSync(path.resolve(WWW_DIR, 'fonts')).filter(f => /\.woff2$/.test(f)).map(f => f + ' ' + fs.statSync(path.resolve(WWW_DIR, 'fonts', f)).size + ' B') : [],
+      hexOutsideRoot: (outside.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length,
+      rgbOutsideRoot: (outside.match(/rgba?\(/g) || []).length,
+      pageMaxWidth: (css.match(/\.page\s*\{[^}]*max-width:\s*([0-9]+px)/) || [])[1],
+      paragraphMaxWidth: (css.match(/\.card p\s*\{[^}]*max-width:\s*([0-9]+em)/) || [])[1],
+      sidebarTransition: (css.match(/\.sidebar\s*\{[^}]*transition:\s*transform\s+([0-9.]+s)/) || [])[1],
+      emojiInAppJs: (appjs.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []).length,
+      primaryButtonsInIndexHtml: (html.match(/class="btn primary/g) || []).length,
+      chipClassInCss: (css.match(/\.chip\b/g) || []).length
+    };
+  })());
   put('10_CONTROL_STATES_STATIC', {
     activeRules: (css.match(/:active/g) || []).length,
     hoverRules: (css.match(/:hover/g) || []).length,
@@ -284,7 +302,7 @@ async function go(page, route) {
       await page.waitForSelector('#promptPre');
       await page.waitForTimeout(800);
       put(`07_RESULT_HEADING_${vpName}`, await page.evaluate(() => ({ scrollIntoViewBehaviors: window.__scrollBehaviors.slice(), headingFocused: document.activeElement.id === 'resultHeading', headingsInsideResult: Array.from(document.querySelectorAll('#resultCard h1,#resultCard h2,#resultCard h3,#resultCard h4')).map(h => h.tagName + ':' + h.textContent.trim()), preHeightPx: Math.round(document.querySelector('#promptPre').getBoundingClientRect().height), resultTopAfterScroll: Math.round(document.querySelector('#resultCard').getBoundingClientRect().top), resultHasTabindex: document.querySelector('#resultCard').getAttribute('tabindex'), resultHasAriaLive: document.querySelector('#page').getAttribute('aria-live'), focusedAfterGenerate: document.activeElement.tagName + (document.activeElement.id ? '#' + document.activeElement.id : '') })));
-    } else put(`07_RESULT_HEADING_${vpName}`, { skipped: 'Buat Prompt tidak aktif pada state ini' });
+    } else put(`07_RESULT_HEADING_${vpName}`, { skipped: 'Buat prompt tidak aktif pada state ini' });
 
     await ctx.close();
   }
@@ -293,7 +311,32 @@ async function go(page, route) {
   put('CONTRAST_EXTRA', await (async () => {
     function lum(c) { const m = c.match(/\d+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); }
     function ratio(a, b) { const l1 = lum(a), l2 = lum(b); return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; }
-    return { 'proj-meta #9ca3af on active #1e3a8a': ratio('rgb(156, 163, 175)', 'rgb(30, 58, 138)'), 'proj-meta #9ca3af on sidebar #0f172a': ratio('rgb(156, 163, 175)', 'rgb(15, 23, 42)'), 'focus ring #bfdbfe on #ffffff': ratio('rgb(191, 219, 254)', 'rgb(255, 255, 255)'), 'focus ring #bfdbfe on #f3f4f8': ratio('rgb(191, 219, 254)', 'rgb(243, 244, 248)'), 'muted #4b5563 on #ffffff': ratio('rgb(75, 85, 99)', 'rgb(255, 255, 255)'), 'tabs inactive #4b5563 on #ffffff': ratio('rgb(75, 85, 99)', 'rgb(255, 255, 255)'), 'brand #1d4ed8 on #ffffff': ratio('rgb(29, 78, 216)', 'rgb(255, 255, 255)'), 'brand #1d4ed8 on body #f3f4f8': ratio('rgb(29, 78, 216)', 'rgb(243, 244, 248)'), '#ffffff on sidebar #0f172a': ratio('rgb(255, 255, 255)', 'rgb(15, 23, 42)'), '#ffffff on active #1e3a8a': ratio('rgb(255, 255, 255)', 'rgb(30, 58, 138)') };
+    /* pasangan token DESIGN.md (pasca-terapan); teks >= 4.5:1, batas/ring >= 3:1 */
+    return {
+      'proj-meta night-muted (on-night 70%) on night': ratio('rgb(176, 179, 176)', 'rgb(14, 26, 28)'),
+      'proj-item aktif: ink on surface': ratio('rgb(20, 24, 31)', 'rgb(255, 255, 255)'),
+      'item aktif sidebar vs night (batas)': ratio('rgb(255, 255, 255)', 'rgb(14, 26, 28)'),
+      'ring fokus accent #0F5C5A on surface': ratio('rgb(15, 92, 90)', 'rgb(255, 255, 255)'),
+      'ring fokus accent #0F5C5A on canvas': ratio('rgb(15, 92, 90)', 'rgb(246, 244, 239)'),
+      'ring fokus on-night on night (sidebar)': ratio('rgb(246, 244, 239)', 'rgb(14, 26, 28)'),
+      'muted ink-muted #5B6270 on surface': ratio('rgb(91, 98, 112)', 'rgb(255, 255, 255)'),
+      'muted ink-muted #5B6270 on canvas': ratio('rgb(91, 98, 112)', 'rgb(246, 244, 239)'),
+      'batas input ink-muted on surface': ratio('rgb(91, 98, 112)', 'rgb(255, 255, 255)'),
+      'tab tidak aktif ink-muted on surface': ratio('rgb(91, 98, 112)', 'rgb(255, 255, 255)'),
+      'tab aktif ink on surface + indikator accent': ratio('rgb(20, 24, 31)', 'rgb(255, 255, 255)'),
+      'indikator tab accent on surface': ratio('rgb(15, 92, 90)', 'rgb(255, 255, 255)'),
+      'primary on-accent on accent': ratio('rgb(255, 255, 255)', 'rgb(15, 92, 90)'),
+      'primary hover on-accent on accent-hover': ratio('rgb(255, 255, 255)', 'rgb(11, 71, 69)'),
+      'secondary ink on surface': ratio('rgb(20, 24, 31)', 'rgb(255, 255, 255)'),
+      'ghost accent on surface': ratio('rgb(15, 92, 90)', 'rgb(255, 255, 255)'),
+      'status success on surface': ratio('rgb(30, 123, 79)', 'rgb(255, 255, 255)'),
+      'status warning on surface': ratio('rgb(154, 91, 0)', 'rgb(255, 255, 255)'),
+      'status danger on surface': ratio('rgb(179, 38, 30)', 'rgb(255, 255, 255)'),
+      'garis line #E3DFD6 on surface (dekoratif)': ratio('rgb(227, 223, 214)', 'rgb(255, 255, 255)'),
+      'blok prompt ink on canvas': ratio('rgb(20, 24, 31)', 'rgb(246, 244, 239)'),
+      'toast ink on surface': ratio('rgb(20, 24, 31)', 'rgb(255, 255, 255)'),
+      'accent on night (TIDAK dipakai, informasi)': ratio('rgb(15, 92, 90)', 'rgb(14, 26, 28)')
+    };
   })());
 
   await browser.close();

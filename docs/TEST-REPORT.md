@@ -27,14 +27,32 @@ node audit/scripts/baseline.cjs after         # pengukuran temuan audit → audi
 
 Mencakup: focus trap modal + inert + fokus kembali (01), drawer fokus/Escape/inert (02), picker CSV via keyboard (04), label aksesibel (05), target sentuh ≥ 44 px di 5 rute + state edit (03), sticky header & tanpa overflow (06), heading & fokus hasil generate (07), H1 & `aria-current` (08), focus ring ≥ 3:1 (09), nama project panjang (18), `prefers-reduced-motion` (12), panjang baris (16), tanpa error konsol. Rincian before/after: `audit/anti-slop/audit-001-after-2026-12-02.md`. **Catatan:** perbaikan ini berada di source setelah rilis v1.0.0; APK v1.0.0 belum memuatnya.
 
+## A3. Aturan `docs/DESIGN.md` (ditambahkan putaran 3, 2026-12-02)
+
+```bash
+node tests/ui/ui.test.cjs                                  # bagian D: 28 asersi (desktop 1440×900) → docs/ui-test-results.json
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/design-contrast.cjs app   # kontras token + kesetaraan :root + sapuan hex
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/fonts-verify.cjs          # font bundel termuat, sumbu variabel, overflow
+```
+
+| Suite | Jumlah | Lulus | Gagal | Bukti |
+|---|---|---|---|---|
+| Aturan DESIGN.md (`tests/ui/ui.test.cjs` bagian D) | 28 | **28** | 0 | `docs/ui-test-results.json` (D1…D11) |
+| Kontras token WCAG (teks ≥ 4,5:1, batas ≥ 3:1) | 27 pasangan wajib | **27** | 0 | `audit/raw/design-contrast-app-2026-12-02.json` |
+| Token `:root` = DESIGN.md · hex/rgb di luar `:root` | 13 · 0 | **13 · 0** | – | idem |
+| Font bundel (termuat, variabel, tanpa overflow 375/768/1440) | 2 keluarga | **2** | 0 | `audit/raw/fonts-verify-2026-12-02.json` |
+
+Mencakup: maks satu tombol primary per layar di 6 rute + state hasil (D1–D2), tidak ada tombol berbentuk pil dan tidak ada `.chip` (D3), Plus Jakarta Sans/JetBrains Mono termuat dan dipakai body/tab/blok prompt (D4), tanpa emoji dan semua SVG `aria-hidden` (D5), variabel token = DESIGN.md, konten 1120 px, paragraf ≤ 70 karakter, h1 topbar 16 px/700, tidak ada teks < 13 px (D6), tile status generator 3 buah dengan ikon/label/status dalam grid 2 kolom (D7), hanya sidebar berlatar `night` dan toast terang (D8), empty state Riwayat 1 kalimat + 1 tombol (D9), error validasi di bawah input dengan `aria-invalid`/`aria-describedby` dan hilang saat diisi (D10), tanpa error konsol (D11).
+
 ## B. Hasil ringkas
 
 | Suite | Jumlah | Lulus | Gagal | Bukti |
 |---|---|---|---|---|
 | Logika inti (`tests/core.test.js`) | 17 | **17** | 0 | `docs/core-test-results.txt` |
-| UI HP 360×740 (`tests/ui/ui.test.cjs` bagian A) | 61 | **61** | 0 | `docs/ui-test-results.json` |
+| UI HP 360×740 (`tests/ui/ui.test.cjs` bagian A) | 68 | **68** | 0 | `docs/ui-test-results.json` |
 | UI desktop 1280×800 (bagian B) | 14 | **14** | 0 | idem |
-| UI tablet 820×1180 (bagian C) | 15 | **15** | 0 | idem |
+| UI tablet 820×1180 (bagian C) | 8 | **8** | 0 | idem |
+| Aturan DESIGN.md (bagian D) | 28 | **28** | 0 | idem |
 | Error JS di konsol (ketiga ukuran) | 3 | **3** (0 error) | 0 | idem (`A16`, `B5`, `C2`) |
 
 ## C. Ceklis terhadap daftar uji di spesifikasi

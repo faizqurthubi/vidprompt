@@ -3,7 +3,8 @@
 - **Dokumen:** acuan tunggal untuk perbaikan VidPrompt. Setiap butir kritik dipecah dan diberi kode agar mudah dilacak.
 - **Sumber kritik:** `HANDOFF-AI.md` (Drive, folder privat VidPrompt, 2026-12-02) → 18 temuan + 6 kritik utama + 11 aturan kerja + DoD + 4 pertanyaan.
 - **Bukti:** `audit/anti-slop/audit-001-2026-12-02.md` (sebelum), `audit/anti-slop/audit-001-after-2026-12-02.md` (sebelum/sesudah), data mentah `audit/raw/baseline-2026-12-02.json` & `audit/raw/after-2026-12-02.json`, screenshot `audit/screenshots/{before,after}/`.
-- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18) dan persetujuan T-11 (em dash) oleh pemilik.
+- **Bukti putaran 3:** `audit/anti-slop/audit-002-design-2026-12-02.md`; data mentah `audit/raw/{design-contrast-design,design-contrast-app,fonts-fetch,fonts-verify,elevateos-extract}-2026-12-02.json`, `audit/raw/after-2026-12-02.json` (diperbarui), screenshot `audit/screenshots/after/` (diperbarui); `docs/DESIGN.md` = salinan `DESIGN.md` pemilik (Drive, draft-v1).
+- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), dan **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik** (jawaban 5 pertanyaan, 2026-12-02).
 
 ## Legenda status
 
@@ -16,6 +17,8 @@
 
 Arahan pemilik (2026-12-02): *"kerjakan perbaikan yang bisa tanpa konfirmasi"* → semua butir yang **tidak** bergantung pada keputusan desain (palet, font, radius, shadow, motion baru, build step, `DESIGN.md`) dikerjakan. Persetujuan eksplisit berikutnya: **T-11** (*"hapus emdash, jika harus gunakan strip pendek"*) → dikerjakan. Butir yang bergantung pada keputusan desain menunggu.
 
+Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)** token draft-v1 (*token_status: proposed*) **belum mengikat** → "uji via Playwright dulu"; **(2)** kalimat Produk: *"untuk vidprompt alat menyusun prompt video"*; **(3)** font: *"lakukan verifikasi Playwright"*; **(4)** tema gelap vs terang: *"ikut rekomendasi kamu"*; **(5)** pola tile aksi: *"rekomendasi kamu. Pola tile aksi mungkin bagus"*. Hasil verifikasi dan keputusan yang kami ambil: §3b (DES-01…DES-12), `audit/anti-slop/audit-002-design-2026-12-02.md`.
+
 ## 0. Ringkasan
 
 | Kode kelompok | Jumlah | ✅ | 🔄 | ⏳ | 📝 |
@@ -26,7 +29,8 @@ Arahan pemilik (2026-12-02): *"kerjakan perbaikan yang bisa tanpa konfirmasi"* �
 | BAIK — yang harus dipertahankan | 5 | 5 terjaga | – | – | – |
 | ATUR — aturan kerja wajib | 11 | 10 dijalankan | – | 1 (tidak tersedia) | – |
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
-| TANYA — pertanyaan ke pemilik | 4 | 1 (terjawab via arahan) | 1 (sebagian) | 2 | – |
+| TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
+| DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -42,15 +46,21 @@ Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 | Header `top` setelah scroll 600 px (mobile) / 464 px (desktop) | −600 / −464 | 0 / 0 (menempel) |
 | Heading di hasil generate / fokus setelah generate | tidak ada / `BODY` | `H2 "Hasil prompt"` / fokus pada heading |
 | Jumlah H1 / `aria-current` tab aktif | 0 / tidak ada | 1 (nama project) / `page` |
-| Focus ring field: warna, rasio vs putih | `#bfdbfe` 1,42:1 | `#1d4ed8` 6,7:1 (3 px); tombol: `solid 3px` offset 2 px (sebelumnya ring default browser 1 px) |
+| Focus ring field: warna, rasio vs putih | `#bfdbfe` 1,42:1 (ring default) | putaran 1: `#1d4ed8` 6,7:1 (3 px) → **putaran 3: `accent #0F5C5A` 7,8:1, 2 px + offset 2 px**; sidebar: ring `on-night` 16,2:1 |
 | Aturan `:active` / `:focus-visible` di CSS | 0 / 0 | 7 / 12 |
 | `prefers-reduced-motion`: transisi sidebar / `scrollIntoView` | 0,25 s / `smooth` | 1e-05 s / `auto` (tetap `smooth` tanpa reduce) |
-| Panjang baris rute satu kolom (desktop) | ≈137 karakter | 75 ch (≈86 estimasi) |
+| Panjang baris rute satu kolom (desktop) | ≈137 karakter | putaran 1: 75 ch → **putaran 3: 70 karakter nyata = `34em` (≈544 px)**; `70ch` ditolak karena glyph "0" Plus Jakarta Sans 0,75 em (= 109 karakter) |
 | Atribut `title` nama project (nama lengkap) | tidak ada | ada, plus maks. 2 baris |
-| Tinggi header mobile | 236,5 px (29,1 %) | 236,5 px — **belum** (T-17, menunggu arahan desain) |
+| Tinggi header mobile | 236,5 px (29,1 %) | 236 px (29,1 %) — **belum** (T-17; DESIGN.md tidak membahas kepadatan header) |
 | Em dash tampil di UI (6 rute) · di prompt hasil | 20 · ada | **0 · 0** (header prompt `## TUGAS: …`, `## BAHAN PRODUK: …`) |
 | Overflow horizontal (3 viewport × 6 rute) | tidak ada | tidak ada |
-| Suite: core / UI / a11y | 17/17 · 90/0 · (belum ada) | 17/17 · 90/0 · **58/0** |
+| Hex / `rgb()` ditulis langsung di luar `:root` | 55 / 6 | **0 / 0** (13 token + turunan alpha di `:root`; `DESIGN_TOKENS_STATIC`) |
+| Kontras token (Playwright, WCAG 2.x) | (palet lama tidak diuji terhadap token) | **27/27 pasangan wajib lulus**: teks ≥ 4,5:1, batas/ring ≥ 3:1 (`design-contrast-app`) |
+| Font antarmuka / prompt | system-ui / ui-monospace | **Plus Jakarta Sans / JetBrains Mono** dibundel (woff2 variabel, 2 file, 58.780 B, OFL 1.1); termuat, sumbu variabel bekerja, tanpa overflow 375/768/1440 (`fonts-verify`) |
+| Tombol primary per layar | 2–3 (sidebar + kepala halaman + tiap item Riwayat) | **maks 1** (diuji 6 rute + state hasil: D1/D2) |
+| Emoji di antarmuka | 7 lokasi (🔒 🔓 📷 🗑 ✕ ☰ ▶) | **0** (SVG `aria-hidden`) |
+| Konten maks / transisi sidebar | 1200 px / 250 ms | **1120 px / 200 ms** |
+| Suite: core / UI / a11y | 17/17 · 90/0 · (belum ada) | 17/17 · **118/0** (90 + 28 aturan DESIGN.md) · **58/0** |
 
 ---
 
@@ -62,8 +72,8 @@ Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 | KRIT-02 | Hambatan terbesar adalah operasi tanpa mouse: fokus keluar modal, drawer tanpa fokus/Escape, picker CSV tak bisa keyboard, beberapa field tanpa label. | T-01, 02, 04, 05 | ✅ Semua diukur ulang: 0 Tab keluar modal/drawer, Escape bekerja, picker dibuka Enter, label lengkap. |
 | KRIT-03 | Mobile belum dirancang untuk sentuhan: tombol 38 px, chip 34 px, checkbox 22 px, link 21 px. | T-03 | ✅ Tombol kecil 44 px, chip 44 px, checkbox 24 px dengan label 44 px sebagai area sentuh, link 45 px. |
 | KRIT-04 | Perilaku scroll diperbaiki sebelum polesan visual: header sticky tidak menahan; hasil generate memindahkan pengguna tanpa heading. | T-06, T-07 | ✅ Sticky menempel (top = 0); heading H2 + fokus + gulir ke hasil. |
-| KRIT-05 | Sistem visual belum memiliki alasan tertulis; `DESIGN.md` harus datang dari pemilik. | T-13, T-14, T-15 | ⏳ Inventaris token aktual dibuat (Lampiran A) sebagai bahan; `DESIGN.md` menunggu pemilik. |
-| KRIT-06 | Motion dan shadow tidak dilarang; yang dihindari: motion tanpa tujuan, motion yang mengabaikan reduced motion, elevasi berlebihan. | T-12, KONTEK-05…08 | 🔄 Reduced motion dihormati (T-12 ✅); tidak ada motion baru ditambahkan sampai TANYA-03 dijawab. |
+| KRIT-05 | Sistem visual belum memiliki alasan tertulis; `DESIGN.md` harus datang dari pemilik. | T-13, T-14, T-15 | ✅ `DESIGN.md` pemilik (Drive, draft-v1) diverifikasi Playwright (kontras 27/27, font termuat) dan diterapkan penuh (DES-01…DES-12); alasan tertulis = `docs/DESIGN.md`. |
+| KRIT-06 | Motion dan shadow tidak dilarang; yang dihindari: motion tanpa tujuan, motion yang mengabaikan reduced motion, elevasi berlebihan. | T-12, KONTEK-05…08 | ✅ Aturan DESIGN.md diterapkan: gerak 150–200 ms hanya untuk umpan balik (sidebar .2 s, tombol .15 s, toast .2 s), reduced motion dihormati (T-12), elevasi dua level (`--shadow-rest` tidak ada, `--shadow-raised` untuk modal/toast). Tidak ada motion baru. |
 
 Hal yang sudah baik (dipertahankan): lihat §4.
 
@@ -94,7 +104,7 @@ Setiap temuan memuat: kutipan kritik, bukti **sebelum**, perubahan yang dilakuka
 - **Perubahan (`styles.css`):** `.btn.small` 44 px; `.chip` 44 px; `.link` inline dengan padding 12/10 px (area sentuh 53×45 tanpa mengubah tata letak); checkbox/radio 24 px dengan `.check` min-height 44 px (label = area sentuh); `.input-row input` 44 px; `.check select` 44 px; `input[type=file]` min-height 44 px.
 - **Sesudah:** halaman 0; state modal/edit 0 (target efektif = kotak label untuk input berlabel, pola WCAG 2.5.8).
 - [x] Before  [x] Diperbaiki  [x] After 3 viewport  [x] Suite hijau (03a–03c, tablet/desktop)
-- **Catatan desain:** kepadatan bertambah (chip & tombol kecil lebih tinggi) — layak ditinjau saat `DESIGN.md` ada.
+- **Catatan desain:** kepadatan bertambah (tombol kecil 44 px) — ditinjau pada putaran 3: DESIGN.md menetapkan tinggi min 44 px, jadi kepadatan ini sesuai desain.
 
 ### T-04 · HIGH · Picker file CSV tak terlihat/tak focusable ✅
 - **Kritik:** "Picker file CSV tidak visible, tidak focusable, dan tidak dapat dibuka dengan Enter dari label."
@@ -145,7 +155,7 @@ Setiap temuan memuat: kutipan kritik, bukti **sebelum**, perubahan yang dilakuka
 - **Perubahan:** aturan seragam dengan token yang sudah ada: hover (`.btn` → `--bg`, primary → `--brand-dark`, danger → `brightness`), `:active` (`brightness`) untuk `.btn`, `.icon-btn`, `.chip`, `.link`, `.tabs button`; hover/active dinonaktifkan saat `:disabled`; `.chip` & `.link` punya hover/active/focus.
 - **Sesudah:** `:active` 7, `:focus-visible` 12, chip 1, link 3 (hitungan aturan CSS).
 - [x] Before  [x] Diperbaiki  [x] After  [x] Suite hijau (09*, tidak ada regresi)
-- **Catatan desain:** nilai hover/active adalah pilihan minimal dari palet yang ada; bisa disempurnakan saat `DESIGN.md` tersedia.
+- **Catatan desain:** putaran 3 mengganti nilai state dengan aturan DESIGN.md: hover primary `accent-hover`, secondary border/teks `accent`, active `accent-hover` + `--shadow-pressed`, ghost latar `canvas`; tetap 7 aturan `:active`.
 
 ### T-11 · HIGH · Em dash berlebihan ✅ (disetujui pemilik: "hapus emdash, jika harus gunakan strip pendek")
 - **Kritik:** "Em dash muncul pada 54 instance elemen teks dalam ekstraksi rute."
@@ -163,32 +173,32 @@ Setiap temuan memuat: kutipan kritik, bukti **sebelum**, perubahan yang dilakuka
 - **Sesudah:** transisi 1e-05 s; `scrollIntoView` → `auto` saat reduce, `smooth` tanpa reduce. Tidak ada motion baru ditambahkan.
 - [x] Before  [x] Diperbaiki  [x] After  [x] Suite hijau (12a–12c)
 
-### T-13 · MEDIUM · Tidak ada `DESIGN.md` ⏳
+### T-13 · MEDIUM · Tidak ada `DESIGN.md` ✅
 - **Kritik:** "Tidak ada `DESIGN.md`; semua keputusan visual tetap draft tanpa arah."
-- **Status:** menunggu pemilik (TANYA-02). AI tidak mengarang identitas; arah "ElevateOS" disebut di handoff tetapi detailnya tidak tersimpan. Bahan untuk pemilik: Lampiran A (inventaris token aktual).
-- [ ] Isi disediakan pemilik  [ ] Diformat AI  [ ] Diterapkan
+- **Status:** ✅ Isi disediakan pemilik (Drive, folder vidprompt, `DESIGN.md` 7.653 byte, 2 Des 2026 13:59 UTC; `status: draft-v1`, `token_status: proposed`, referensi elevateos.com). Salinan verbatim di `docs/DESIGN.md` (kalimat Produk diisi dari jawaban pemilik). Verifikasi Playwright sebelum diterapkan: (a) ekstraksi CSS asli elevateos.com (`elevateos-extract.cjs`) → situs asli **gelap** (latar oklch 16 %, aksen bronze, Instrument Sans/Archivo, radius 8 px, gradient + glow) = bukan sumber nilai DESIGN.md, dan DESIGN.md sendiri melarang gradient/glow → nilai usulan tetap dipakai (lihat audit-002 §2); (b) kontras 27/27 (`design-contrast.cjs`). Diterapkan sebagai DES-01…DES-12. AI tidak mengarang isi.
+- [x] Isi disediakan pemilik  [x] Salinan verbatim (hanya kalimat Produk dari jawaban pemilik)  [x] Diverifikasi Playwright  [x] Diterapkan (DES-01…12)
 
-### T-14 · MEDIUM · Tidak ada dark theme ⏳
+### T-14 · MEDIUM · Tidak ada dark theme ✅ (keputusan: tetap terang + satu blok `night`)
 - **Kritik:** "Tidak ada dark theme nyata; konteks browser dark tetap menampilkan UI light."
-- **Status:** menunggu arahan desain (prioritas 7). `<meta name="color-scheme" content="light">` dipertahankan agar tidak ada paduan gelap/terang setengah jadi.
-- [ ] Keputusan pemilik (perlu / tidak)  [ ] Token dark  [ ] Implementasi  [ ] After
+- **Keputusan** (pemilik: "ikut rekomendasi kamu", 2026-12-02): aplikasi tetap **terang** (canvas `#F6F4EF` + kartu `#FFFFFF`); token `night`/`on-night` dipakai untuk **satu** blok kontras per layar = sidebar navigasi (desktop rail / drawer mobile); blok prompt, toast, dan banner semuanya terang. Dark theme penuh **tidak** dibuat karena DESIGN.md tidak mendefinisikan token dark ("Don't: jangan menambah warna… tanpa mengubah file ini dulu") dan deskripsinya menyebut aplikasi "terang". `<meta name="color-scheme" content="light">` dipertahankan. Diuji: D8 (hanya `.sidebar` berlatar `night`), `14_DARK_THEME` (meta light, 0 aturan `prefers-color-scheme`).
+- [x] Keputusan pemilik (tidak, untuk sekarang)  [x] Token `night` diterapkan pada satu blok  [x] Implementasi  [x] After (D8, `14_DARK_THEME`)
 
-### T-15 · MEDIUM · Sistem visual tidak terdokumentasi 🔄
+### T-15 · MEDIUM · Sistem visual tidak terdokumentasi ✅
 - **Kritik:** "Inventaris warna dan tombol cukup bervariasi, tetapi alasan sistem visualnya belum tertulis."
 - **Selesai:** inventaris faktual token yang dipakai (`:root` warna, radius, shadow, font, ukuran, motion) → **Lampiran A**. Ini inventaris, bukan gaya baru.
-- **Tersisa:** alasan/hierarki tertulis = isi `DESIGN.md` → menunggu pemilik (T-13).
-- [x] Inventaris  [ ] Alasan tertulis (DESIGN.md)
+- **Selesai (putaran 3):** alasan/hierarki tertulis = `DESIGN.md` pemilik (Warna, Tipografi, Bentuk, Tombol, Layout & komponen, Suara, Do/Don't); diterapkan sebagai token CSS + aturan komponen (DES-01…12). Lampiran A tetap sebagai inventaris **sebelum** (historis).
+- [x] Inventaris (sebelum)  [x] Alasan tertulis (DESIGN.md)  [x] Diterapkan & diuji
 
 ### T-16 · LOW · Panjang baris desktop ✅
 - **Kritik:** "Beberapa paragraf desktop mencapai sekitar 103 sampai 124 karakter per baris."
 - **Sebelum:** rute satu kolom (character/produk/backup) ≈137 karakter/baris (1094 px); generator 62–77.
-- **Perubahan:** `.card p { max-width: 75ch; }`.
-- **Sesudah:** 75 ch (≈86 estimasi karakter dengan metode 0,5 em); generator tidak berubah.
+- **Perubahan:** putaran 1 `.card p { max-width: 75ch }`; **putaran 3 (DESIGN.md "maks 70 karakter")**: `max-width: 34em` = 70 karakter nyata (rata-rata 0,48 em/karakter pada Plus Jakarta Sans 16 px, terukur Playwright). `70ch` tidak dipakai: glyph "0" font ini 0,75 em sehingga 70ch = 840 px ≈ 109 karakter.
+- **Sesudah:** putaran 1: 75 ch; putaran 3: 544 px ≈ 71 karakter nyata (a11y 16 mengukur rata-rata karakter pada font isi, bukan `ch`); generator tidak berubah.
 - [x] Before  [x] Diperbaiki  [x] After (desktop)  [x] Suite hijau (16)
 
 ### T-17 · LOW · Header mobile 236,5 px (29,1 %) ⏳
 - **Kritik:** "Header mobile 236,5px atau 29,1% dari viewport 812px."
-- **Status:** terverifikasi persis (236,5 px); belum diubah karena cara memadatkan header adalah keputusan desain (prioritas 7). Opsi untuk dipilih pemilik: (a) nama project + kode dalam satu baris; (b) banner DATA CONTOH lebih ringkas/ satu baris; (c) tab 5 kolom dalam satu baris dengan label pendek; (d) tab horizontal scroll. Dampak ke T-18 (nama 2 baris) perlu diperhitungkan.
+- **Status:** terverifikasi persis (236,5 px → 236 px setelah tipografi DESIGN.md); belum diubah karena cara memadatkan header adalah keputusan desain (prioritas 7) dan **DESIGN.md tidak membahas kepadatan header** (tetap ⏳). Keputusan tipografi shell yang diambil: h1 topbar = 16 px/700 (skala body; h1 40 px tidak dipakai di shell aplikasi), kode project 13 px. Opsi untuk dipilih pemilik: (a) nama project + kode dalam satu baris; (b) banner Data contoh satu baris; (c) tab 5 kolom satu baris dengan label pendek; (d) tab horizontal scroll. Dampak ke T-18 (nama 2 baris) perlu diperhitungkan.
 - [ ] Pemilik memilih opsi  [ ] Diperbaiki  [ ] After (tinggi & %)
 
 ### T-18 · LOW · Nama project panjang terpotong tanpa akses ✅
@@ -210,6 +220,29 @@ Setiap temuan memuat: kutipan kritik, bukti **sebelum**, perubahan yang dilakuka
 
 ---
 
+### 3b. Penerapan `DESIGN.md` (DES) — putaran 3, semua diuji Playwright
+
+Semua butir berasal dari aturan `docs/DESIGN.md`; angka bukti ada di `audit/anti-slop/audit-002-design-2026-12-02.md`. Suite: `tests/ui/ui.test.cjs` bagian D (28 pemeriksaan), `audit/scripts/design-contrast.cjs app`, `audit/scripts/fonts-verify.cjs`, `baseline.cjs` (`DESIGN_TOKENS_STATIC`, `CONTRAST_EXTRA`).
+
+| Kode | Aturan DESIGN.md | Perubahan | Bukti |
+|---|---|---|---|
+| DES-01 | Token lewat CSS variable; tidak ada hex di komponen; jangan menambah warna/radius baru | `:root` = 13 warna, 2 font, 5 ukuran, 3 radius, 2 elevasi + turunan alpha (`--night-*`, `--scrim`, `--ink-rgb`); `styles.css` ditulis ulang; aset native diselaraskan (`res/values/colors.xml` → canvas/surface/accent, ikon launcher: latar accent, titik amber dihapus = satu aksen, `MainActivity.kt` halaman galat) — baru terlihat setelah build APK berikutnya | hex/rgb di luar `:root`: 55/6 → **0/0**; `design-contrast app`: 13/13 token = DESIGN.md |
+| DES-02 | Kontras teks ≥ 4,5:1, batas ≥ 3:1; verifikasi Playwright | Batas input `ink-muted` (6,1:1) bukan `line` (1,3:1); ring `accent`; sidebar tanpa accent (2,3:1) → item aktif = kartu `surface` | **27/27** pasangan wajib lulus (design & app); `CONTRAST_EXTRA` 24 pasangan |
+| DES-03 | Font `ui` Plus Jakarta Sans, `prompt` JetBrains Mono; bobot 400/500/700 | Dibundel `www/fonts/*.woff2` (variabel: PJS wght 200–800 27.348 B, JBM wght 400–800 31.432 B; lisensi OFL di `fonts/`), `@font-face` + `unicode-range` latin, `font-display: swap`, fallback system-ui/ui-monospace | `fonts-verify`: kedua font `loaded`, `fonts.check` 400/500/700 ✓, glyph dari bundel, sumbu variabel bekerja (PJS 706→717→731 px; JBM tinta 1,27→1,48→1,68 jt), tanpa overflow 375/768/1440; D4 |
+| DES-04 | `night` hanya satu blok kontras per halaman | Sidebar = satu-satunya blok `night`; blok prompt di `canvas`; toast = kartu `surface` terangkat | D8 (elemen berlatar `#0E1A1C` = 1: `#sidebar`), D2d, D8b |
+| DES-05 | Primary/Secondary/Ghost/Destructive; tinggi 44 px; state hover/focus/active/disabled; ring 2 px accent + offset 2 px | Kelas `.btn` ditulis ulang; `.btn.big` 48 px (tile utama); `:focus-visible` global 2 px/2 px, sidebar `on-night` | a11y 03 (0 target < 44 px), 09a–d, 10 (state), 12b |
+| DES-06 | Maksimal SATU primary per layar | Sidebar "Project baru" → secondary; Riwayat "Buka" → secondary; Backup: hanya "Ekspor project ini"; modal CSV: "Pratinjau" secondary; **Generator**: sebelum ada hasil primary = "Buat prompt", setelah ada hasil primary = "Salin prompt" (Buat prompt turun ke secondary) | D1 (6 rute ≤ 1), D2a–b, `DESIGN_TOKENS_STATIC.primaryButtonsInIndexHtml` 0 |
+| DES-07 | Pil penuh hanya untuk status/tag, bukan tombol aksi; radius kontrol 10, kartu 16 | Chip aksi ("Tidak berlaku", "Belum diketahui", "Hapus foto", variabel `{{…}}`) → `.btn.small` (radius 10, mono untuk variabel); `.pill`/`.tag` tetap pil untuk status/tag | D3/D3b: 0 tombol beradius pil, 0 `.chip` |
+| DES-08 | Tanpa emoji; ikon bukan sparkle | Logo ▶ → SVG play (on-night di night); ☰ menu, ✕ tutup modal, 🗑 hapus input, 🔒/🔓 status character, 📷 foto, ✓/✗ tile, ✓ CSV → SVG stroke `aria-hidden`; toast diberi ikon status + teks | 0 emoji di app.js/index.html/core.js; D5/D5b |
+| DES-09 | Label di atas input; error di bawah input dengan teks cara memperbaiki | `setFieldError()`: `<small class="field-error">` di bawah input + `aria-invalid` + `aria-describedby` + fokus; menggantikan toast untuk nama produk/link/nama template/nama & kode project/CSV kosong; input template wajib: error tampil saat `.missing` | D10/D10b; A9 |
+| DES-10 | Tile aksi: ikon, label, satu baris status; ≤ 1 tile utama; kartu hasil judul dulu, blok prompt di canvas, "Salin prompt" di pojok | Checklist generator → tile status (`.checklist` grid 2 kolom ≥ 640 px: ikon ✓/✗, label, status, "Buka"); tile utama = kartu form + tombol primary besar; kartu hasil: `card-head` (judul + "Salin prompt"), meta pill, `pre.prompt` monospace di `canvas` | D2c, D2d, D7a–c |
+| DES-11 | Mobile-first; konten maks 1120 px; baris maks 70 karakter; teks isi ≥ 14 px; skala 13/16/20/28/40; line-height 1,5/1,2 | `.page` 1120 px; `.card p` 34em; `.small`/`.hint`/`.tbl`/`.prompt` 14 px; caption 13 px (`.side-label`, `.proj-meta`, `.pill`, `.tag`, `.opt`); h2 kartu 20 → 28 px ≥ 640; h1 topbar 16/700 | D6b (1120 px, < 70 karakter, h1 16/700), D6c (0 teks < 13 px), a11y 16, OVERFLOW_X ×6 rute |
+| DES-12 | Sentence case; label kata kerja spesifik; gerak 150–200 ms; empty state satu kalimat + satu tombol; status selalu dengan ikon/teks | "Buat Prompt"→"Buat prompt", "Copy Prompt"→"Salin prompt", "Salin Isi Saja"→"Salin isi saja", "+ Tambah Produk"→"Tambah produk", "+ Template"→"Tambah template", "Export/Import"→"Ekspor/Impor", "Buka Kunci"→"Buka kunci", "Simpan dan Kunci"→"Simpan dan kunci", "GAGAL MENYIMPAN"→"Gagal menyimpan"; sidebar .2 s, tombol .15 s, toast .2 s; Riwayat kosong = 1 kalimat + tombol "Buat prompt" (Produk/Template: tombol pengisi = aksi primary di kepala kartu, hindari dua tombol berlabel sama); status/pill/banner diberi ikon | A4–A14 (alur lama tetap hijau), D9, `DESIGN_TOKENS_STATIC.sidebarTransition` .2s |
+
+**Deviasi/keputusan yang perlu diketahui pemilik** (semua mudah dibalik): (1) nilai token = usulan DESIGN.md, bukan ekstraksi ElevateOS (situs asli gelap + bronze + glow); (2) primary Generator berpindah ke "Salin prompt" setelah ada hasil; (3) `34em`, bukan `70ch`, untuk "70 karakter"; (4) empty state Produk/Template tidak mengulang tombol; (5) "Project baru" di mobile hanya ada di drawer (aksi navigasi, bukan aksi utama layar) — bila dianggap melanggar "jangan sembunyikan aksi utama di balik menu", bisa dipindah ke topbar dengan biaya ruang nama project.
+
+---
+
 ## 4. Yang sudah baik dan harus dipertahankan (BAIK)
 
 | Kode | Butir | Status |
@@ -228,13 +261,13 @@ Setiap temuan memuat: kutipan kritik, bukti **sebelum**, perubahan yang dilakuka
 |---|---|---|
 | ATUR-01 | Gunakan antislop core/ui/human/layoutmobile dalam mode *after*. | ⏳ Tidak tersedia sebagai alat di lingkungan ini; diganti skrip `audit/scripts/baseline.cjs after` + `tests/ui/a11y.test.cjs`. |
 | ATUR-02 | Jangan mengubah source di luar `audit/` tanpa persetujuan nomor temuan. | ✅ Dijalankan pada fase audit; perubahan source dilakukan **setelah** arahan pemilik "kerjakan yang bisa tanpa konfirmasi" (2026-12-02). |
-| ATUR-03 | Jangan menentukan palet, font, radius, shadow, motion, atau gaya baru sendiri. | ✅ Tidak ada token warna/font/radius/shadow baru; ring fokus & state memakai `--brand`, `--bg`, `--line`, `--brand-dark`, `#fff` yang sudah ada; tanpa motion baru. |
-| ATUR-04 | Jangan membuat `DESIGN.md` dengan identitas rekaan. | ✅ Tidak dibuat. |
+| ATUR-03 | Jangan menentukan palet, font, radius, shadow, motion, atau gaya baru sendiri. | ✅ Putaran 1 memakai token lama; putaran 3 **hanya** token dari `DESIGN.md` pemilik (13 warna, 2 font, 3 radius, 2 elevasi) + turunan alpha dari token yang sama; tidak ada nilai karangan. |
+| ATUR-04 | Jangan membuat `DESIGN.md` dengan identitas rekaan. | ✅ Tidak dibuat; `docs/DESIGN.md` = salinan verbatim file pemilik (Drive) + kalimat Produk dari jawaban pemilik. |
 | ATUR-05 | Jangan memperbaiki nomor yang tidak disebut; masalah baru didokumentasi dulu. | ✅ BARU-01/02 hilang sebagai efek samping perbaikan nomor yang disebut; BARU-03 hanya dicatat. |
 | ATUR-06 | Jangan mengklaim pengujian Android nyata, screen reader, Lighthouse, CWV jika tidak dijalankan. | ✅ Tidak diklaim (lihat §9 "Belum diuji"). |
 | ATUR-07 | Pertahankan fungsi yang sudah baik. | ✅ 17/17 · 90/0. |
 | ATUR-08 | Jangan menganggap semua teks muted / semua focus ring gagal — gunakan computed data per selector. | ✅ Diukur per selector (09: select, tombol utama, kecil, ghost, menu, sidebar). |
-| ATUR-09 | Jangan menganggap semua screenshot light/dark identik. | ✅ Di luar lingkup (tidak ada dark theme; T-14). |
+| ATUR-09 | Jangan menganggap semua screenshot light/dark identik. | ✅ Hanya tema terang yang ada (keputusan T-14); tidak ada screenshot dark yang diklaim. |
 | ATUR-10 | Elipsis nama project = truncation, bukan overflow. | ✅ Dicatat sebagai truncation (T-18). |
 | ATUR-11 | Jangan mengklaim semua alt image hilang. | ✅ Alt foto tetap ada (`alt="Foto referensi"` / `alt=""`). |
 
@@ -277,8 +310,8 @@ Untuk setiap nomor yang dikerjakan:
 | DASAR-03 | 163 PNG dan 90 file data mentah di `audit/`. | ❌ Tidak ada di repo/Drive saat audit kami; kami membuat baseline sendiri (7+7 PNG, 2 JSON). |
 | DASAR-04 | Enam rute: Generator, Character, Produk, Template, Riwayat, Backup & Pengaturan. | ✅ Dipakai. |
 | DASAR-05 | Viewport 375×812, 768×1024, 1440×900. | ✅ Dipakai. |
-| DASAR-06 | Light & emulasi `prefers-color-scheme: dark`; aplikasi hanya light. | 🔄 Light diukur; emulasi dark tidak diulang (T-14 ⏳). |
-| DASAR-07 | 1.014 pemeriksaan teks tanpa kegagalan kontras; meta project aktif `#9ca3af` pada `#1e3a8a` 4,08:1. | 🔄 Tidak ada data mentahnya; nilai 4,08:1 kami hitung ulang (`CONTRAST_EXTRA`) ✓. |
+| DASAR-06 | Light & emulasi `prefers-color-scheme: dark`; aplikasi hanya light. | ✅ Hanya light (keputusan T-14: terang + satu blok `night`); dark tidak ada sehingga tidak diemulasi; `14_DARK_THEME` mencatat meta `light` & 0 aturan dark. |
+| DASAR-07 | 1.014 pemeriksaan teks tanpa kegagalan kontras; meta project aktif `#9ca3af` pada `#1e3a8a` 4,08:1. | ✅ Nilai lama kami hitung ulang (4,08:1 ✓). Pasca-DESIGN: meta sidebar `night-muted` pada `night` **8,4:1**, item aktif `ink` pada `surface` 17,8:1 (`CONTRAST_EXTRA`). |
 | DASAR-08 | Suite UI existing 90/0; bukti `audit/raw/ui-test-rerun.txt`. | ✅ Dijalankan ulang 90/0 (`docs/ui-test-results.json`). |
 | DASAR-09 | Belum diuji HP/emulator/WebView Android. | ✅ Tetap — lihat §11. |
 | DASAR-10 | Belum ada Lighthouse/CWV/screen reader/zoom nyata. | ✅ Tetap — lihat §11. |
@@ -291,10 +324,10 @@ Untuk setiap nomor yang dikerjakan:
 
 | Kode | Pertanyaan | Status | Catatan |
 |---|---|---|---|
-| TANYA-01 | Nomor temuan mana yang disetujui? | ✅ Terjawab sebagian via arahan: *"kerjakan perbaikan yang bisa tanpa konfirmasi"* → T-01…10, 12, 16, 18 dikerjakan; T-11 dikerjakan setelah persetujuan eksplisit (2026-12-02). **Masih perlu jawaban** untuk T-13/14/15 (desain), T-17 (header), BARU-03 (`aria-live`). |
-| TANYA-02 | Apakah isi `DESIGN.md` sudah disediakan/disetujui? | ⏳ | Lampiran A = bahan inventaris. Arah "ElevateOS" belum punya detail. |
-| TANYA-03 | Transisi motion mana yang dibutuhkan & perilaku reduced motion? | 🔄 | Reduced motion sudah dihormati (T-12). Pertanyaan tersisa: transisi apa yang **ditambahkan** (drawer slide? modal fade? toast?) — default kami: tidak ada motion baru. |
-| TANYA-04 | `package.json` + build step untuk Motion disetujui, atau tetap statis? | ⏳ | Default kami: tetap statis tanpa build. |
+| TANYA-01 | Nomor temuan mana yang disetujui? | ✅ | Terjawab: *"kerjakan perbaikan yang bisa tanpa konfirmasi"* → T-01…10, 12, 16, 18; T-11 setelah persetujuan eksplisit; T-13/14/15 setelah `DESIGN.md` + jawaban 5 pertanyaan (2026-12-02). **Masih terbuka:** T-17 (header) dan BARU-03 (`aria-live`). |
+| TANYA-02 | Apakah isi `DESIGN.md` sudah disediakan/disetujui? | ✅ | Ada di Drive (draft-v1, `token_status: proposed`); pemilik: uji Playwright dulu → 27/27 lulus → diterapkan. Bila pemilik kelak mengganti nilai token di Drive, cukup ubah variabel `:root` (13 baris). |
+| TANYA-03 | Transisi motion mana yang dibutuhkan & perilaku reduced motion? | ✅ | DESIGN.md: "Gerak 150–200 ms, hanya untuk umpan balik (hover, buka panel); hormati `prefers-reduced-motion`" → diterapkan (sidebar .2 s, tombol .15 s, toast .2 s; reduced motion tetap). Tidak ada motion baru, package `motion` tidak dibutuhkan. |
+| TANYA-04 | `package.json` + build step untuk Motion disetujui, atau tetap statis? | ⏳ | Default kami: tetap statis tanpa build. Font bundel juga statis (woff2 di `www/fonts/`, tanpa build). |
 
 ## 10. Urutan prioritas (PRIOR) — dari handoff & progres
 
@@ -306,7 +339,7 @@ Untuk setiap nomor yang dikerjakan:
 | PRIOR-4 | 08–10 semantik, fokus, state kontrol | ✅ |
 | PRIOR-5 | 12 reduced motion | ✅ |
 | PRIOR-6 | 11 em dash (setelah persetujuan eksplisit) | ✅ |
-| PRIOR-7 | 13–17 arah desain, tema, tipografi, kerapatan header | 🔄 (16 ✅; 13/14/15/17 ⏳) |
+| PRIOR-7 | 13–17 arah desain, tema, tipografi, kerapatan header | 🔄 (13/14/15/16 ✅; 17 ⏳) |
 | PRIOR-8 | 18 akses nama lengkap | ✅ |
 
 ## 11. Belum diuji, risiko, dan langkah berikutnya
@@ -315,17 +348,23 @@ Untuk setiap nomor yang dikerjakan:
 - Perangkat Android fisik / emulator / WebView Android nyata (APK v1.0.0 di Release **belum** memuat perbaikan ini — perlu build v1.0.1).
 - Screen reader nyata (TalkBack/VoiceOver); hanya atribut ARIA, nama aksesibel, dan urutan fokus yang diperiksa.
 - Lighthouse, Core Web Vitals, zoom perangkat nyata, sentuhan nyata (target diukur dari geometri).
-- Emulasi `prefers-color-scheme: dark` (terkait T-14).
+- Emulasi `prefers-color-scheme: dark` — tidak relevan lagi: aplikasi hanya terang (keputusan T-14).
 
 **Risiko:**
 - `inert` tidak didukung Chromium < 102 → JS trap tetap bekerja, klik mouse di belakang scrim tetap mungkin (seperti sebelumnya).
-- Kepadatan meningkat (chip 34→44 px, tombol kecil 38→44 px) → lebih banyak gulir di mobile; layak ditinjau saat `DESIGN.md` ada.
+- Font bundel belum diuji di WebView Android nyata; bila woff2 ditolak ( sanitizer OTS) otomatis jatuh ke `system-ui`/`ui-monospace` (`font-display: swap`). Subset latin saja: glyph di luar latin (mis. "→") memakai font sistem.
+- Token DESIGN.md adalah **usulan** (bukan ekstraksi ElevateOS). Mengganti nilai = 13 baris di `:root`; kontras wajib diuji ulang dengan `design-contrast.cjs app`.
+- Primary Generator berpindah ke "Salin prompt" setelah ada hasil (DES-06) — keputusan kami; 1 baris di `app.js` untuk dibalik.
+- "Project baru" di mobile hanya lewat drawer (DES-12 catatan 5).
 - Nama project 2 baris menambah tinggi header **hanya** untuk nama panjang (T-17 masih terbuka).
-- `.card p { max-width: 75ch }` membuat paragraf lebih sempit dari kartu di layar lebar — perubahan tipografi minimal, mudah dibalik (1 baris).
+- `.card p { max-width: 34em }` membuat paragraf lebih sempit (544 px) dari kartu di layar lebar — sesuai DESIGN.md; mudah dibalik (1 baris).
 
-**Langkah berikutnya (menunggu pemilik):** jawab TANYA-02…04 → `DESIGN.md` → T-13/14/15/17 → BARU-03 → build APK v1.0.1 + catatan rilis → tinjau Delivery Gate.
+**Langkah berikutnya (menunggu pemilik):** tinjau hasil putaran 3 (screenshot `audit/screenshots/after/`, audit-002) → putuskan T-17 (header) → BARU-03 (`aria-live`) → build APK v1.0.1 + catatan rilis → tinjau Delivery Gate. Opsional: bila Drive `DESIGN.md` berubah, salin ulang ke `docs/DESIGN.md` dan jalankan `design-contrast.cjs app`.
 
-## Lampiran A — Inventaris token visual aktual (bahan T-15, bukan usulan)
+## Lampiran A — Inventaris token visual SEBELUM `DESIGN.md` (historis; bahan T-15 pada putaran 1)
+
+Nilai di bawah adalah kondisi `0c60eff` (sebelum perbaikan). Mulai putaran 3 token yang dipakai = `docs/DESIGN.md` (lihat `:root` di `styles.css`); tabel ini disimpan untuk perbandingan saja.
+
 
 | Kelompok | Nilai yang dipakai (`styles.css`) |
 |---|---|

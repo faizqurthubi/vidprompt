@@ -1,0 +1,426 @@
+{
+  "mode": "design",
+  "tokens": {
+    "canvas": "#F6F4EF",
+    "surface": "#FFFFFF",
+    "ink": "#14181F",
+    "ink-muted": "#5B6270",
+    "line": "#E3DFD6",
+    "accent": "#0F5C5A",
+    "accent-hover": "#0B4745",
+    "on-accent": "#FFFFFF",
+    "night": "#0E1A1C",
+    "on-night": "#F6F4EF",
+    "success": "#1E7B4F",
+    "warning": "#9A5B00",
+    "danger": "#B3261E"
+  },
+  "fidelity": [
+    {
+      "token": "canvas",
+      "cssVar": "--canvas",
+      "app": "#F6F4EF",
+      "design": "#F6F4EF",
+      "equal": true
+    },
+    {
+      "token": "surface",
+      "cssVar": "--surface",
+      "app": "#FFFFFF",
+      "design": "#FFFFFF",
+      "equal": true
+    },
+    {
+      "token": "ink",
+      "cssVar": "--ink",
+      "app": "#14181F",
+      "design": "#14181F",
+      "equal": true
+    },
+    {
+      "token": "ink-muted",
+      "cssVar": "--ink-muted",
+      "app": "#5B6270",
+      "design": "#5B6270",
+      "equal": true
+    },
+    {
+      "token": "line",
+      "cssVar": "--line",
+      "app": "#E3DFD6",
+      "design": "#E3DFD6",
+      "equal": true
+    },
+    {
+      "token": "accent",
+      "cssVar": "--accent",
+      "app": "#0F5C5A",
+      "design": "#0F5C5A",
+      "equal": true
+    },
+    {
+      "token": "accent-hover",
+      "cssVar": "--accent-hover",
+      "app": "#0B4745",
+      "design": "#0B4745",
+      "equal": true
+    },
+    {
+      "token": "on-accent",
+      "cssVar": "--on-accent",
+      "app": "#FFFFFF",
+      "design": "#FFFFFF",
+      "equal": true
+    },
+    {
+      "token": "night",
+      "cssVar": "--night",
+      "app": "#0E1A1C",
+      "design": "#0E1A1C",
+      "equal": true
+    },
+    {
+      "token": "on-night",
+      "cssVar": "--on-night",
+      "app": "#F6F4EF",
+      "design": "#F6F4EF",
+      "equal": true
+    },
+    {
+      "token": "success",
+      "cssVar": "--success",
+      "app": "#1E7B4F",
+      "design": "#1E7B4F",
+      "equal": true
+    },
+    {
+      "token": "warning",
+      "cssVar": "--warning",
+      "app": "#9A5B00",
+      "design": "#9A5B00",
+      "equal": true
+    },
+    {
+      "token": "danger",
+      "cssVar": "--danger",
+      "app": "#B3261E",
+      "design": "#B3261E",
+      "equal": true
+    }
+  ],
+  "text": [
+    {
+      "fg": "ink",
+      "bg": "surface",
+      "fgValue": "#14181F",
+      "bgValue": "#FFFFFF",
+      "ratio": 17.79,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks isi pada kartu"
+    },
+    {
+      "fg": "ink",
+      "bg": "canvas",
+      "fgValue": "#14181F",
+      "bgValue": "#F6F4EF",
+      "ratio": 16.19,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks isi / blok prompt pada canvas"
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "surface",
+      "fgValue": "#5B6270",
+      "bgValue": "#FFFFFF",
+      "ratio": 6.13,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks pendukung pada kartu"
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "canvas",
+      "fgValue": "#5B6270",
+      "bgValue": "#F6F4EF",
+      "ratio": 5.58,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks pendukung pada canvas"
+    },
+    {
+      "fg": "on-accent",
+      "bg": "accent",
+      "fgValue": "#FFFFFF",
+      "bgValue": "#0F5C5A",
+      "ratio": 7.78,
+      "min": 4.5,
+      "pass": true,
+      "role": "tombol primary / tab aktif"
+    },
+    {
+      "fg": "on-accent",
+      "bg": "accent-hover",
+      "fgValue": "#FFFFFF",
+      "bgValue": "#0B4745",
+      "ratio": 10.49,
+      "min": 4.5,
+      "pass": true,
+      "role": "tombol primary saat hover"
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "fgValue": "#0F5C5A",
+      "bgValue": "#FFFFFF",
+      "ratio": 7.78,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks ghost & link pada kartu"
+    },
+    {
+      "fg": "accent",
+      "bg": "canvas",
+      "fgValue": "#0F5C5A",
+      "bgValue": "#F6F4EF",
+      "ratio": 7.08,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks ghost & link pada canvas"
+    },
+    {
+      "fg": "success",
+      "bg": "surface",
+      "fgValue": "#1E7B4F",
+      "bgValue": "#FFFFFF",
+      "ratio": 5.25,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks status sukses"
+    },
+    {
+      "fg": "warning",
+      "bg": "surface",
+      "fgValue": "#9A5B00",
+      "bgValue": "#FFFFFF",
+      "ratio": 5.43,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks status peringatan"
+    },
+    {
+      "fg": "danger",
+      "bg": "surface",
+      "fgValue": "#B3261E",
+      "bgValue": "#FFFFFF",
+      "ratio": 6.54,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks status bahaya"
+    },
+    {
+      "fg": "success",
+      "bg": "canvas",
+      "fgValue": "#1E7B4F",
+      "bgValue": "#F6F4EF",
+      "ratio": 4.77,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks status sukses pada canvas"
+    },
+    {
+      "fg": "warning",
+      "bg": "canvas",
+      "fgValue": "#9A5B00",
+      "bgValue": "#F6F4EF",
+      "ratio": 4.94,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks status peringatan pada canvas"
+    },
+    {
+      "fg": "danger",
+      "bg": "canvas",
+      "fgValue": "#B3261E",
+      "bgValue": "#F6F4EF",
+      "ratio": 5.95,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks status bahaya pada canvas"
+    },
+    {
+      "fg": "on-night",
+      "bg": "night",
+      "fgValue": "#F6F4EF",
+      "bgValue": "#0E1A1C",
+      "ratio": 16.15,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks pada blok night (sidebar)"
+    },
+    {
+      "fg": "on-night@0.70",
+      "bg": "night",
+      "fgValue": "#F6F4EF",
+      "bgValue": "#0E1A1C",
+      "ratio": 8.36,
+      "min": 4.5,
+      "pass": true,
+      "role": "teks pendukung pada blok night (sidebar, diturunkan 30%)"
+    },
+    {
+      "fg": "surface",
+      "bg": "night",
+      "fgValue": "#FFFFFF",
+      "bgValue": "#0E1A1C",
+      "ratio": 17.75,
+      "min": 4.5,
+      "pass": true,
+      "role": "item aktif sidebar (kartu putih di atas night)"
+    }
+  ],
+  "boundary": [
+    {
+      "fg": "ink-muted",
+      "bg": "surface",
+      "fgValue": "#5B6270",
+      "bgValue": "#FFFFFF",
+      "ratio": 6.13,
+      "min": 3,
+      "pass": true,
+      "role": "batas input (1px ink-muted)"
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "canvas",
+      "fgValue": "#5B6270",
+      "bgValue": "#F6F4EF",
+      "ratio": 5.58,
+      "min": 3,
+      "pass": true,
+      "role": "batas input pada canvas"
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "fgValue": "#0F5C5A",
+      "bgValue": "#FFFFFF",
+      "ratio": 7.78,
+      "min": 3,
+      "pass": true,
+      "role": "ring fokus 2px / indikator tab aktif pada kartu"
+    },
+    {
+      "fg": "accent",
+      "bg": "canvas",
+      "fgValue": "#0F5C5A",
+      "bgValue": "#F6F4EF",
+      "ratio": 7.08,
+      "min": 3,
+      "pass": true,
+      "role": "ring fokus 2px pada canvas"
+    },
+    {
+      "fg": "on-night",
+      "bg": "night",
+      "fgValue": "#F6F4EF",
+      "bgValue": "#0E1A1C",
+      "ratio": 16.15,
+      "min": 3,
+      "pass": true,
+      "role": "ring fokus di dalam blok night"
+    },
+    {
+      "fg": "success",
+      "bg": "surface",
+      "fgValue": "#1E7B4F",
+      "bgValue": "#FFFFFF",
+      "ratio": 5.25,
+      "min": 3,
+      "pass": true,
+      "role": "batas status sukses"
+    },
+    {
+      "fg": "warning",
+      "bg": "surface",
+      "fgValue": "#9A5B00",
+      "bgValue": "#FFFFFF",
+      "ratio": 5.43,
+      "min": 3,
+      "pass": true,
+      "role": "batas status peringatan"
+    },
+    {
+      "fg": "danger",
+      "bg": "surface",
+      "fgValue": "#B3261E",
+      "bgValue": "#FFFFFF",
+      "ratio": 6.54,
+      "min": 3,
+      "pass": true,
+      "role": "batas status bahaya"
+    },
+    {
+      "fg": "surface",
+      "bg": "night",
+      "fgValue": "#FFFFFF",
+      "bgValue": "#0E1A1C",
+      "ratio": 17.75,
+      "min": 3,
+      "pass": true,
+      "role": "item aktif sidebar vs night"
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "fgValue": "#0F5C5A",
+      "bgValue": "#FFFFFF",
+      "ratio": 7.78,
+      "min": 3,
+      "pass": true,
+      "role": "batas tombol secondary saat hover (ink)"
+    },
+    {
+      "fg": "line",
+      "bg": "surface",
+      "fgValue": "#E3DFD6",
+      "bgValue": "#FFFFFF",
+      "ratio": 1.33,
+      "min": 3,
+      "pass": false,
+      "role": "garis 1px (pembatas dekoratif, tidak wajib)"
+    },
+    {
+      "fg": "line",
+      "bg": "canvas",
+      "fgValue": "#E3DFD6",
+      "bgValue": "#F6F4EF",
+      "ratio": 1.21,
+      "min": 3,
+      "pass": false,
+      "role": "garis 1px pada canvas (pembatas dekoratif, tidak wajib)"
+    },
+    {
+      "fg": "on-night@0.16",
+      "bg": "night",
+      "fgValue": "#F6F4EF",
+      "bgValue": "#0E1A1C",
+      "ratio": 1.58,
+      "min": 3,
+      "pass": false,
+      "role": "garis 1px di dalam night (dekoratif, tidak wajib)"
+    },
+    {
+      "fg": "accent",
+      "bg": "night",
+      "fgValue": "#0F5C5A",
+      "bgValue": "#0E1A1C",
+      "ratio": 2.28,
+      "min": 3,
+      "pass": false,
+      "role": "aksi accent di atas night (diharapkan TIDAK dipakai: informasi)"
+    }
+  ],
+  "capturedAt": "2026-12-02T14:16:06.538Z"
+}

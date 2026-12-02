@@ -1,11 +1,11 @@
-# audit/ — Audit UI VidPrompt (fase kritik, sebelum perbaikan)
+# audit/ — Audit UI VidPrompt (sebelum / sesudah perbaikan, dan putaran 3 DESIGN.md)
 
 Folder ini berisi **hanya** dokumentasi audit dan skrip pengukuran. Isinya tidak menyentuh source aplikasi di `app/`.
 
 ## Aturan fase ini (dari `HANDOFF-AI.md`)
 
 1. Tidak ada perubahan source di luar `audit/` sampai pemilik **secara eksplisit menyetujui nomor temuan**.
-2. `DESIGN.md` **tidak** dikarang oleh AI — isi (arah desain, palet, tipografi, jarak, radius) harus datang dari pemilik.
+2. `DESIGN.md` **tidak** dikarang oleh AI — isi (arah desain, palet, tipografi, jarak, radius) harus datang dari pemilik. **Status 2026-12-02:** `DESIGN.md` pemilik ada di Drive (salinan di `docs/DESIGN.md`), diverifikasi Playwright (`design-contrast.cjs`, `fonts-verify.cjs`, `elevateos-extract.cjs`), lalu diterapkan (ROADMAP §3b).
 3. Pendekatan "Vanilla + Motion" adalah arah, bukan persetujuan: tanpa React, tanpa `package.json`/build step sebelum disetujui.
 4. Temuan di luar daftar 18 hanya **dicatat**, dikerjakan setelah ditanya dulu.
 5. Klaim harus berbasis data terkomputasi; bukan "sudah diuji di Android/screen reader/Lighthouse" jika belum.
@@ -16,14 +16,25 @@ Folder ini berisi **hanya** dokumentasi audit dan skrip pengukuran. Isinya tidak
 audit/
 ├── README.md                         ← file ini
 ├── anti-slop/
-│   └── audit-001-2026-12-02.md       ← laporan kondisi SEBELUM: 18 temuan ↔ bukti terkomputasi
+│   ├── audit-001-2026-12-02.md       ← laporan kondisi SEBELUM: 18 temuan ↔ bukti terkomputasi
+│   ├── audit-001-after-2026-12-02.md ← before/after putaran 1–2 (T-01…12, 16, 18)
+│   └── audit-002-design-2026-12-02.md← putaran 3: verifikasi & penerapan DESIGN.md (DES-01…12)
 ├── raw/
-│   └── baseline-2026-12-02.json      ← hasil pengukuran mentah (3 viewport)
+│   ├── baseline-2026-12-02.json      ← hasil pengukuran mentah SEBELUM (0c60eff, 3 viewport)
+│   ├── after-2026-12-02.json         ← hasil pengukuran SETELAH (diperbarui tiap putaran; kunci DESIGN_TOKENS_STATIC, CONTRAST_EXTRA)
+│   ├── design-contrast-{design,app}-2026-12-02.json ← kontras token DESIGN.md (usulan & :root aplikasi)
+│   ├── fonts-fetch-2026-12-02.json   ← sumber & ukuran file woff2 yang diunduh
+│   ├── fonts-verify-2026-12-02.json  ← verifikasi font bundel di Chromium
+│   └── elevateos-extract-2026-12-02.json ← ekstraksi CSS asli elevateos.com (skrip opsional DESIGN.md)
 ├── screenshots/
-│   └── before/                       ← 7 screenshot bukti (mobile @2x, desktop @1x)
+│   ├── before/                       ← 7 screenshot bukti (mobile @2x, desktop @1x)
+│   └── after/                        ← 7 screenshot yang sama, diperbarui tiap putaran
 └── scripts/
-    ├── baseline.cjs                  ← mengukur temuan 01–18 → raw/baseline-<tanggal>.json
-    └── screenshots.cjs               ← menghasilkan screenshots/before/ atau after/ (argumen)
+    ├── baseline.cjs                  ← mengukur temuan 01–18 (+ token desain) → raw/<label>-<tanggal>.json
+    ├── screenshots.cjs               ← menghasilkan screenshots/before/ atau after/ (argumen)
+    ├── design-contrast.cjs           ← kontras WCAG token DESIGN.md; mode `design` (frontmatter) / `app` (:root live + sapuan hex)
+    ├── fonts-verify.cjs              ← termuat tidaknya font bundel, sumbu variabel, overflow 3 viewport
+    └── elevateos-extract.cjs         ← skrip ekstraksi dari DESIGN.md (butuh internet)
 ```
 
 ## Menjalankan ulang
@@ -35,9 +46,14 @@ cd /home/user/vidprompt
 NODE_PATH=/home/user/uitools/node_modules node audit/scripts/baseline.cjs
 NODE_PATH=/home/user/uitools/node_modules node audit/scripts/screenshots.cjs before   # atau: after
 NODE_PATH=/home/user/uitools/node_modules node audit/scripts/baseline.cjs after      # label bebas: baseline/after/…
+# putaran 3 (DESIGN.md)
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/design-contrast.cjs design   # kontras token usulan
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/design-contrast.cjs app      # kontras :root aplikasi + token = DESIGN.md + hex di luar :root
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/fonts-verify.cjs             # font bundel
+NODE_PATH=/home/user/uitools/node_modules node audit/scripts/elevateos-extract.cjs       # butuh internet
 ```
 
-Skrip menjalankan server statis sendiri (port 8766 / 8768, hanya 127.0.0.1) yang melayani `app/src/main/assets/www/` — tidak perlu build Gradle dan tidak mengubah apa pun di `app/`.
+Skrip menjalankan server statis sendiri (port 8766 / 8768 / 8770 / 8771, hanya 127.0.0.1) yang melayani `app/src/main/assets/www/` — tidak perlu build Gradle dan tidak mengubah apa pun di `app/`.
 
 ## Pertanyaan wajib untuk pemilik (sebelum implementasi apa pun)
 

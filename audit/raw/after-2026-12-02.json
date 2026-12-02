@@ -1,8 +1,8 @@
 {
   "meta": {
     "label": "after",
-    "ranAt": "2026-12-02T14:01:56.718Z",
-    "sourceCommit": "9298426",
+    "ranAt": "2026-12-02T14:34:50.731Z",
+    "sourceCommit": "081d2c9",
     "sourceDirtyApp": true,
     "viewports": {
       "mobile": {
@@ -43,19 +43,36 @@
     "12_REDUCED_MOTION_STATIC": {
       "id": "12_REDUCED_MOTION_STATIC",
       "smoothScrollCalls": 0,
-      "cssTransitionDeclarations": 2,
+      "cssTransitionDeclarations": 6,
       "cssAnimationDeclarations": 0,
       "reducedMotionGuardsInJs": 7
     },
+    "DESIGN_TOKENS_STATIC": {
+      "id": "DESIGN_TOKENS_STATIC",
+      "designMdInRepo": true,
+      "fontFaceRules": 2,
+      "fontFiles": [
+        "JetBrainsMono-var-latin.woff2 31432 B",
+        "PlusJakartaSans-var-latin.woff2 27348 B"
+      ],
+      "hexOutsideRoot": 0,
+      "rgbOutsideRoot": 0,
+      "pageMaxWidth": "1120px",
+      "paragraphMaxWidth": "34em",
+      "sidebarTransition": ".2s",
+      "emojiInAppJs": 0,
+      "primaryButtonsInIndexHtml": 0,
+      "chipClassInCss": 0
+    },
     "10_CONTROL_STATES_STATIC": {
       "id": "10_CONTROL_STATES_STATIC",
-      "activeRules": 7,
+      "activeRules": 6,
       "hoverRules": 11,
-      "focusRules": 13,
-      "focusVisibleRules": 12,
-      "disabledRules": 15,
-      "chipStateRules": 1,
-      "linkStateRules": 3
+      "focusRules": 6,
+      "focusVisibleRules": 5,
+      "disabledRules": 16,
+      "chipStateRules": 0,
+      "linkStateRules": 0
     },
     "03_TAP_TARGETS_mobile": {
       "id": "03_TAP_TARGETS_mobile",
@@ -139,13 +156,13 @@
       "scrollY": 600,
       "htmlOverflow": "hidden auto",
       "bodyOverflow": "visible visible",
-      "bodyScrollHeight": 1836,
-      "htmlScrollHeight": 1836,
+      "bodyScrollHeight": 2002,
+      "htmlScrollHeight": 2002,
       "topWrapPosition": "sticky"
     },
     "17_HEADER_HEIGHT_mobile": {
       "id": "17_HEADER_HEIGHT_mobile",
-      "px": 236.5,
+      "px": 236,
       "viewport": 812,
       "percent": 29.1
     },
@@ -156,8 +173,8 @@
       "whiteSpace": "normal",
       "overflow": "hidden",
       "titleAttr": "Contoh Video Produk",
-      "scrollWidth": 230,
-      "clientWidth": 230,
+      "scrollWidth": 237,
+      "clientWidth": 237,
       "truncated": false
     },
     "09_FOCUS_RING_mobile": {
@@ -168,27 +185,27 @@
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
-        "outlineOffset": "0px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(29, 78, 216)",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(15, 92, 90)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       },
       "buttonPrimary": {
         "selector": "#btnGenerate",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(29, 78, 216)",
-        "backgroundColor": "rgb(29, 78, 216)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(15, 92, 90)",
+        "backgroundColor": "rgb(15, 92, 90)",
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
         "ratioOutlineVsOwnBg": 1
       },
       "buttonSmall": {
@@ -196,42 +213,42 @@
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(156, 163, 175)",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(227, 223, 214)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       },
       "buttonGhost": {
         "selector": "[data-action=\"project-settings\"]",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
+        "outlineColor": "rgb(15, 92, 90)",
         "borderColor": "rgba(0, 0, 0, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 3.13
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 2.7
       },
       "menuBtn": {
         "selector": "[data-action=\"open-drawer\"]",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(156, 163, 175)",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(227, 223, 214)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       }
     },
     "12_REDUCED_MOTION_EMULATED": {
@@ -253,7 +270,7 @@
       "activeInsideModal": true,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx672yut_ve8knas968-title",
+      "modalHasAriaLabelledby": "modal_mx6899x4_j7tb7yis1a-title",
       "appInertWhileOpen": true,
       "tabsOutsideModal": 0,
       "sequence": "in,in,in,in,in,in,in,in,in,in,in,in"
@@ -377,8 +394,8 @@
     "18b_LONG_PROJECT_NAME_mobile": {
       "id": "18b_LONG_PROJECT_NAME_mobile",
       "text": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
-      "scrollWidth": 230,
-      "clientWidth": 230,
+      "scrollWidth": 237,
+      "clientWidth": 237,
       "truncated": false,
       "titleAttr": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
       "ariaLabel": null,
@@ -394,7 +411,7 @@
       "headingsInsideResult": [
         "H2:Hasil prompt"
       ],
-      "preHeightPx": 3795,
+      "preHeightPx": 4066,
       "resultTopAfterScroll": 0,
       "resultHasTabindex": null,
       "resultHasAriaLive": "polite",
@@ -479,18 +496,18 @@
       "id": "06_STICKY_tablet",
       "before": 0,
       "after": 0,
-      "scrollY": 567,
+      "scrollY": 600,
       "htmlOverflow": "hidden auto",
       "bodyOverflow": "visible visible",
-      "bodyScrollHeight": 1591,
-      "htmlScrollHeight": 1591,
+      "bodyScrollHeight": 1725,
+      "htmlScrollHeight": 1725,
       "topWrapPosition": "sticky"
     },
     "17_HEADER_HEIGHT_tablet": {
       "id": "17_HEADER_HEIGHT_tablet",
-      "px": 166.3,
+      "px": 163,
       "viewport": 1024,
-      "percent": 16.2
+      "percent": 15.9
     },
     "18_PROJECT_NAME_tablet": {
       "id": "18_PROJECT_NAME_tablet",
@@ -499,8 +516,8 @@
       "whiteSpace": "normal",
       "overflow": "hidden",
       "titleAttr": "Contoh Video Produk",
-      "scrollWidth": 623,
-      "clientWidth": 623,
+      "scrollWidth": 630,
+      "clientWidth": 630,
       "truncated": false
     },
     "09_FOCUS_RING_tablet": {
@@ -511,27 +528,27 @@
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
-        "outlineOffset": "0px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(29, 78, 216)",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(15, 92, 90)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       },
       "buttonPrimary": {
         "selector": "#btnGenerate",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(29, 78, 216)",
-        "backgroundColor": "rgb(29, 78, 216)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(15, 92, 90)",
+        "backgroundColor": "rgb(15, 92, 90)",
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
         "ratioOutlineVsOwnBg": 1
       },
       "buttonSmall": {
@@ -539,42 +556,42 @@
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(156, 163, 175)",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(227, 223, 214)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       },
       "buttonGhost": {
         "selector": "[data-action=\"project-settings\"]",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
+        "outlineColor": "rgb(15, 92, 90)",
         "borderColor": "rgba(0, 0, 0, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 3.13
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 2.7
       },
       "menuBtn": {
         "selector": "[data-action=\"open-drawer\"]",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(156, 163, 175)",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(227, 223, 214)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       }
     },
     "01_MODAL_FOCUS_TRAP_tablet": {
@@ -583,7 +600,7 @@
       "activeInsideModal": true,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx6733yk_t9o3m1hxs2-title",
+      "modalHasAriaLabelledby": "modal_mx689f5y_ssrpxj9kct-title",
       "appInertWhileOpen": true,
       "tabsOutsideModal": 0,
       "sequence": "in,in,in,in,in,in,in,in,in,in,in,in"
@@ -707,8 +724,8 @@
     "18b_LONG_PROJECT_NAME_tablet": {
       "id": "18b_LONG_PROJECT_NAME_tablet",
       "text": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
-      "scrollWidth": 623,
-      "clientWidth": 623,
+      "scrollWidth": 630,
+      "clientWidth": 630,
       "truncated": false,
       "titleAttr": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
       "ariaLabel": null,
@@ -724,7 +741,7 @@
       "headingsInsideResult": [
         "H2:Hasil prompt"
       ],
-      "preHeightPx": 1932,
+      "preHeightPx": 2008,
       "resultTopAfterScroll": 0,
       "resultHasTabindex": null,
       "resultHasAriaLive": "polite",
@@ -809,18 +826,18 @@
       "id": "06_STICKY_desktop",
       "before": 0,
       "after": 0,
-      "scrollY": 525,
+      "scrollY": 600,
       "htmlOverflow": "hidden auto",
       "bodyOverflow": "visible visible",
-      "bodyScrollHeight": 1425,
-      "htmlScrollHeight": 1425,
+      "bodyScrollHeight": 1544,
+      "htmlScrollHeight": 1544,
       "topWrapPosition": "sticky"
     },
     "17_HEADER_HEIGHT_desktop": {
       "id": "17_HEADER_HEIGHT_desktop",
-      "px": 166.3,
+      "px": 163,
       "viewport": 900,
-      "percent": 18.5
+      "percent": 18.1
     },
     "18_PROJECT_NAME_desktop": {
       "id": "18_PROJECT_NAME_desktop",
@@ -829,28 +846,28 @@
       "whiteSpace": "normal",
       "overflow": "hidden",
       "titleAttr": "Contoh Video Produk",
-      "scrollWidth": 1061,
-      "clientWidth": 1061,
+      "scrollWidth": 1066,
+      "clientWidth": 1066,
       "truncated": false
     },
     "16_LINE_LENGTH_desktop": {
       "0": {
-        "widthPx": 523,
-        "fontSize": "13.5px",
-        "estCharsPerLine": 77,
+        "widthPx": 476,
+        "fontSize": "14px",
+        "estCharsPerLine": 68,
         "text": "Storyboard dua bagian (masing-masing 10 "
       },
       "1": {
-        "widthPx": 523,
-        "fontSize": "13.5px",
-        "estCharsPerLine": 77,
+        "widthPx": 476,
+        "fontSize": "14px",
+        "estCharsPerLine": 68,
         "text": "Character Bible terkunci dan BAHAN produ"
       },
       "2": {
-        "widthPx": 493,
+        "widthPx": 472,
         "fontSize": "16px",
-        "estCharsPerLine": 62,
-        "text": "Lengkapi langkah di samping, lalu tekan "
+        "estCharsPerLine": 59,
+        "text": "Belum ada prompt. Lengkapi langkah di ka"
       },
       "id": "16_LINE_LENGTH_desktop"
     },
@@ -858,37 +875,37 @@
       "id": "16b_LINE_LENGTH_ONECOLUMN_desktop",
       "character": [
         {
-          "widthPx": 686,
+          "widthPx": 544,
           "fontSize": "16px",
-          "estCharsPerLine": 86,
+          "estCharsPerLine": 68,
           "text": "Prompt baru hanya dapat dibuat jika Char"
         }
       ],
       "products": [
         {
-          "widthPx": 686,
+          "widthPx": 544,
           "fontSize": "16px",
-          "estCharsPerLine": 86,
+          "estCharsPerLine": 68,
           "text": "Produk aktif dipakai pada generator (dro"
         },
         {
-          "widthPx": 579,
-          "fontSize": "13.5px",
-          "estCharsPerLine": 86,
+          "widthPx": 476,
+          "fontSize": "14px",
+          "estCharsPerLine": 68,
           "text": "Foto yang dipilih dikompresi dan disimpa"
         }
       ],
       "backup": [
         {
-          "widthPx": 686,
+          "widthPx": 544,
           "fontSize": "16px",
-          "estCharsPerLine": 86,
+          "estCharsPerLine": 68,
           "text": "Backup berupa file JSON berversi (format"
         },
         {
-          "widthPx": 515,
-          "fontSize": "13.5px",
-          "estCharsPerLine": 76,
+          "widthPx": 476,
+          "fontSize": "14px",
+          "estCharsPerLine": 68,
           "text": "Contoh Video Produk (CONTOH-001)"
         }
       ]
@@ -901,27 +918,27 @@
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
-        "outlineOffset": "0px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(29, 78, 216)",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(15, 92, 90)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       },
       "buttonPrimary": {
         "selector": "#btnGenerate",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(29, 78, 216)",
-        "backgroundColor": "rgb(29, 78, 216)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(15, 92, 90)",
+        "backgroundColor": "rgb(15, 92, 90)",
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
         "ratioOutlineVsOwnBg": 1
       },
       "buttonSmall": {
@@ -929,28 +946,28 @@
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
-        "borderColor": "rgb(156, 163, 175)",
+        "outlineColor": "rgb(15, 92, 90)",
+        "borderColor": "rgb(227, 223, 214)",
         "backgroundColor": "rgb(255, 255, 255)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 6.7
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 7.78
       },
       "buttonGhost": {
         "selector": "[data-action=\"project-settings\"]",
         "focusedViaKeyboard": true,
         "hasFocus": true,
         "outlineStyle": "solid",
-        "outlineWidth": "3px",
+        "outlineWidth": "2px",
         "outlineOffset": "2px",
-        "outlineColor": "rgb(29, 78, 216)",
+        "outlineColor": "rgb(15, 92, 90)",
         "borderColor": "rgba(0, 0, 0, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
-        "ratioOutlineVsWhite": 6.7,
-        "ratioOutlineVsBodyBg": 6.1,
-        "ratioOutlineVsOwnBg": 3.13
+        "ratioOutlineVsWhite": 7.78,
+        "ratioOutlineVsBodyBg": 7.08,
+        "ratioOutlineVsOwnBg": 2.7
       },
       "menuBtn": null
     },
@@ -960,7 +977,7 @@
       "activeInsideModal": true,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx6738k8_8ipmttph96-title",
+      "modalHasAriaLabelledby": "modal_mx689k54_tqi4f8f2s6-title",
       "appInertWhileOpen": true,
       "tabsOutsideModal": 0,
       "sequence": "in,in,in,in,in,in,in,in,in,in,in,in"
@@ -1068,8 +1085,8 @@
     "18b_LONG_PROJECT_NAME_desktop": {
       "id": "18b_LONG_PROJECT_NAME_desktop",
       "text": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
-      "scrollWidth": 1061,
-      "clientWidth": 1061,
+      "scrollWidth": 1066,
+      "clientWidth": 1066,
       "truncated": false,
       "titleAttr": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
       "ariaLabel": null,
@@ -1085,7 +1102,7 @@
       "headingsInsideResult": [
         "H2:Hasil prompt"
       ],
-      "preHeightPx": 2539,
+      "preHeightPx": 2638,
       "resultTopAfterScroll": 108,
       "resultHasTabindex": null,
       "resultHasAriaLive": "polite",
@@ -1093,16 +1110,29 @@
     },
     "CONTRAST_EXTRA": {
       "id": "CONTRAST_EXTRA",
-      "proj-meta #9ca3af on active #1e3a8a": 4.08,
-      "proj-meta #9ca3af on sidebar #0f172a": 7.03,
-      "focus ring #bfdbfe on #ffffff": 1.42,
-      "focus ring #bfdbfe on #f3f4f8": 1.29,
-      "muted #4b5563 on #ffffff": 7.56,
-      "tabs inactive #4b5563 on #ffffff": 7.56,
-      "brand #1d4ed8 on #ffffff": 6.7,
-      "brand #1d4ed8 on body #f3f4f8": 6.1,
-      "#ffffff on sidebar #0f172a": 17.85,
-      "#ffffff on active #1e3a8a": 10.36
+      "proj-meta night-muted (on-night 70%) on night": 8.38,
+      "proj-item aktif: ink on surface": 17.79,
+      "item aktif sidebar vs night (batas)": 17.75,
+      "ring fokus accent #0F5C5A on surface": 7.78,
+      "ring fokus accent #0F5C5A on canvas": 7.08,
+      "ring fokus on-night on night (sidebar)": 16.15,
+      "muted ink-muted #5B6270 on surface": 6.13,
+      "muted ink-muted #5B6270 on canvas": 5.58,
+      "batas input ink-muted on surface": 6.13,
+      "tab tidak aktif ink-muted on surface": 6.13,
+      "tab aktif ink on surface + indikator accent": 17.79,
+      "indikator tab accent on surface": 7.78,
+      "primary on-accent on accent": 7.78,
+      "primary hover on-accent on accent-hover": 10.49,
+      "secondary ink on surface": 17.79,
+      "ghost accent on surface": 7.78,
+      "status success on surface": 5.25,
+      "status warning on surface": 5.43,
+      "status danger on surface": 6.54,
+      "garis line #E3DFD6 on surface (dekoratif)": 1.33,
+      "blok prompt ink on canvas": 16.19,
+      "toast ink on surface": 17.79,
+      "accent on night (TIDAK dipakai, informasi)": 2.28
     }
   }
 }
