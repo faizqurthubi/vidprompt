@@ -1,7 +1,7 @@
 /* ============================================================================
- * VidPrompt — app.js
+ * VidPrompt – app.js
  * Antarmuka (Bahasa Indonesia, mobile-first). Semua data pengguna dirender
- * lewat esc() — tidak ada innerHTML dengan data mentah.
+ * lewat esc(); tidak ada innerHTML dengan data mentah.
  * ==========================================================================*/
 (function () {
   'use strict';
@@ -44,7 +44,7 @@
   function appPackage() { return appInfo ? appInfo.packageName : 'id.vidprompt.app'; }
   function onlineText() { return navigator.onLine ? 'Online' : 'Offline'; }
   function updateOnline() {
-    var el = $('#onlineStatus'); if (el) el.textContent = onlineText() + ' — fungsi utama bekerja tanpa internet';
+    var el = $('#onlineStatus'); if (el) el.textContent = onlineText() + ' – fungsi utama bekerja tanpa internet';
     var dot = $('#connDot'); if (dot) { dot.className = 'dot ' + (navigator.onLine ? 'on' : 'off'); dot.title = onlineText(); }
   }
   function updateSaveStatus(ok, msg) {
@@ -273,7 +273,7 @@
     var st = VP.productStatus(p, product, template);
     if (st.complete) return '<div class="status ok"><b>BAHAN lengkap</b> untuk template “' + esc(st.templateName || '-') + '”.</div>';
     return '<div class="status warn"><b>BAHAN belum lengkap</b> untuk template “' + esc(st.templateName) + '”. Field yang kurang:<ul class="missing-list">' +
-      st.missing.map(function (m) { return '<li>' + esc(m.label) + ' — ' + esc(m.reason) + '</li>'; }).join('') + '</ul>' +
+      st.missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul>' +
       '<button class="btn small" data-action="product-edit" data-id="' + esc(product.id) + '">Lengkapi BAHAN</button></div>';
   }
   function resultHtml(r) {
@@ -314,7 +314,7 @@
     }
     html += '<h2 class="step">' + (step++) + ' · Periksa & buat</h2><div id="genStatus">' + genStatusHtml(check) + '</div>';
     html += '<button id="btnGenerate" class="btn primary big" data-action="generate"' + (check.ok ? '' : ' disabled') + '>Buat Prompt</button>';
-    html += '<p class="muted small">Character Bible terkunci dan BAHAN produk disisipkan otomatis ke setiap prompt baru. Mengganti produk hanya mengubah variabel produk — character tidak berubah.</p>';
+    html += '<p class="muted small">Character Bible terkunci dan BAHAN produk disisipkan otomatis ke setiap prompt baru. Mengganti produk hanya mengubah variabel produk; character tidak berubah.</p>';
     html += '</section>';
     html += '<section class="card result-card" id="resultCard">' + resultHtml(ui.result) + '</section></div>';
     return html;
@@ -385,7 +385,7 @@
     var text = kind === 'full' ? VP.copyFull(r) : VP.copyContent(r);
     copyToClipboard(text).then(function (ok) {
       if (ok) toast(kind === 'full' ? 'Copy Prompt: metadata + fenced block disalin.' : 'Salin Isi Saja: isi prompt disalin (tanpa metadata & fence).');
-      else { toast('Gagal menyalin otomatis. Teks pada blok prompt sudah dipilih — salin manual (tekan lama → Salin).', 'error', 7000); selectPre($('#promptPre') || $('#historyPre')); }
+      else { toast('Gagal menyalin otomatis. Teks pada blok prompt sudah dipilih. Salin manual (tekan lama → Salin).', 'error', 7000); selectPre($('#promptPre') || $('#historyPre')); }
     });
   }
 
@@ -396,8 +396,8 @@
     var editing = ui.charEditing || !c.locked;
     if (editing && !ui.charDraft) ui.charDraft = JSON.parse(JSON.stringify(c.fields));
     var html = '<section class="card">';
-    html += '<div class="card-head"><h2>Character Bible</h2><span class="pill ' + (c.locked ? 'ok' : 'warn') + '">' + (c.locked ? '🔒 Terkunci' : '🔓 ' + (editing ? 'Terbuka — sedang diedit' : 'Belum dikunci')) + '</span></div>';
-    html += '<p class="muted">Prompt baru hanya dapat dibuat jika Character Bible <b>lengkap</b> dan <b>terkunci</b>. Character yang terkunci otomatis masuk ke setiap prompt baru dan tidak dapat dihapus dari hasil prompt. Mengubah character hanya memengaruhi prompt baru — riwayat lama adalah snapshot. Jangan mengarang identitas atau informasi pribadi.</p>';
+    html += '<div class="card-head"><h2>Character Bible</h2><span class="pill ' + (c.locked ? 'ok' : 'warn') + '">' + (c.locked ? '🔒 Terkunci' : '🔓 ' + (editing ? 'Terbuka, sedang diedit' : 'Belum dikunci')) + '</span></div>';
+    html += '<p class="muted">Prompt baru hanya dapat dibuat jika Character Bible <b>lengkap</b> dan <b>terkunci</b>. Character yang terkunci otomatis masuk ke setiap prompt baru dan tidak dapat dihapus dari hasil prompt. Mengubah character hanya memengaruhi prompt baru; riwayat lama adalah snapshot. Jangan mengarang identitas atau informasi pribadi.</p>';
     if (!cs.complete) html += '<div class="status warn">Field yang belum diisi: ' + cs.missing.map(esc).join(', ') + '. Field yang tidak relevan dapat diisi secara eksplisit dengan “Tidak berlaku”.</div>';
     html += '<div class="char-form">';
     VP.CHAR_FIELDS.forEach(function (f, idx) {
@@ -414,7 +414,7 @@
     });
     html += '</div>';
     if (!editing) {
-      html += '<div class="row-actions sticky"><span class="lock-label">🔒 Terkunci — field tidak dapat diedit</span><button class="btn primary big" data-action="char-unlock">Buka Kunci</button></div>';
+      html += '<div class="row-actions sticky"><span class="lock-label">🔒 Terkunci: field tidak dapat diedit</span><button class="btn primary big" data-action="char-unlock">Buka Kunci</button></div>';
     } else {
       html += '<div class="row-actions sticky"><button class="btn primary big" data-action="char-save">' + (c.locked ? 'Simpan dan Kunci Lagi' : 'Simpan dan Kunci') + '</button><button class="btn big" data-action="char-cancel">Batal</button></div>';
       if (!c.locked) html += '<p class="muted small">Alur project baru: isi seluruh field (atau tulis “Tidak berlaku” untuk yang tidak relevan), lalu kunci untuk mulai membuat prompt.</p>';
@@ -460,19 +460,19 @@
   function pageProducts(p) {
     var template = VP.getActiveTemplate(p);
     var html = '<section class="card"><div class="card-head"><h2>Product Bank</h2><div class="row-actions"><button class="btn primary" data-action="product-new">+ Tambah Produk</button><button class="btn" data-action="product-csv">Impor CSV</button></div></div>';
-    html += '<p class="muted">Produk aktif dipakai pada generator (dropdown di bagian atas). Status <b>BAHAN</b> dihitung otomatis dari validasi terhadap template aktif (“' + esc(template ? template.name : '-') + '”). Field kosong = belum lengkap bila dibutuhkan template. Untuk pengalaman, kekurangan, alternatif, atau link yang tidak tersedia, nyatakan “Belum diketahui” / “Tidak berlaku” — prompt akan melarang AI menebaknya. Jangan mengarang pengalaman, kekurangan, manfaat, harga, atau link.</p>';
+    html += '<p class="muted">Produk aktif dipakai pada generator (dropdown di bagian atas). Status <b>BAHAN</b> dihitung otomatis dari validasi terhadap template aktif (“' + esc(template ? template.name : '-') + '”). Field kosong = belum lengkap bila dibutuhkan template. Untuk pengalaman, kekurangan, alternatif, atau link yang tidak tersedia, nyatakan “Belum diketahui” / “Tidak berlaku”. Prompt akan melarang AI menebaknya. Jangan mengarang pengalaman, kekurangan, manfaat, harga, atau link.</p>';
     if (!p.products.length) html += '<div class="placeholder"><p>Belum ada produk. Tambahkan satu per satu atau impor CSV.</p></div>';
     else html += '<ul class="cards">' + p.products.map(function (pr) {
       var st = VP.productStatus(p, pr, template), active = pr.id === p.activeProductId;
       return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(pr.name) + '</b>' + (active ? ' <span class="pill ok">Aktif</span>' : '') + '<div class="muted small">' + esc(pr.category || 'Kategori belum diisi') + '</div></div>' +
         '<span class="pill ' + (st.complete ? 'ok' : 'warn') + '">BAHAN ' + (st.complete ? 'lengkap' : 'belum lengkap') + '</span></div>' +
-        (st.complete ? '' : '<ul class="missing-list small">' + st.missing.map(function (m) { return '<li>' + esc(m.label) + ' — ' + esc(m.reason) + '</li>'; }).join('') + '</ul>') +
+        (st.complete ? '' : '<ul class="missing-list small">' + st.missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul>') +
         '<div class="muted small">Foto referensi: ' + (pr.referencePhoto ? '📷 ' + esc(pr.referencePhoto.name) : 'tidak ada') + ' · Link: ' + ((pr.link && !VP.isMarker(pr.link)) ? 'tersedia' : 'belum ada') + '</div>' +
         '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="product-activate" data-id="' + esc(pr.id) + '">Jadikan aktif</button>') +
         '<button class="btn small" data-action="product-edit" data-id="' + esc(pr.id) + '">Ubah</button><button class="btn small danger ghost" data-action="product-delete" data-id="' + esc(pr.id) + '">Hapus</button></div></li>';
     }).join('') + '</ul>';
     html += '</section>';
-    html += '<section class="card"><h3>Catatan foto referensi</h3><p class="muted small">Foto yang dipilih dikompresi dan disimpan di dalam data aplikasi (ikut dalam backup JSON). Aplikasi tidak mengunggah foto ke layanan mana pun. Saat memakai prompt di layanan AI tujuan, foto referensi perlu diunggah ulang secara manual ke layanan tersebut — prompt hanya menyebut bahwa foto referensi tersedia.</p></section>';
+    html += '<section class="card"><h3>Catatan foto referensi</h3><p class="muted small">Foto yang dipilih dikompresi dan disimpan di dalam data aplikasi (ikut dalam backup JSON). Aplikasi tidak mengunggah foto ke layanan mana pun. Saat memakai prompt di layanan AI tujuan, foto referensi perlu diunggah ulang secara manual ke layanan tersebut; prompt hanya menyebut bahwa foto referensi tersedia.</p></section>';
     return html;
   }
   function productFormHtml(draft) {
@@ -500,7 +500,7 @@
     var prod = VP.createProduct(readProductForm(el));
     var missing = VP.productMissingFields(prod, tpl);
     box.innerHTML = missing.length
-      ? '<div class="status warn small"><b>BAHAN belum lengkap</b> untuk template aktif' + (tpl ? ' “' + esc(tpl.name) + '”' : '') + ':<ul class="missing-list">' + missing.map(function (m) { return '<li>' + esc(m.label) + ' — ' + esc(m.reason) + '</li>'; }).join('') + '</ul></div>'
+      ? '<div class="status warn small"><b>BAHAN belum lengkap</b> untuk template aktif' + (tpl ? ' “' + esc(tpl.name) + '”' : '') + ':<ul class="missing-list">' + missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul></div>'
       : '<div class="status ok small"><b>BAHAN lengkap</b> untuk template aktif.</div>';
   }
   function openProductEditor(productId) {
@@ -630,7 +630,7 @@
   function pageTemplates(p) {
     var softLabel = function (k) { var f = VP.PRODUCT_FIELDS.filter(function (x) { return x.key === k; })[0]; return f ? f.label : k; };
     var html = '<section class="card"><div class="card-head"><h2>Prompt Bank</h2><div class="row-actions"><button class="btn primary" data-action="template-new">+ Template</button><button class="btn" data-action="template-restore">Pulihkan bawaan</button></div></div>';
-    html += '<p class="muted">Template adalah <b>instruksi untuk AI lain</b> — bukan video atau konten yang sudah jadi. <b>Character Bible</b> dan <b>BAHAN produk</b> selalu disisipkan otomatis sebagai bagian wajib, terpisah dari instruksi template yang bisa Anda edit; mengubah template tidak dapat menghapus keduanya. Jika informasi kurang, AI diminta bertanya atau menandai informasi yang belum tersedia — bukan menebak.</p>';
+    html += '<p class="muted">Template adalah <b>instruksi untuk AI lain</b>, bukan video atau konten yang sudah jadi. <b>Character Bible</b> dan <b>BAHAN produk</b> selalu disisipkan otomatis sebagai bagian wajib, terpisah dari instruksi template yang bisa Anda edit; mengubah template tidak dapat menghapus keduanya. Jika informasi kurang, AI diminta bertanya atau menandai informasi yang belum tersedia, bukan menebak.</p>';
     if (!p.templates.length) html += '<div class="placeholder"><p>Belum ada template. Tambahkan template atau pulihkan template bawaan.</p></div>';
     html += '<ul class="cards">' + p.templates.map(function (t) {
       var active = t.id === p.activeTemplateId;
@@ -641,10 +641,10 @@
         '<button class="btn small" data-action="template-edit" data-id="' + esc(t.id) + '">Ubah</button><button class="btn small" data-action="template-duplicate" data-id="' + esc(t.id) + '">Duplikat</button><button class="btn small danger ghost" data-action="template-delete" data-id="' + esc(t.id) + '">Hapus</button></div></li>';
     }).join('') + '</ul></section>';
     html += '<section class="card"><h3>Variabel yang didukung</h3><p class="muted small">Tulis di instruksi template. Nilai kosong ditampilkan “(belum diisi)”; variabel yang tidak dikenal dibiarkan apa adanya.</p><ul class="vars">' +
-      '<li><code>{{input.&lt;id&gt;}}</code> — nilai input tambahan (id = label yang disederhanakan)</li>' +
-      '<li><code>{{produk.nama}}</code>, <code>{{produk.kategori}}</code>, <code>{{produk.visual}}</code>, <code>{{produk.konsistensi}}</code>, … — field BAHAN produk aktif</li>' +
-      '<li><code>{{character.name}}</code>, <code>{{character.appearance}}</code>, … — field Character Bible terkunci</li>' +
-      '<li><code>{{project.nama}}</code>, <code>{{project.kode}}</code> — nama & kode project</li></ul></section>';
+      '<li><code>{{input.&lt;id&gt;}}</code>: nilai input tambahan (id = label yang disederhanakan)</li>' +
+      '<li><code>{{produk.nama}}</code>, <code>{{produk.kategori}}</code>, <code>{{produk.visual}}</code>, <code>{{produk.konsistensi}}</code>, …: field BAHAN produk aktif</li>' +
+      '<li><code>{{character.name}}</code>, <code>{{character.appearance}}</code>, …: field Character Bible terkunci</li>' +
+      '<li><code>{{project.nama}}</code>, <code>{{project.kode}}</code>: nama & kode project</li></ul></section>';
     return html;
   }
   function templateVariablesHtml(d) {
@@ -675,7 +675,7 @@
     var body = '<div class="form">' +
       '<label class="field"><span>Nama template <b class="req">wajib</b></span><input id="tplName" value="' + esc(draft.name) + '"></label>' +
       '<label class="field"><span>Deskripsi singkat</span><input id="tplDesc" value="' + esc(draft.description) + '"></label>' +
-      '<label class="field"><span>Instruksi untuk AI</span><textarea id="tplInstr" rows="10">' + esc(draft.instructions) + '</textarea><small class="hint">Character Bible dan BAHAN produk disisipkan otomatis sebagai bagian wajib — tidak bisa dihapus dari instruksi.</small></label>' +
+      '<label class="field"><span>Instruksi untuk AI</span><textarea id="tplInstr" rows="10">' + esc(draft.instructions) + '</textarea><small class="hint">Character Bible dan BAHAN produk disisipkan otomatis sebagai bagian wajib dan tidak bisa dihapus dari instruksi.</small></label>' +
       '<div class="field"><span>Variabel yang didukung (klik untuk menyisipkan ke instruksi)</span><div class="chips" id="tplVars">' + templateVariablesHtml(draft) + '</div></div>' +
       '<fieldset class="field"><legend>BAHAN opsional yang dibutuhkan template ini</legend>' + VP.PRODUCT_FIELDS.filter(function (f) { return f.soft; }).map(function (f) {
         return '<label class="check"><input type="checkbox" data-tpl-soft="' + f.key + '"' + (draft.requiredSoft.indexOf(f.key) !== -1 ? ' checked' : '') + '> ' + esc(f.label) + '</label>';
@@ -798,10 +798,10 @@
     html += '<section class="card"><h3>Penyimpanan</h3><ul class="kv">' +
       '<li><span>Lokasi data</span> ' + (native ? 'file lokal di storage pribadi aplikasi (tidak dibagikan ke aplikasi lain)' : 'localStorage browser (pratinjau web)') + '</li>' +
       '<li><span>Status simpan</span> <span id="saveStatusInline">' + esc(lastSaveText()) + '</span></li>' +
-      '<li><span>Sinkronisasi cloud</span> Tidak ada — belum diimplementasikan. Lakukan backup manual ke file secara berkala.</li>' +
-      '<li><span>Koneksi</span> <span id="onlineStatus">' + esc(onlineText()) + ' — fungsi utama bekerja tanpa internet</span></li>' +
+      '<li><span>Sinkronisasi cloud</span> Tidak ada. Belum diimplementasikan. Lakukan backup manual ke file secara berkala.</li>' +
+      '<li><span>Koneksi</span> <span id="onlineStatus">' + esc(onlineText()) + ' – fungsi utama bekerja tanpa internet</span></li>' +
       '</ul><div class="row-actions"><button class="btn" data-action="backup-sample">Tambah data contoh (Celana Jogger)</button></div></section>';
-    html += '<section class="card"><h3>Integrasi AI (mis. Gemini)</h3><div class="status warn"><b>Belum diimplementasikan — rencana pengembangan.</b> Tidak ada tombol kirim data, dan tidak ada data/foto yang dikirim ke layanan mana pun. Struktur data sudah dipisahkan dari UI sehingga integrasi dapat ditambahkan kemudian tanpa mengubah struktur utama. Prompt tetap bisa disalin manual ke layanan AI pilihan Anda.</div></section>';
+    html += '<section class="card"><h3>Integrasi AI (mis. Gemini)</h3><div class="status warn"><b>Belum diimplementasikan: rencana pengembangan.</b> Tidak ada tombol kirim data, dan tidak ada data/foto yang dikirim ke layanan mana pun. Struktur data sudah dipisahkan dari UI sehingga integrasi dapat ditambahkan kemudian tanpa mengubah struktur utama. Prompt tetap bisa disalin manual ke layanan AI pilihan Anda.</div></section>';
     html += '<section class="card"><h3>Tentang</h3><ul class="kv"><li><span>Aplikasi</span> VidPrompt ' + esc(appVersion()) + '</li><li><span>Package ID</span> ' + esc(appPackage()) + '</li><li><span>Platform</span> ' + (native ? 'Android (WebView)' : 'Pratinjau web') + '</li></ul></section>';
     return html;
   }
@@ -879,13 +879,13 @@
         '<label class="check">Ganti data project yang dituju: <select id="impTarget">' + data.projects.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === data.activeProjectId ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.code) + ')</option>'; }).join('') + '</select> <input type="radio" name="impMode" value="replace"></label>';
     } else {
       targets = '<label class="check"><input type="radio" name="impMode" value="copy" checked> Tambahkan semua sebagai salinan baru (data lama tetap)</label>' +
-        '<label class="check"><input type="radio" name="impMode" value="replace"> <b>Ganti SEMUA data</b> — ' + data.projects.length + ' project saat ini akan dihapus dan diganti isi backup</label>';
+        '<label class="check"><input type="radio" name="impMode" value="replace"> <b>Ganti SEMUA data</b>: ' + data.projects.length + ' project saat ini akan dihapus dan diganti isi backup</label>';
     }
     var body = '<p class="muted small">File: <b>' + esc(name) + '</b> · Jenis: ' + (obj.kind === 'all' ? 'semua project' : 'satu project') + ' · Versi format: ' + esc(obj.version) + ' · Diekspor: ' + esc(fmtDate(obj.exportedAt)) + ' · Foto referensi: ' + (summary.includesReferencePhotos ? 'ikut disertakan' : 'tidak') + '</p>' +
-      '<ul class="missing-list">' + summary.projects.map(function (s) { return '<li><b>' + esc(s.name) + '</b> (' + esc(s.code) + ')' + (s.isSample ? ' — DATA CONTOH' : '') + ': ' + s.products + ' produk, ' + s.templates + ' template, ' + s.history + ' riwayat, character ' + (s.characterLocked ? 'terkunci' : 'belum dikunci') + '</li>'; }).join('') + '</ul>' +
+      '<ul class="missing-list">' + summary.projects.map(function (s) { return '<li><b>' + esc(s.name) + '</b> (' + esc(s.code) + ')' + (s.isSample ? ' · DATA CONTOH' : '') + ': ' + s.products + ' produk, ' + s.templates + ' template, ' + s.history + ' riwayat, character ' + (s.characterLocked ? 'terkunci' : 'belum dikunci') + '</li>'; }).join('') + '</ul>' +
       '<fieldset class="field"><legend>Cara impor</legend>' + targets + '</fieldset>';
     openModal({
-      title: 'Ringkasan backup — pilih cara impor',
+      title: 'Ringkasan backup: pilih cara impor',
       body: body,
       footer: '<button class="btn" data-action="modal-close">Batal</button><button class="btn primary" data-action="backup-do-import">Import</button>',
       onMount: function (el) { el.__backup = obj; el.__kind = kind; }
@@ -918,7 +918,7 @@
     data.projects.push(s);
     data.activeProjectId = s.id;
     persist(); render();
-    toast('Project contoh ditambahkan (DATA CONTOH — periksa dan sesuaikan).');
+    toast('Project contoh ditambahkan (DATA CONTOH: periksa dan sesuaikan).');
   }
 
   /* ------------------------------------------------------------- projects */
@@ -947,7 +947,7 @@
     openModal({
       title: 'Pengaturan project',
       body: '<div class="form"><label class="field"><span>Nama project</span><input id="pjName" value="' + esc(p.name) + '"></label><label class="field"><span>Kode project</span><input id="pjCode" value="' + esc(p.code) + '"></label>' +
-        (p.isSample ? '<div class="status warn">Project ini berisi <b>DATA CONTOH</b> — periksa dan sesuaikan sebelum digunakan. Anda dapat mengubah atau menghapusnya.</div>' : '') +
+        (p.isSample ? '<div class="status warn">Project ini berisi <b>DATA CONTOH</b>: periksa dan sesuaikan sebelum digunakan. Anda dapat mengubah atau menghapusnya.</div>' : '') +
         '<ul class="kv small"><li><span>Produk</span> ' + p.products.length + '</li><li><span>Template</span> ' + p.templates.length + '</li><li><span>Riwayat</span> ' + p.history.length + '</li><li><span>ID project</span> <code>' + esc(p.id) + '</code></li></ul></div>',
       footer: '<button class="btn danger ghost" data-action="pj-delete">Hapus project…</button><button class="btn" data-action="pj-duplicate">Duplikat</button><button class="btn primary" data-action="pj-save">Simpan</button>'
     });

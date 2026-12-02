@@ -1,5 +1,5 @@
 /* ============================================================================
- * VidPrompt — core.js
+ * VidPrompt – core.js
  * Logika murni (tanpa DOM): model data, validasi, penyusun prompt, CSV, backup.
  * Bisa dipakai di browser (window.VP) dan di Node (untuk pengujian).
  * ==========================================================================*/
@@ -58,10 +58,10 @@
   // soft = boleh diisi penanda “Belum diketahui” / “Tidak berlaku” (bila template membutuhkannya)
   var PRODUCT_FIELDS = [
     { key: 'name', label: 'Nama produk', soft: false, hint: 'Wajib untuk semua template.' },
-    { key: 'link', label: 'Link produk Shopee atau link referensi', soft: true, hint: 'Harus diawali http:// atau https:// jika diisi. Validasi format saja — halaman tidak diperiksa. Jika belum ada, tulis “Belum diketahui”.' },
+    { key: 'link', label: 'Link produk Shopee atau link referensi', soft: true, hint: 'Harus diawali http:// atau https:// jika diisi. Validasi format saja; halaman tidak diperiksa. Jika belum ada, tulis “Belum diketahui”.' },
     { key: 'category', label: 'Kategori produk', soft: false, hint: 'Contoh: Fashion pria.' },
     { key: 'problem', label: 'Masalah atau kebutuhan yang relevan dengan produk', soft: true, hint: '' },
-    { key: 'experience', label: 'Pengalaman nyata yang spesifik', soft: true, hint: 'Jika tidak tersedia, tulis “Belum diketahui” — jangan dikarang.' },
+    { key: 'experience', label: 'Pengalaman nyata yang spesifik', soft: true, hint: 'Jika tidak tersedia, tulis “Belum diketahui”; jangan dikarang.' },
     { key: 'weakness', label: 'Satu kekurangan yang jujur', soft: true, hint: 'Jika memang diketahui. Jika tidak, tulis “Belum diketahui”.' },
     { key: 'alternatives', label: 'Alternatif yang pernah dicoba', soft: true, hint: 'Jika memang ada. Jika tidak, tulis “Tidak berlaku” atau “Belum diketahui”.' },
     { key: 'visual', label: 'Warna, bahan, bentuk, dan detail visual produk', soft: false, hint: 'Wajib untuk semua template.' },
@@ -113,7 +113,7 @@
         '- Pecah storyboard menjadi panel gambar (satu panel per shot penting) dengan konsistensi produk, talent, dan lingkungan di semua panel.',
         '- Untuk setiap panel, tulis: deskripsi komposisi, angle kamera, ekspresi/gerakan talent, detail produk yang wajib terlihat, palet warna, dan pencahayaan.',
         '- Sertakan instruksi konsistensi: gunakan referensi produk dan talent yang sama untuk semua panel; jangan mengubah warna, bahan, atau bentuk produk.',
-        '- Jika storyboard pengguna tidak lengkap, tanyakan atau tandai bagian yang belum tersedia — jangan mengarang adegan.',
+        '- Jika storyboard pengguna tidak lengkap, tanyakan atau tandai bagian yang belum tersedia, jangan mengarang adegan.',
         '- Format output: daftar panel bernomor, lalu satu paragraf “prompt gambar” siap pakai untuk setiap panel.',
         '',
         'Storyboard pengguna: {{input.storyboard}}',
@@ -391,7 +391,7 @@
       weakness: 'Belum diketahui',
       alternatives: 'Belum diketahui',
       visual: 'Warna hitam pekat; pinggang karet; tali serut hitam dengan ujung metal silver; kantong samping; jahitan samping rapi; ujung kaki karet ribbed elastis; bahan terlihat matte dan tidak mengkilap.',
-      consistency: 'Hitam pekat; pinggang karet; tali serut hitam ujung metal silver; kantong samping; jahitan samping rapi; ujung kaki karet ribbed elastis; bahan matte tidak mengkilap — harus sama di semua shot.'
+      consistency: 'Hitam pekat; pinggang karet; tali serut hitam ujung metal silver; kantong samping; jahitan samping rapi; ujung kaki karet ribbed elastis; bahan matte tidak mengkilap; harus sama di semua shot.'
     });
     p.products = [prod];
     p.activeProductId = prod.id;
@@ -400,7 +400,7 @@
     p.drafts[byKey.B.id] = { storyboard: '', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
     p.drafts[byKey.C.id] = { storyboard: '', adegan: 'Lempar celana; detail kain; pinggang; kantong; jahitan; dan ujung kaki.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
     p.drafts[byKey.D.id] = { storyboard: '', adegan: 'Memakai celana; berjalan; pose depan dan samping; gerakan; duduk; dan final shot.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
-    p.drafts[byKey.E.id] = { durasi: '2 × 10 detik (total ±20 detik) — sesuaikan jika perlu', gayaVideo: SAMPLE_STYLE, adegan: 'Bagian 1: lempar celana, detail kain, pinggang, kantong, jahitan, dan ujung kaki.\nBagian 2: memakai celana, berjalan, pose depan dan samping, gerakan, duduk, dan final shot.', detail: SAMPLE_ENV };
+    p.drafts[byKey.E.id] = { durasi: '2 × 10 detik (total ±20 detik), sesuaikan jika perlu', gayaVideo: SAMPLE_STYLE, adegan: 'Bagian 1: lempar celana, detail kain, pinggang, kantong, jahitan, dan ujung kaki.\nBagian 2: memakai celana, berjalan, pose depan dan samping, gerakan, duduk, dan final shot.', detail: SAMPLE_ENV };
     return p;
   }
 
@@ -539,17 +539,17 @@
     var out = [];
     out.push('KAMU adalah asisten penyusun konten video produk untuk kreator Shopee. Kerjakan tugas di bawah HANYA berdasarkan data yang diberikan.');
     out.push('');
-    out.push('## TUGAS — ' + template.name);
+    out.push('## TUGAS: ' + template.name);
     out.push(fillVariables(template.instructions, ctx));
     out.push('');
-    out.push('## CHARACTER BIBLE (WAJIB, TERKUNCI — tidak boleh diubah atau dihilangkan)');
+    out.push('## CHARACTER BIBLE (WAJIB, TERKUNCI, tidak boleh diubah atau dihilangkan)');
     CHAR_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(project.character.fields[f.key])); });
     out.push('');
-    out.push('## BAHAN PRODUK — ' + (trim(product.name) || '(nama belum diisi)'));
+    out.push('## BAHAN PRODUK: ' + (trim(product.name) || '(nama belum diisi)'));
     PRODUCT_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(product[f.key])); });
     var ph = product.referencePhoto;
     if (ph && ph.dataUrl) {
-      out.push('- Foto referensi produk: Tersedia (' + ph.name + '). Pengguna melampirkan foto ini sebagai referensi — gunakan sebagai acuan visual; jangan mengarang detail yang tidak terlihat pada foto/BAHAN.');
+      out.push('- Foto referensi produk: Tersedia (' + ph.name + '). Pengguna melampirkan foto ini sebagai referensi. Gunakan sebagai acuan visual; jangan mengarang detail yang tidak terlihat pada foto/BAHAN.');
     } else {
       out.push('- Foto referensi produk: Tidak tersedia → JANGAN mengklaim detail visual di luar BAHAN. Minta pengguna melampirkan foto jika diperlukan.');
     }
@@ -566,7 +566,7 @@
     out.push('## ATURAN KEJUJURAN (WAJIB)');
     out.push('1. Jangan menambahkan fakta, angka, harga, spesifikasi, manfaat, testimoni, atau pengalaman yang tidak tertulis di atas.');
     out.push('2. Setiap informasi bertanda “Belum diketahui” atau “Tidak berlaku” tidak boleh ditebak; sebut sebagai belum tersedia atau tanyakan kepada pengguna.');
-    out.push('3. Jika informasi kurang untuk menyelesaikan tugas, tanyakan dulu atau tandai bagian yang belum tersedia — jangan mengisi sendiri.');
+    out.push('3. Jika informasi kurang untuk menyelesaikan tugas, tanyakan dulu atau tandai bagian yang belum tersedia, jangan mengisi sendiri.');
     out.push('4. Gunakan hanya kata ganti yang diizinkan; hindari kata ganti, sapaan, topik, serta kata dan gaya yang dilarang di Character Bible.');
     out.push('5. Pertahankan konsistensi talent (penampilan) dan produk (detail yang wajib konsisten) di seluruh bagian.');
     out.push('6. Tulis output dalam Bahasa Indonesia.');
@@ -619,7 +619,7 @@
     copy.createdAt = nowIso();
     copy.updatedAt = nowIso();
     copy.history = []; // riwayat tidak disalin secara default
-    copy.character.log = [{ at: nowIso(), text: 'Character disalin dari project “' + trim(project.name) + '”. Data mandiri — perubahan di sini tidak memengaruhi project asal.' }];
+    copy.character.log = [{ at: nowIso(), text: 'Character disalin dari project “' + trim(project.name) + '”. Data mandiri; perubahan di sini tidak memengaruhi project asal.' }];
     // ID produk & template dibuat baru agar benar-benar mandiri
     var pidMap = {}, tidMap = {};
     copy.products.forEach(function (pr) { var nid = uid('prd'); pidMap[pr.id] = nid; pr.id = nid; });

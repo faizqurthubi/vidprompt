@@ -129,7 +129,7 @@ test('4. Pergantian produk tidak mengubah character', () => {
   assert.equal(JSON.stringify(p.character), charBefore);
   assert.match(r1.content, /Celana Jogger Baho/);
   assert.match(r2.content, /Kaos Polos/);
-  assert.doesNotMatch(r2.content, /## BAHAN PRODUK — Celana Jogger Baho/);
+  assert.doesNotMatch(r2.content, /## BAHAN PRODUK: Celana Jogger Baho/);
   assert.equal(r2.meta.productName, 'Kaos Polos');
 });
 
@@ -186,7 +186,7 @@ test('6. Prompt selalu memuat character terkunci dan produk yang benar', () => {
   const r = VP.buildPrompt(p);
   assert.match(r.content, /## CHARACTER BIBLE \(WAJIB, TERKUNCI/);
   assert.match(r.content, /Sinta Contoh/);
-  assert.match(r.content, /## BAHAN PRODUK — Celana Jogger Baho/);
+  assert.match(r.content, /## BAHAN PRODUK: Celana Jogger Baho/);
   assert.match(r.content, /ujung kaki karet ribbed elastis/);
   assert.match(r.content, /Foto referensi produk: Tidak tersedia/);
   assert.match(r.content, /Jangan menambahkan fakta/);

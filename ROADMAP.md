@@ -3,7 +3,7 @@
 - **Dokumen:** acuan tunggal untuk perbaikan VidPrompt. Setiap butir kritik dipecah dan diberi kode agar mudah dilacak.
 - **Sumber kritik:** `HANDOFF-AI.md` (Drive, folder privat VidPrompt, 2026-12-02) → 18 temuan + 6 kritik utama + 11 aturan kerja + DoD + 4 pertanyaan.
 - **Bukti:** `audit/anti-slop/audit-001-2026-12-02.md` (sebelum), `audit/anti-slop/audit-001-after-2026-12-02.md` (sebelum/sesudah), data mentah `audit/raw/baseline-2026-12-02.json` & `audit/raw/after-2026-12-02.json`, screenshot `audit/screenshots/{before,after}/`.
-- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (commit lihat git log).
+- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18) dan persetujuan T-11 (em dash) oleh pemilik.
 
 ## Legenda status
 
@@ -14,14 +14,14 @@
 | ⏳ | Menunggu keputusan pemilik (desain / persetujuan eksplisit) |
 | 📝 | Hanya dicatat (belum dikerjakan, belum disetujui) |
 
-Arahan pemilik (2026-12-02): *"kerjakan perbaikan yang bisa tanpa konfirmasi"*. Maka semua butir yang **tidak** bergantung pada keputusan desain (palet, font, radius, shadow, motion baru, build step, `DESIGN.md`) dikerjakan; butir yang bergantung pada itu menunggu.
+Arahan pemilik (2026-12-02): *"kerjakan perbaikan yang bisa tanpa konfirmasi"* → semua butir yang **tidak** bergantung pada keputusan desain (palet, font, radius, shadow, motion baru, build step, `DESIGN.md`) dikerjakan. Persetujuan eksplisit berikutnya: **T-11** (*"hapus emdash, jika harus gunakan strip pendek"*) → dikerjakan. Butir yang bergantung pada keputusan desain menunggu.
 
 ## 0. Ringkasan
 
 | Kode kelompok | Jumlah | ✅ | 🔄 | ⏳ | 📝 |
 |---|---|---|---|---|---|
 | KRIT — kritik utama | 6 | 4 | 1 | 1 | 0 |
-| T — temuan bernomor (handoff) | 18 | 13 | 1 | 4 | 0 |
+| T — temuan bernomor (handoff) | 18 | 14 | 1 | 3 | 0 |
 | BARU — temuan baru (audit kami) | 3 | 2 | 0 | 0 | 1 |
 | BAIK — yang harus dipertahankan | 5 | 5 terjaga | – | – | – |
 | ATUR — aturan kerja wajib | 11 | 10 dijalankan | – | 1 (tidak tersedia) | – |
@@ -48,7 +48,7 @@ Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 | Panjang baris rute satu kolom (desktop) | ≈137 karakter | 75 ch (≈86 estimasi) |
 | Atribut `title` nama project (nama lengkap) | tidak ada | ada, plus maks. 2 baris |
 | Tinggi header mobile | 236,5 px (29,1 %) | 236,5 px — **belum** (T-17, menunggu arahan desain) |
-| Em dash tampil di UI | 20 | 20 — **belum** (T-11, butuh persetujuan eksplisit) |
+| Em dash tampil di UI (6 rute) · di prompt hasil | 20 · ada | **0 · 0** (header prompt `## TUGAS: …`, `## BAHAN PRODUK: …`) |
 | Overflow horizontal (3 viewport × 6 rute) | tidak ada | tidak ada |
 | Suite: core / UI / a11y | 17/17 · 90/0 · (belum ada) | 17/17 · 90/0 · **58/0** |
 
@@ -147,12 +147,14 @@ Setiap temuan memuat: kutipan kritik, bukti **sebelum**, perubahan yang dilakuka
 - [x] Before  [x] Diperbaiki  [x] After  [x] Suite hijau (09*, tidak ada regresi)
 - **Catatan desain:** nilai hover/active adalah pilihan minimal dari palet yang ada; bisa disempurnakan saat `DESIGN.md` tersedia.
 
-### T-11 · HIGH · Em dash berlebihan ⏳
+### T-11 · HIGH · Em dash berlebihan ✅ (disetujui pemilik: "hapus emdash, jika harus gunakan strip pendek")
 - **Kritik:** "Em dash muncul pada 54 instance elemen teks dalam ekstraksi rute."
-- **Sebelum (ukuran kami):** 20 tampil di UI (generator 2, character 3, produk 3, template 7, riwayat 1, backup 4); 43 karakter di source (app.js 27, index.html 4, core.js 12 — sebagian di teks prompt keluaran & komentar). Angka 54 tidak kami dapatkan dengan hitungan ini; kami mencatat 20 (UI) / 43 (source).
-- **Status:** handoff menempatkan nomor ini **"setelah persetujuan eksplisit"** (prioritas 6). Belum diubah.
-- **Rencana bila disetujui:** ganti em dash di teks UI (app.js, index.html) dengan tanda baca Indonesia yang tepat (koma, titik dua, tanda kurung); teks di dalam prompt yang dihasilkan (`core.js`) diputuskan terpisah karena mengubah isi prompt.
-- [ ] Before  [ ] Persetujuan pemilik  [ ] Diperbaiki  [ ] After
+- **Sebelum (ukuran kami):** 20 tampil di UI (generator 2, character 3, produk 3, template 7, riwayat 1, backup 4); 45 karakter em dash di source (app.js 27, index.html 4, core.js 12, styles.css 1, MainActivity.kt 1); prompt hasil memuat `## TUGAS — …`, `## BAHAN PRODUK — …`. Angka 54 tidak kami dapatkan dengan hitungan ini.
+- **Perubahan:** semua em dash dihapus dari aset aplikasi. Diganti tanda baca yang tepat: titik dua (daftar "label: alasan", variabel, judul modal, header prompt `## TUGAS: …` / `## BAHAN PRODUK: …`, `(WAJIB, TERKUNCI, …)`), koma/titik kala/kalimat baru (penjelasan), titik tengah `·` (pemisah meta "DATA CONTOH" di ringkasan backup, sama seperti sidebar). **Strip pendek `–` hanya di 3 tempat** yang memang merupakan strip: status koneksi "Online – fungsi utama bekerja tanpa internet" (2 teks) dan placeholder awal `#projectName`/`#saveStatus` (langsung ditimpa JS). Komentar kode memakai `–`.
+- **Tes ikut diperbarui:** `core.test.js` (2 asersi header `## BAHAN PRODUK: …`), `ui.test.cjs` (A4c header prompt; A14a "Tidak ada. Belum diimplementasikan").
+- **Sesudah:** 0 em dash di 6 rute × 3 viewport; 0 di prompt hasil (`copyFull`), 0 di `csvExample()` dan backup JSON; core 17/17, UI 90/0, a11y 58/0.
+- [x] Before  [x] Persetujuan pemilik  [x] Diperbaiki  [x] After  [x] Suite hijau
+- **Batasan:** template bawaan yang **sudah tersimpan** di data pengguna lama masih memuat teks lama (snapshot); hanya project/template baru yang memakai teks baru. Riwayat lama = snapshot, tidak berubah.
 
 ### T-12 · HIGH · Smooth scroll & transisi mengabaikan reduced motion ✅
 - **Kritik:** "Smooth scroll dan transisi tetap berjalan saat `prefers-reduced-motion: reduce`."
@@ -289,7 +291,7 @@ Untuk setiap nomor yang dikerjakan:
 
 | Kode | Pertanyaan | Status | Catatan |
 |---|---|---|---|
-| TANYA-01 | Nomor temuan mana yang disetujui? | ✅ Terjawab sebagian via arahan: *"kerjakan perbaikan yang bisa tanpa konfirmasi"* → T-01…10, 12, 16, 18 dikerjakan. **Masih perlu jawaban eksplisit** untuk T-11 (em dash), T-13/14/15 (desain), T-17 (header), BARU-03 (`aria-live`). |
+| TANYA-01 | Nomor temuan mana yang disetujui? | ✅ Terjawab sebagian via arahan: *"kerjakan perbaikan yang bisa tanpa konfirmasi"* → T-01…10, 12, 16, 18 dikerjakan; T-11 dikerjakan setelah persetujuan eksplisit (2026-12-02). **Masih perlu jawaban** untuk T-13/14/15 (desain), T-17 (header), BARU-03 (`aria-live`). |
 | TANYA-02 | Apakah isi `DESIGN.md` sudah disediakan/disetujui? | ⏳ | Lampiran A = bahan inventaris. Arah "ElevateOS" belum punya detail. |
 | TANYA-03 | Transisi motion mana yang dibutuhkan & perilaku reduced motion? | 🔄 | Reduced motion sudah dihormati (T-12). Pertanyaan tersisa: transisi apa yang **ditambahkan** (drawer slide? modal fade? toast?) — default kami: tidak ada motion baru. |
 | TANYA-04 | `package.json` + build step untuk Motion disetujui, atau tetap statis? | ⏳ | Default kami: tetap statis tanpa build. |
@@ -303,7 +305,7 @@ Untuk setiap nomor yang dikerjakan:
 | PRIOR-3 | 03 target sentuh ≥ 44×44 | ✅ |
 | PRIOR-4 | 08–10 semantik, fokus, state kontrol | ✅ |
 | PRIOR-5 | 12 reduced motion | ✅ |
-| PRIOR-6 | 11 em dash (setelah persetujuan eksplisit) | ⏳ |
+| PRIOR-6 | 11 em dash (setelah persetujuan eksplisit) | ✅ |
 | PRIOR-7 | 13–17 arah desain, tema, tipografi, kerapatan header | 🔄 (16 ✅; 13/14/15/17 ⏳) |
 | PRIOR-8 | 18 akses nama lengkap | ✅ |
 
@@ -321,7 +323,7 @@ Untuk setiap nomor yang dikerjakan:
 - Nama project 2 baris menambah tinggi header **hanya** untuk nama panjang (T-17 masih terbuka).
 - `.card p { max-width: 75ch }` membuat paragraf lebih sempit dari kartu di layar lebar — perubahan tipografi minimal, mudah dibalik (1 baris).
 
-**Langkah berikutnya (menunggu pemilik):** jawab TANYA-01…04 → `DESIGN.md` → T-13/14/15/17 → T-11 → BARU-03 → build APK v1.0.1 + catatan rilis → tinjau Delivery Gate.
+**Langkah berikutnya (menunggu pemilik):** jawab TANYA-02…04 → `DESIGN.md` → T-13/14/15/17 → BARU-03 → build APK v1.0.1 + catatan rilis → tinjau Delivery Gate.
 
 ## Lampiran A — Inventaris token visual aktual (bahan T-15, bukan usulan)
 

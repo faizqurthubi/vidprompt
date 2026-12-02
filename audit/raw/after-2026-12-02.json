@@ -1,8 +1,8 @@
 {
   "meta": {
     "label": "after",
-    "ranAt": "2026-12-02T13:38:08.076Z",
-    "sourceCommit": "0c60eff",
+    "ranAt": "2026-12-02T14:01:56.718Z",
+    "sourceCommit": "9298426",
     "sourceDirtyApp": true,
     "viewports": {
       "mobile": {
@@ -110,14 +110,14 @@
     },
     "11_EM_DASH_mobile": {
       "id": "11_EM_DASH_mobile",
-      "total": 20,
+      "total": 0,
       "perRoute": {
-        "generator": 2,
-        "character": 3,
-        "products": 3,
-        "templates": 7,
-        "history": 1,
-        "backup": 4
+        "generator": 0,
+        "character": 0,
+        "products": 0,
+        "templates": 0,
+        "history": 0,
+        "backup": 0
       }
     },
     "OVERFLOW_X_mobile": {
@@ -253,7 +253,7 @@
       "activeInsideModal": true,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx668cj1_49ex2llh12-title",
+      "modalHasAriaLabelledby": "modal_mx672yut_ve8knas968-title",
       "appInertWhileOpen": true,
       "tabsOutsideModal": 0,
       "sequence": "in,in,in,in,in,in,in,in,in,in,in,in"
@@ -394,7 +394,7 @@
       "headingsInsideResult": [
         "H2:Hasil prompt"
       ],
-      "preHeightPx": 3815,
+      "preHeightPx": 3795,
       "resultTopAfterScroll": 0,
       "resultHasTabindex": null,
       "resultHasAriaLive": "polite",
@@ -453,14 +453,14 @@
     },
     "11_EM_DASH_tablet": {
       "id": "11_EM_DASH_tablet",
-      "total": 20,
+      "total": 0,
       "perRoute": {
-        "generator": 2,
-        "character": 3,
-        "products": 3,
-        "templates": 7,
-        "history": 1,
-        "backup": 4
+        "generator": 0,
+        "character": 0,
+        "products": 0,
+        "templates": 0,
+        "history": 0,
+        "backup": 0
       }
     },
     "OVERFLOW_X_tablet": {
@@ -583,7 +583,7 @@
       "activeInsideModal": true,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx668hmf_vol1hdp6r6-title",
+      "modalHasAriaLabelledby": "modal_mx6733yk_t9o3m1hxs2-title",
       "appInertWhileOpen": true,
       "tabsOutsideModal": 0,
       "sequence": "in,in,in,in,in,in,in,in,in,in,in,in"
@@ -783,14 +783,14 @@
     },
     "11_EM_DASH_desktop": {
       "id": "11_EM_DASH_desktop",
-      "total": 20,
+      "total": 0,
       "perRoute": {
-        "generator": 2,
-        "character": 3,
-        "products": 3,
-        "templates": 7,
-        "history": 1,
-        "backup": 4
+        "generator": 0,
+        "character": 0,
+        "products": 0,
+        "templates": 0,
+        "history": 0,
+        "backup": 0
       }
     },
     "OVERFLOW_X_desktop": {
@@ -960,7 +960,7 @@
       "activeInsideModal": true,
       "modalHasRole": "dialog",
       "modalHasAriaModal": "true",
-      "modalHasAriaLabelledby": "modal_mx668mcp_0g14erlsrd-title",
+      "modalHasAriaLabelledby": "modal_mx6738k8_8ipmttph96-title",
       "appInertWhileOpen": true,
       "tabsOutsideModal": 0,
       "sequence": "in,in,in,in,in,in,in,in,in,in,in,in"

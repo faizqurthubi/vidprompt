@@ -35,7 +35,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * VidPrompt — activity tunggal yang memuat antarmuka (HTML/CSS/JS di assets/www)
+ * VidPrompt – activity tunggal yang memuat antarmuka (HTML/CSS/JS di assets/www)
  * melalui WebViewAssetLoader (origin https://appassets.androidplatform.net).
  *
  * Keamanan:
