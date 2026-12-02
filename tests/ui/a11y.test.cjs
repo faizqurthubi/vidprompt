@@ -69,6 +69,13 @@ const UNLABELED_FN = `function () {
     await page.waitForSelector('#projectList li');
     return { ctx, page };
   }
+  /* Navigasi v1.1.0: tab atas = generator|history; sidebar = bank|backup; bagian bank = products|characters|templates. */
+  async function goNav(page, nav) {
+    if (nav === 'generator' || nav === 'history') await page.evaluate((n) => document.querySelector('.tabs [data-nav="' + n + '"]').click(), nav);
+    else if (nav === 'bank' || nav === 'backup') await page.evaluate((n) => document.querySelector('.side-link[data-nav="' + n + '"]').click(), nav);
+    else { await page.evaluate(() => document.querySelector('.side-link[data-nav="bank"]').click()); await sleep(60); await page.evaluate((t) => document.querySelector('.bank-tabs [data-id="' + t + '"]').click(), nav); }
+    await sleep(80);
+  }
   const activeDesc = (page) => page.evaluate(() => { const a = document.activeElement; if (!a) return 'null'; return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + (a.getAttribute && a.getAttribute('data-action') ? '[' + a.getAttribute('data-action') + ']' : ''); });
 
   /* =============================================== 1. Mobile 375×812 ====== */
@@ -117,7 +124,7 @@ const UNLABELED_FN = `function () {
       ok('02j pilih project menutup drawer & fokus ke tombol menu', !(await page.evaluate(() => document.body.classList.contains('drawer-open'))) && (await activeDesc(page)) === 'button[open-drawer]', await activeDesc(page));
     });
     await step('T-04 Picker CSV dapat dijangkau keyboard & dibuka dengan Enter', async () => {
-      await page.evaluate(() => document.querySelector('.tabs [data-nav="products"]').click()); await sleep(100);
+      await goNav(page, 'products');
       await page.click('[data-action="product-csv"]');
       await page.waitForSelector('.modal');
       ok('04a fokus awal = #csvFile (input file, bukan tombol di belakang)', (await activeDesc(page)) === 'input#csvFile', await activeDesc(page));
@@ -136,7 +143,7 @@ const UNLABELED_FN = `function () {
       ok('05b semua kontrol editor produk bernama aksesibel', (await page.evaluate(UNLABELED_FN)).length === 0, await page.evaluate(UNLABELED_FN));
       ok('05c input file foto minimal 44 px tinggi', await page.evaluate(() => document.querySelector('#productPhoto').getBoundingClientRect().height >= 44), await page.evaluate(() => document.querySelector('#productPhoto').getBoundingClientRect().height));
       await page.keyboard.press('Escape'); await sleep(80);
-      await page.evaluate(() => document.querySelector('.tabs [data-nav="templates"]').click()); await sleep(100);
+      await goNav(page, 'templates');
       await page.click('[data-action="template-new"]'); await page.waitForSelector('#tplInputs');
       await page.click('[data-action="tpl-input-add"]'); await sleep(80);
       ok('05d input template dinamis (label, placeholder, required) bernama aksesibel', await page.evaluate(() => ['label', 'placeholder', 'required'].every(ti => { const el = document.querySelector('[data-ti="' + ti + '"]'); return el && ((el.labels && el.labels.length) || el.getAttribute('aria-label')); })));
@@ -145,21 +152,20 @@ const UNLABELED_FN = `function () {
     });
     await step('T-03 Target sentuh >= 44x44 (efektif) di semua rute & state', async () => {
       const bad = {};
-      for (const route of ['generator', 'character', 'products', 'templates', 'history']) { await page.evaluate((r) => document.querySelector('.tabs [data-nav="' + r + '"]').click(), route); await sleep(80); const s = await page.evaluate(SMALL_TARGETS_FN); if (s.length) bad[route] = s; }
+      for (const route of ['generator', 'products', 'characters', 'templates', 'history']) { await goNav(page, route); const s = await page.evaluate(SMALL_TARGETS_FN); if (s.length) bad[route] = s; }
       ok('03a tidak ada target < 44 px di rute utama (mobile)', Object.keys(bad).length === 0, JSON.stringify(bad));
       // state edit character + editor template dengan chip
-      await page.evaluate(() => document.querySelector('.tabs [data-nav="character"]').click()); await sleep(80);
+      await goNav(page, 'characters');
       await page.click('[data-action="char-unlock"]'); await page.waitForSelector('.modal [data-x="ok"]'); await page.click('.modal [data-x="ok"]'); await sleep(150);
       const sChar = await page.evaluate(SMALL_TARGETS_FN); ok('03b mode edit character: chip/textarea >= 44 px', sChar.length === 0, sChar.join('; '));
       await page.click('[data-action="char-cancel"]'); await sleep(80);
-      await page.click('[data-action="product-new"]').catch(() => {});
-      await page.evaluate(() => document.querySelector('.tabs [data-nav="products"]').click()); await sleep(80);
+      await goNav(page, 'products');
       await page.click('[data-action="product-new"]'); await page.waitForSelector('[data-pf="name"]');
       const sProd = await page.evaluate(SMALL_TARGETS_FN); ok('03c editor produk (chip marker 44 px, input file 44 px)', sProd.length === 0, sProd.join('; '));
       await page.keyboard.press('Escape'); await sleep(80);
     });
     await step('T-06 Sticky header & tanpa overflow horizontal', async () => {
-      await page.evaluate(() => document.querySelector('.tabs [data-nav="generator"]').click()); await sleep(80);
+      await goNav(page, 'generator');
       const r = await page.evaluate(async () => { window.scrollTo(0, 600); await new Promise(res => setTimeout(res, 120)); return { top: document.querySelector('.top-wrap').getBoundingClientRect().top, scrollY: window.scrollY, overflow: document.documentElement.scrollWidth > window.innerWidth }; });
       ok('06a header tetap di atas (top = 0) setelah scroll 600 px', r.scrollY > 500 && Math.abs(r.top) < 1, JSON.stringify(r));
       ok('06b tidak ada overflow horizontal', !r.overflow);
@@ -171,7 +177,10 @@ const UNLABELED_FN = `function () {
       await page.click('.tabs [data-nav="backup"]').catch(() => {});
       await page.evaluate(() => { const l = document.querySelector('.side-link[data-nav="backup"]'); l.click(); }); await sleep(100);
       ok('08c tautan sidebar aktif (backup) punya aria-current="page"', (await page.getAttribute('.side-link[data-nav="backup"]', 'aria-current')) === 'page');
-      await page.evaluate(() => document.querySelector('.tabs [data-nav="generator"]').click()); await sleep(80);
+      await goNav(page, 'bank');
+      ok('08c2 tautan sidebar aktif (bank) punya aria-current="page"; tab atas tidak aktif', (await page.getAttribute('.side-link[data-nav="bank"]', 'aria-current')) === 'page' && (await page.locator('.tabs [data-nav][aria-current]').count()) === 0);
+      ok('08c3 sub-tab bank: tepat satu aria-pressed=true', (await page.locator('.bank-tabs [aria-pressed="true"]').count()) === 1);
+      await goNav(page, 'generator');
       if (await page.isEnabled('#btnGenerate')) {
         await page.click('#btnGenerate'); await page.waitForSelector('#promptPre'); await sleep(700);
         ok('07a hasil memuat heading <h2 id="resultHeading">', await page.evaluate(() => !!document.querySelector('#resultCard h2#resultHeading')));
@@ -221,17 +230,17 @@ const UNLABELED_FN = `function () {
     const { ctx, page } = await newPage({ viewport: vp });
     await step(`Sticky, overflow, target sentuh, panjang baris (${name})`, async () => {
       const bad = {};
-      for (const route of ['generator', 'character', 'products', 'templates', 'history']) {
-        await page.evaluate((r) => document.querySelector('.tabs [data-nav="' + r + '"]').click(), route); await sleep(80);
+      for (const route of ['generator', 'products', 'characters', 'templates', 'history']) {
+        await goNav(page, route);
         const s = await page.evaluate(SMALL_TARGETS_FN); if (s.length) bad[route] = s;
         const ov = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth); if (ov) bad[route + '-overflow'] = ['overflow-x'];
       }
       ok(`${name}: tidak ada target < 44 px & tidak ada overflow horizontal di 5 rute`, Object.keys(bad).length === 0, JSON.stringify(bad));
-      await page.evaluate(() => document.querySelector('.tabs [data-nav="generator"]').click()); await sleep(80);
+      await goNav(page, 'generator');
       const r = await page.evaluate(async () => { window.scrollTo(0, 500); await new Promise(res => setTimeout(res, 120)); return { top: document.querySelector('.top-wrap').getBoundingClientRect().top, scrollY: window.scrollY }; });
       ok(`${name}: header sticky menahan di atas (top = 0)`, r.scrollY > 400 && Math.abs(r.top) < 1, JSON.stringify(r));
       if (name === 'desktop') {
-        await page.evaluate(() => document.querySelector('.tabs [data-nav="character"]').click()); await sleep(80);
+        await goNav(page, 'characters');
         /* 70 karakter NYATA (DESIGN.md), bukan 70ch: rata-rata lebar karakter teks Indonesia diukur dengan teks contoh pada font isi
            (Plus Jakarta Sans: 0,48 em/karakter; glyph "0" 0,75 em sehingga 70ch = 109 karakter). Paragraf tidak boleh lebih lebar dari 70 karakter rata-rata. */
         const r16 = await page.evaluate(() => { const mk = (txt) => { const s = document.createElement('span'); s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:16px "Plus Jakarta Sans", system-ui, sans-serif'; s.textContent = txt; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };

@@ -1,5 +1,5 @@
 /* ============================================================================
- * VidPrompt — pengujian UI end-to-end (Playwright + Chromium headless)
+ * VidPrompt — pengujian UI end-to-end (Playwright + Chromium headless) — v1.1.0 bank universal
  * Menjalankan antarmuka yang sama dengan yang dibundel di APK (assets/www).
  *
  * Cara menjalankan (di luar sandbox):
@@ -31,12 +31,15 @@ let passed = 0, failed = 0;
 const results = [];
 function ok(name, cond, detail) {
   if (cond) { passed++; results.push({ name, status: 'PASS' }); console.log('PASS', name); }
-  else { failed++; results.push({ name, status: 'FAIL', detail }); console.log('FAIL', name, detail ? '\n     ' + String(detail).slice(0, 500) : ''); }
+  else { failed++; results.push({ name, status: 'FAIL', detail }); console.log('FAIL', name, detail ? '\
+     ' + String(detail).slice(0, 500) : ''); }
 }
 async function step(name, fn) {
-  try { await fn(); } catch (e) { ok(name, false, e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e); }
+  try { await fn(); } catch (e) { ok(name, false, e && e.stack ? e.stack.split('\
+').slice(0, 3).join(' | ') : e); }
 }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const NL = String.fromCharCode(10);
 
 (async () => {
   await new Promise(r => server.listen(PORT, '127.0.0.1', r));
@@ -54,20 +57,26 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   }
   const data = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.__vidprompt.getData())));
   const overflow = (page) => page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, bw: document.body.scrollWidth }));
+  const charOf = (d, p) => d.library.characters.find(c => c.id === p.characterId);
+  async function openSide(page, nav) {
+    const link = `.side-link[data-nav="${nav}"]`;
+    const visible = await page.isVisible(link);
+    const inView = visible && (await page.locator(link).boundingBox()).x >= 0;
+    if (!inView) await page.click('[data-action="open-drawer"]');
+    await page.click(link);
+  }
+  /* Navigasi v1.1.0: tab atas = generator|history; sidebar = bank|backup; bagian bank = products|characters|templates. */
   async function goNav(page, nav) {
-    if (nav === 'backup') {
-      const visible = await page.isVisible('.side-link[data-nav="backup"]');
-      const inView = visible && (await page.locator('.side-link[data-nav="backup"]').boundingBox()).x >= 0;
-      if (!inView) await page.click('[data-action="open-drawer"]');
-      await page.click('.side-link[data-nav="backup"]');
-    } else {
-      await page.click(`.tabs [data-nav="${nav}"]`);
-    }
+    if (nav === 'backup' || nav === 'bank') await openSide(page, nav);
+    else if (nav === 'products' || nav === 'characters' || nav === 'templates') { await openSide(page, 'bank'); await sleep(60); await page.click(`.bank-tabs [data-id="${nav}"]`); }
+    else await page.click(`.tabs [data-nav="${nav}"]`);
     await sleep(60);
   }
+  const ROUTES = ['generator', 'products', 'characters', 'templates', 'history', 'backup'];
 
   /* =========================================== A. HP (360×740) ============ */
-  console.log('\n== A. Layout & alur di layar HP (360×740) ==');
+  console.log('\
+== A. Layout & alur di layar HP (360×740) ==');
   {
     const { ctx, page } = await newPage({ width: 360, height: 740 });
     await step('A1 Muat awal: project contoh, banner DATA CONTOH, sidebar tersembunyi', async () => {
@@ -76,9 +85,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const sidebarBox = await page.locator('#sidebar').boundingBox();
       ok('A1c sidebar di luar layar (drawer) pada HP', sidebarBox && sidebarBox.x + sidebarBox.width <= 1);
       ok('A1d tombol menu tampil', await page.isVisible('[data-action="open-drawer"]'));
+      ok('A1e navigasi: tab atas Generator & Riwayat; sidebar punya Bank & Backup', (await page.locator('.tabs [data-nav]').count()) === 2 && (await page.locator('.side-link[data-nav="bank"]').count()) === 1 && (await page.locator('.side-link[data-nav="backup"]').count()) === 1);
+      const d = await data(page);
+      ok('A1f data awal skema v2: bank universal, project hanya merujuk', d.formatVersion === 2 && d.library.products.length === 1 && d.library.characters.length === 1 && d.library.templates.length === 5 && d.projects[0].characterId === d.library.characters[0].id && d.projects[0].products === undefined);
     });
     await step('A2 Tidak ada scroll horizontal di semua halaman (HP)', async () => {
-      for (const nav of ['generator', 'character', 'products', 'templates', 'history', 'backup']) {
+      for (const nav of ROUTES) {
         await goNav(page, nav);
         await sleep(60);
         const o = await overflow(page);
@@ -97,11 +109,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await step('A4 Generator: Buat Prompt dari data contoh (Template A)', async () => {
       await page.click('.tabs [data-nav="generator"]');
       ok('A4a tombol Buat Prompt aktif', await page.isEnabled('#btnGenerate'));
+      ok('A4a2 tiga dropdown bank: character, produk, template', (await page.locator('[data-gen-character]').count()) === 1 && (await page.locator('[data-gen-product]').count()) === 1 && (await page.locator('[data-gen-template] option').count()) === 5);
       await page.click('#btnGenerate');
       await page.waitForSelector('#promptPre');
       const pre = await page.textContent('#promptPre');
-      ok('A4b hasil dalam fenced block ```text', pre.startsWith('```text\n') && pre.trim().endsWith('```'));
-      ok('A4c memuat CHARACTER BIBLE & BAHAN PRODUK', /## CHARACTER BIBLE \(WAJIB, TERKUNCI/.test(pre) && /## BAHAN PRODUK: Celana Jogger Baho/.test(pre));
+      ok('A4b hasil dalam fenced block ```text', pre.startsWith('```text' + NL) && pre.trim().endsWith('```'));
+      ok('A4c memuat CHARACTER BIBLE & BAHAN PRODUK', /## CHARACTER BIBLE [(]WAJIB, TERKUNCI/.test(pre) && /## BAHAN PRODUK: Celana Jogger Baho/.test(pre));
       const meta = await page.textContent('.meta-row');
       ok('A4d metadata di luar blok: kode project, produk, template', /CONTOH-001/.test(meta) && /Celana Jogger Baho/.test(meta) && /Storyboard Video Produk/.test(meta));
       const d = await data(page);
@@ -113,20 +126,21 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.click('[data-action="copy-full"]');
       await sleep(150);
       const full = await page.evaluate(() => navigator.clipboard.readText());
-      ok('A5a Copy Prompt: metadata + fenced block', full.startsWith('Project: Contoh Video Produk (CONTOH-001)') && full.includes('```text\n') && full.includes('Template: Storyboard Video Produk'));
+      ok('A5a Copy Prompt: metadata + fenced block', full.startsWith('Project: Contoh Video Produk (CONTOH-001)') && full.includes('```text' + NL) && full.includes('Template: Storyboard Video Produk'));
       await page.click('[data-action="copy-content"]');
       await sleep(150);
       const content = await page.evaluate(() => navigator.clipboard.readText());
       ok('A5b Salin Isi Saja: tanpa metadata & fence', !content.startsWith('Project:') && !content.includes('```') && content.includes('## BAHAN PRODUK'));
     });
-    await step('A6 Character: terkunci → konfirmasi → batal → buka → ubah → simpan & kunci (log)', async () => {
-      await page.click('.tabs [data-nav="character"]');
-      ok('A6a label Terkunci & tombol Buka Kunci', (await page.textContent('.card-head .pill')).includes('Terkunci') && await page.isVisible('[data-action="char-unlock"]'));
+    await step('A6 Character (di Bank): terkunci → konfirmasi → batal → buka → ubah → simpan & kunci (log)', async () => {
+      await goNav(page, 'characters');
+      ok('A6a label Terkunci & tombol Buka Kunci', (await page.textContent('#charEditor .card-head .pill')).includes('Terkunci') && await page.isVisible('[data-action="char-unlock"]'));
+      ok('A6a2 kartu bank: 1 character, "Dipakai project ini", terkunci', (await page.locator('.cards .item-card').count()) === 1 && /Dipakai project ini/.test(await page.textContent('.cards .item-card')) && /Terkunci/.test(await page.textContent('.cards .item-card')));
       ok('A6b field tidak dapat diedit (read-only)', (await page.locator('[data-char]').count()) === 0);
       const logBefore = (await page.locator('.log li').count());
       await page.click('[data-action="char-unlock"]');
       const dlg = await page.textContent('.modal');
-      ok('A6c teks konfirmasi persis', dlg.includes('Mengubah character akan mengubah semua prompt baru di project ini. Lanjutkan?'));
+      ok('A6c teks konfirmasi menyebut semua project yang memakai character', dlg.includes('Mengubah character ini akan mengubah semua prompt baru di 1 project yang memakainya. Lanjutkan?'));
       await page.click('.modal [data-x="cancel"]');
       await sleep(80);
       ok('A6d batal: tetap terkunci, tanpa catatan', await page.isVisible('[data-action="char-unlock"]') && (await page.locator('.log li').count()) === logBefore);
@@ -145,9 +159,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.click('[data-action="char-save"]');
       await sleep(100);
       const d = await data(page);
-      ok('A6g perubahan tersimpan & terkunci', d.projects[0].character.fields.name === 'Raka Contoh' && d.projects[0].character.locked === true);
-      ok('A6h log bertambah 1 dan menyebut field', (await page.locator('.log li').count()) === logBefore + 1 && /Mengubah: Nama persona atau talent/.test(d.projects[0].character.log[d.projects[0].character.log.length - 1].text));
-      ok('A6i log memuat tanggal & waktu', !isNaN(Date.parse(d.projects[0].character.log[0].at)));
+      const ch = charOf(d, d.projects[0]);
+      ok('A6g perubahan tersimpan di bank & terkunci', ch.fields.name === 'Raka Contoh' && ch.locked === true && d.library.characters.length === 1);
+      ok('A6h log bertambah 1 dan menyebut field', (await page.locator('.log li').count()) === logBefore + 1 && /Mengubah: Nama persona atau talent/.test(ch.log[ch.log.length - 1].text));
+      ok('A6i log memuat tanggal & waktu', !isNaN(Date.parse(ch.log[0].at)));
       // field kosong ditolak
       await page.click('[data-action="char-unlock"]');
       await page.click('.modal [data-x="ok"]');
@@ -156,6 +171,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await sleep(100);
       ok('A6j field kosong ditolak (tetap mode edit, toast error)', (await page.locator('[data-char]').count()) === 13 && (await page.textContent('.toast:last-child')).includes('belum lengkap'));
       await page.click('[data-action="char-cancel"]');
+      // ubah character terlihat di Generator (dropdown memakai nama baru)
+      await page.click('.tabs [data-nav="generator"]'); await sleep(80);
+      ok('A6k nama character baru muncul di dropdown Generator', (await page.locator('[data-gen-character] option:checked').textContent()) === 'Raka Contoh (contoh)');
     });
     await step('A7 Template C (Video Bagian 1) memblokir tanpa storyboard, lalu lolos setelah diisi', async () => {
       await page.click('.tabs [data-nav="generator"]');
@@ -175,15 +193,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.click('[data-action="product-new"]');
       await page.fill('[data-pf="name"]', 'Kaos Uji');
       await page.fill('[data-pf="category"]', 'Fashion pria');
+      ok('A8a0 form produk menyatakan berlaku untuk semua project', /berlaku di semua project|bank universal/.test(await page.textContent('.modal')));
       await page.click('[data-action="pf-save"]');
       await sleep(150);
       const d = await data(page);
-      ok('A8a produk ditambahkan (2 produk)', d.projects[0].products.length === 2);
+      ok('A8a produk ditambahkan ke bank (2 produk)', d.library.products.length === 2);
       // jadikan aktif lewat dropdown generator
       await page.selectOption('[data-gen-product]', { label: 'Kaos Uji' });
       await sleep(150);
       const d2 = await data(page);
-      ok('A8b produk aktif berganti, character tidak berubah', d2.projects[0].activeProductId === d.projects[0].products[1].id && d2.projects[0].character.fields.name === 'Raka Contoh');
+      ok('A8b produk aktif berganti, character tidak berubah', d2.projects[0].activeProductId === d.library.products[1].id && charOf(d2, d2.projects[0]).fields.name === 'Raka Contoh');
       ok('A8c peringatan BAHAN belum lengkap + tombol Lengkapi BAHAN', /BAHAN belum lengkap/.test(await page.textContent('#page')) && await page.isVisible('[data-action="product-edit"]'));
       ok('A8d Buat Prompt dinonaktifkan', !(await page.isEnabled('#btnGenerate')));
       await page.click('[data-action="product-edit"]');
@@ -196,18 +215,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ok('A8f setelah dilengkapi, Buat Prompt aktif', await page.isEnabled('#btnGenerate'));
     });
     await step('A9 Link tidak valid ditolak saat simpan produk', async () => {
-      await page.click('.tabs [data-nav="products"]');
+      await goNav(page, 'products');
       await page.locator('.item-card', { hasText: 'Kaos Uji' }).locator('[data-action="product-edit"]').click();
       await page.fill('[data-pf="link"]', 'shopee.co.id/kaos-uji');
       await page.click('[data-action="pf-save"]');
       await sleep(150);
       ok('A9 link tanpa http(s) ditolak (modal masih terbuka, error di bawah input + aria-invalid)', (await page.locator('.modal').count()) === 1 && (await page.locator('.field-error.is-on').count()) === 1 && /Link tidak valid/.test(await page.textContent('.field-error.is-on')) && (await page.getAttribute('[data-pf="link"]', 'aria-invalid')) === 'true');
-      await page.click('.modal [data-action="modal-close"]');
+      await page.click('.modal .modal-foot [data-action="modal-close"]');
     });
     await step('A10 Impor CSV: pratinjau, baris tidak valid dilaporkan, produk lama tetap', async () => {
-      await page.click('.tabs [data-nav="products"]');
+      await goNav(page, 'products');
       await page.click('[data-action="product-csv"]');
-      await page.fill('#csvText', 'nama,link,kategori,visual,konsistensi\n"Kaos A, lengan panjang",Belum diketahui,Fashion pria,Hitam,Hitam\nKaos B,link-salah,Fashion pria,Hitam,Hitam\n,Kaos kosong,Fashion,Hitam,Hitam\n');
+      await page.fill('#csvText', 'nama,link,kategori,visual,konsistensi' + NL + '"Kaos A, lengan panjang",Belum diketahui,Fashion pria,Hitam,Hitam' + NL + 'Kaos B,link-salah,Fashion pria,Hitam,Hitam' + NL + ',Kaos kosong,Fashion,Hitam,Hitam' + NL);
       await page.click('[data-action="csv-preview"]');
       await sleep(100);
       const prev = await page.textContent('#csvPreview');
@@ -216,10 +235,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.click('[data-action="csv-save"]');
       await sleep(150);
       const d = await data(page);
-      ok('A10c hanya baris valid tersimpan; produk lama tetap (3 produk)', d.projects[0].products.length === 3 && d.projects[0].products[2].name === 'Kaos A, lengan panjang');
+      ok('A10c hanya baris valid tersimpan ke bank; produk lama tetap (3 produk)', d.library.products.length === 3 && d.library.products[2].name === 'Kaos A, lengan panjang');
     });
-    await step('A11 Template baru tanpa instruksi tetap memuat bagian wajib; hapus template terakhir ditolak', async () => {
-      await page.click('.tabs [data-nav="templates"]');
+    await step('A11 Template: baru tanpa instruksi tetap memuat bagian wajib; hapus dipakai ditolak; pulihkan bawaan', async () => {
+      await goNav(page, 'templates');
       await page.click('[data-action="template-new"]');
       await page.fill('#tplName', 'Template Uji Kosong');
       await page.click('[data-action="tpl-save"]');
@@ -232,15 +251,17 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.click('#btnGenerate');
       await page.waitForSelector('#promptPre');
       const pre = await page.textContent('#promptPre');
-      ok('A11b prompt tetap memuat CHARACTER BIBLE, BAHAN, dan ATURAN KEJUJURAN', /## CHARACTER BIBLE/.test(pre) && /## BAHAN PRODUK/.test(pre) && /## ATURAN KEJUJURAN \(WAJIB\)/.test(pre));
-      await page.click('.tabs [data-nav="templates"]');
-      // hapus semua template lain kecuali satu → hapus terakhir ditolak
-      const d = await data(page);
+      ok('A11b prompt tetap memuat CHARACTER BIBLE, BAHAN, dan ATURAN KEJUJURAN', /## CHARACTER BIBLE/.test(pre) && /## BAHAN PRODUK/.test(pre) && /## ATURAN KEJUJURAN [(]WAJIB[)]/.test(pre));
+      await goNav(page, 'templates');
+      // hapus semua template yang tidak dipakai → tersisa 1 (yang dipakai project)
       for (let i = 0; i < 5; i++) { await page.locator('.item-card [data-action="template-delete"]').first().click(); await page.click('.modal [data-x="ok"]'); await sleep(80); }
-      const before = (await data(page)).projects[0].templates.length;
+      const before = (await data(page)).library.templates.length;
       await page.locator('.item-card [data-action="template-delete"]').first().click();
       await sleep(150);
-      ok('A11c template terakhir tidak bisa dihapus (tanpa dialog hapus, jumlah tetap)', before === 1 && (await page.locator('.modal').count()) === 0 && (await data(page)).projects[0].templates.length === 1 && /Minimal harus ada satu template/.test(await page.textContent('.toast:last-child')));
+      ok('A11c template yang masih dipakai project tidak bisa dihapus: dialog penjelasan, jumlah tetap', before === 1 && (await page.locator('.modal').count()) === 1 && /Template tidak bisa dihapus/.test(await page.textContent('.modal h3')) && /Dipakai oleh project: Contoh Video Produk/.test(await page.textContent('.modal')) && (await data(page)).library.templates.length === 1);
+      await page.click('.modal .modal-foot [data-action="modal-close"]');
+      await page.click('[data-action="template-restore"]'); await sleep(150);
+      ok('A11d "Pulihkan bawaan" mengembalikan 5 template bawaan ke bank (total 6)', (await data(page)).library.templates.length === 6 && /5 template bawaan dipulihkan/.test(await page.textContent('.toast:last-child')));
     });
     await step('A12 Riwayat: snapshot tidak berubah setelah character/produk diubah; bisa dibuka & disalin', async () => {
       await page.click('.tabs [data-nav="history"]');
@@ -251,32 +272,42 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const entry = d.projects[0].history.filter(h => h.productName === 'Celana Jogger Baho' && h.templateName === 'Storyboard Video Produk')[0];
       await card.locator('[data-action="history-open"]').click();
       const pre = await page.textContent('#historyPre');
-      ok('A12b snapshot riwayat persis seperti saat dibuat (tidak berubah setelah character/produk diedit)', pre.includes('```text\n' + entry.content + '\n```') && entry.content.includes('Belum diketahui') && !entry.content.includes('Raka Contoh'));
+      ok('A12b snapshot riwayat persis seperti saat dibuat (tidak berubah setelah character/produk diedit)', pre.includes('```text' + NL + entry.content + NL + '```') && entry.content.includes('Belum diketahui') && !entry.content.includes('Raka Contoh'));
       await page.click('[data-action="history-copy-full"]');
       await sleep(150);
       const clip = await page.evaluate(() => navigator.clipboard.readText());
       ok('A12c riwayat bisa disalin kembali (Copy Prompt)', clip.includes('```text') && clip.includes('Template: Storyboard Video Produk'));
-      await page.click('.modal [data-action="modal-close"]');
+      await page.click('.modal .modal-foot [data-action="modal-close"]');
     });
-    await step('A13 Project: buat baru → isi character; duplikat; ganti nama; hapus dengan konfirmasi nama', async () => {
+    await step('A13 Project: buat baru → pilih dari bank; duplikat; ganti nama; hapus dengan konfirmasi nama (bank tetap)', async () => {
       await page.click('[data-action="open-drawer"]');
       await page.click('[data-action="new-project"]');
+      ok('A13a0 modal project baru menjelaskan pilihan dari bank', /bank universal/.test(await page.textContent('.modal')));
       await page.fill('#npName', 'Project Uji Kedua');
       await page.click('[data-action="np-create"]');
       await sleep(150);
       const d = await data(page);
       const act = d.projects.find(p => p.id === d.activeProjectId);
       const sampleP = d.projects.find(p => p.name === 'Contoh Video Produk');
-      ok('A13a project baru aktif, 5 template bawaan, character belum dikunci', d.projects.length === 2 && act.name === 'Project Uji Kedua' && act.templates.length === 5 && act.character.locked === false);
-      ok('A13b diarahkan ke halaman Character dalam mode isi', (await page.locator('[data-char]').count()) === 13 && /Simpan dan kunci/.test(await page.textContent('[data-action="char-save"]')));
-      ok('A13c data project lama tidak tercampur (produk 0 vs 3)', act.products.length === 0 && sampleP.products.length === 3);
+      ok('A13a project baru aktif: belum memilih character/produk, template pertama bank dipilih', d.projects.length === 2 && act.name === 'Project Uji Kedua' && act.characterId === null && act.activeProductId === null && d.library.templates.some(t => t.id === act.activeTemplateId));
+      ok('A13b diarahkan ke Generator: dropdown bank tersedia, tombol nonaktif, status "belum dipilih"', (await page.locator('[data-gen-character]').count()) === 1 && !(await page.isEnabled('#btnGenerate')) && /Belum ada character yang dipilih/.test(await page.textContent('#genStatus')) && /Belum ada produk yang dipilih/.test(await page.textContent('#genStatus')));
+      ok('A13c data project lama tidak tercampur (project baru tanpa pilihan; bank 3 produk tetap)', act.activeProductId === null && d.library.products.some(x => x.id === sampleP.activeProductId) && d.library.products.length === 3);
+      // pilih character & produk dari bank (tanpa mengisi ulang)
+      await page.selectOption('[data-gen-character]', { label: 'Raka Contoh (contoh)' });
+      await page.selectOption('[data-gen-product]', { label: 'Celana Jogger Baho' });
+      await sleep(100);
+      const d1b = await data(page);
+      const act1b = d1b.projects.find(p => p.id === d1b.activeProjectId);
+      ok('A13c2 project baru memakai character & produk yang sama dari bank (satu sumber data)', act1b.characterId === d.library.characters[0].id && act1b.activeProductId === d.library.products.find(x => x.name === 'Celana Jogger Baho').id);
+      ok('A13c3 Buat prompt aktif tanpa mengisi ulang character; prompt memakai character bank', await page.isEnabled('#btnGenerate') && (await page.click('#btnGenerate'), await page.waitForSelector('#promptPre'), (await page.textContent('#promptPre')).includes('Raka Contoh')));
+      ok('A13c4 sidebar meta project baru menampilkan produk terpilih', /Celana Jogger Baho/.test(await page.textContent('.proj-item.active .proj-meta')));
       // duplikat
       await page.click('[data-action="project-settings"]');
       await page.click('[data-action="pj-duplicate"]');
       await sleep(150);
       let d2 = await data(page);
       let act2 = d2.projects.find(p => p.id === d2.activeProjectId);
-      ok('A13d duplikat dibuat (3 project) dan aktif', d2.projects.length === 3 && act2.name === 'Project Uji Kedua (salinan)');
+      ok('A13d duplikat dibuat (3 project) dan aktif; rujukan bank sama; riwayat 0', d2.projects.length === 3 && act2.name === 'Project Uji Kedua (salinan)' && act2.characterId === act1b.characterId && act2.activeProductId === act1b.activeProductId && act2.history.length === 0);
       // rename
       await page.click('[data-action="project-settings"]');
       await page.fill('#pjName', 'Project Salinan Bernama');
@@ -291,7 +322,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.click('[data-action="pj-delete"]');
       await sleep(100);
       const dlg = await page.textContent('.modal');
-      ok('A13f konfirmasi hapus menyebut nama project & pengingat backup', dlg.includes('Project Salinan Bernama') && /backup/i.test(dlg));
+      ok('A13f konfirmasi hapus menyebut nama project, pengingat backup, dan bank tetap ada', dlg.includes('Project Salinan Bernama') && /backup/i.test(dlg) && /TIDAK dihapus/.test(dlg));
       await page.click('.modal [data-x="cancel"]');
       await sleep(80);
       ok('A13g batal: project tetap ada', (await data(page)).projects.length === 3);
@@ -300,28 +331,33 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.click('.modal [data-x="ok"]');
       await sleep(150);
       d2 = await data(page);
-      ok('A13h setelah setuju: project terhapus (2 tersisa)', d2.projects.length === 2 && !d2.projects.some(p => p.name === 'Project Salinan Bernama'));
+      ok('A13h setelah setuju: project terhapus (2 tersisa), bank tidak berubah', d2.projects.length === 2 && !d2.projects.some(p => p.name === 'Project Salinan Bernama') && d2.library.products.length === 3 && d2.library.characters.length === 1);
     });
-    await step('A14 Backup: export semua (unduhan JSON valid), import salinan, file rusak ditolak', async () => {
+    await step('A14 Backup: export semua & project (unduhan JSON v2 valid), import salinan, file rusak ditolak', async () => {
       await page.click('[data-action="open-drawer"]');
       await page.click('.side-link[data-nav="backup"]');
       await sleep(100);
-      ok('A14a halaman backup menyatakan foto ikut & tidak ada sinkronisasi cloud', /ikut disertakan/i.test(await page.textContent('#page')) && /Tidak ada\. Belum diimplementasikan/i.test(await page.textContent('#page')));
+      ok('A14a halaman backup menyatakan foto ikut & tidak ada sinkronisasi cloud', /ikut disertakan/i.test(await page.textContent('#page')) && /Tidak ada[.] Belum diimplementasikan/i.test(await page.textContent('#page')));
+      const ptxt = await page.textContent('#page'); ok('A14a2 halaman backup menyebut bank & skema v2', /seluruh bank/i.test(ptxt) && /v2 [(]bank universal[)]/.test(ptxt), ptxt.slice(0, 300));
       ok('A14b status integrasi AI: belum diimplementasikan', /Belum diimplementasikan/i.test(await page.textContent('#page')));
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="all"]')]);
       const p = await dl.path();
       const backup = JSON.parse(fs.readFileSync(p, 'utf8'));
-      ok('A14c file export valid: format, versi, 2 project', backup.format === 'vidprompt-backup' && backup.version === 1 && backup.kind === 'all' && backup.projects.length === 2);
-      ok('A14d nama file .json', /\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+      ok('A14c file export valid: format, versi 2, jenis all, 2 project, bank lengkap', backup.format === 'vidprompt-backup' && backup.version === 2 && backup.kind === 'all' && backup.projects.length === 2 && backup.library.products.length === 3 && backup.library.characters.length === 1 && backup.library.templates.length === 6);
+      ok('A14c2 project dalam backup tidak menyalin entitas (hanya rujukan)', backup.projects.every(pr => pr.products === undefined && pr.templates === undefined && (pr.characterId === null || typeof pr.characterId === 'string')));
+      ok('A14d nama file .json', /[.]json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+      const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="project"]')]);
+      const bk1 = JSON.parse(fs.readFileSync(await dl2.path(), 'utf8'));
+      ok('A14d2 export project hanya membawa entitas bank yang dirujuk (mandiri)', bk1.kind === 'project' && bk1.projects.length === 1 && bk1.library.characters.length === 1 && bk1.library.products.length === 1 && bk1.library.templates.length >= 1);
       // import sebagai salinan
       const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-action="backup-import"][data-kind="all"]')]);
       await fc.setFiles(p);
       await page.waitForSelector('.modal');
       const summary = await page.textContent('.modal');
-      ok('A14e ringkasan backup ditampilkan sebelum impor (nama project & jumlah)', summary.includes('Project Uji Kedua') && /produk, \d+ template/.test(summary), summary.slice(0, 300));
+      ok('A14e ringkasan backup ditampilkan sebelum impor (nama project & isi bank)', summary.includes('Project Uji Kedua') && /3 produk, 1 character/.test(summary), summary.slice(0, 300));
       await page.click('[data-action="backup-do-import"]');
       await sleep(200);
-      ok('A14f impor salinan: 4 project, tanpa konfirmasi tambahan', (await data(page)).projects.length === 4 && (await page.locator('.modal').count()) === 0);
+      ok('A14f impor salinan: 4 project, bank tidak diduplikasi (3 produk), tanpa konfirmasi tambahan', (await data(page)).projects.length === 4 && (await data(page)).library.products.length === 3 && (await page.locator('.modal').count()) === 0);
       // file rusak
       const bad = path.join(__dirname, 'fixtures', 'rusak.json');
       fs.mkdirSync(path.dirname(bad), { recursive: true });
@@ -330,23 +366,70 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await fc2.setFiles(bad);
       await page.waitForSelector('.modal');
       ok('A14g struktur tidak valid ditolak tanpa menghapus data', /Backup ditolak/.test(await page.textContent('.modal')) && (await data(page)).projects.length === 4);
-      await page.click('.modal [data-action="modal-close"]');
+      await page.click('.modal .modal-foot [data-action="modal-close"]');
     });
-    await step('A15 Persistensi: data tetap setelah halaman dimuat ulang (tutup/buka)', async () => {
+    await step('A15 Persistensi: data (skema v2) tetap setelah halaman dimuat ulang (tutup/buka)', async () => {
       const before = await data(page);
       await page.reload({ waitUntil: 'load' });
       await page.waitForSelector('#projectList li');
       const after = await data(page);
       const sB = before.projects.find(p => p.name === 'Contoh Video Produk'), sA = after.projects.find(p => p.name === 'Contoh Video Produk');
-      ok('A15a jumlah project, riwayat, dan character tetap', after.projects.length === before.projects.length && sA.history.length === sB.history.length && sA.history.length >= 3 && sA.character.fields.name === 'Raka Contoh' && sA.products.length === 3);
+      ok('A15a jumlah project, riwayat, character (bank), dan produk tetap; skema v2', after.projects.length === before.projects.length && sA.history.length === sB.history.length && sA.history.length >= 3 && charOf(after, sA).fields.name === 'Raka Contoh' && after.library.products.length === 3 && after.formatVersion === 2);
+      ok('A15b tanpa modal migrasi saat memuat data v2', (await page.locator('.modal').count()) === 0);
     });
     ok('A16 tidak ada error JS di konsol (HP)', errors.length === 0, errors.join(' || '));
     errors.length = 0;
     await ctx.close();
   }
 
+  /* ========================= A'. Migrasi v1 -> v2 saat buka ============== */
+  console.log('\
+== A\'. Migrasi data lama (skema v1) ke bank universal ==');
+  {
+    const { ctx, page } = await newPage({ width: 1280, height: 900 });
+    await step('A17 Data v1 di storage dimigrasikan otomatis: ringkasan sekali, bank terisi, salinan data lama disimpan', async () => {
+      await page.evaluate(() => {
+        const VP = window.VP;
+        const fields = {}; VP.CHAR_FIELDS.forEach(f => { fields[f.key] = ''; }); fields.name = 'Talent Lama'; fields.traits = 'Ramah';
+        const mk = (id, name, code, prod, prodExtra) => ({ id, name, code, isSample: false, character: { fields: Object.assign({}, fields), locked: true, log: [] }, products: [Object.assign({ id: prod, name: prod, category: 'Kat', problem: 'Belum diketahui', experience: 'Belum diketahui', weakness: 'Belum diketahui', alternatives: 'Belum diketahui', visual: 'Hitam', consistency: 'Hitam', link: 'Belum diketahui', referencePhoto: null }, prodExtra || {})], activeProductId: prod, templates: VP.defaultTemplates().map(t => JSON.parse(JSON.stringify(t))), activeTemplateId: null, drafts: {}, history: [] });
+        const legacy = { formatVersion: 1, activeProjectId: 'prj_a', projects: [mk('prj_a', 'Project Lama A', 'PRJ-001', 'prd_a', { name: 'Kaos Sama' }), mk('prj_b', 'Project Lama B', 'PRJ-002', 'prd_b', { name: 'Kaos Sama', visual: 'Putih' })] };
+        legacy.projects[0].activeTemplateId = legacy.projects[0].templates[0].id;
+        localStorage.setItem('vidprompt.data.v1', JSON.stringify(legacy));
+      });
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('.modal');
+      const txt = await page.textContent('.modal');
+      ok('A17a ringkasan migrasi: jumlah dipindahkan, penanda duplikat, salinan data lama', /Data dipindahkan ke bank universal/.test(txt) && /2 dipindahkan, 2 ditandai/.test(txt) && /vidprompt[.]data[.]v1[.]pre-v2-/.test(txt), txt.slice(0, 400));
+      const d = await data(page);
+      ok('A17b bank terisi (2 produk ditandai duplikat, 1 character, 5 template) & project merujuk', d.formatVersion === 2 && d.library.products.length === 2 && d.library.products.every(x => x.possibleDuplicate) && d.library.characters.length === 1 && d.library.templates.length === 5 && d.projects[0].activeProductId === 'prd_a' && d.projects[1].activeProductId === 'prd_b' && d.projects.every(p => p.characterId === d.library.characters[0].id));
+      const keys = await page.evaluate(() => Object.keys(localStorage));
+      ok('A17c salinan data v1 asli disimpan di kunci terpisah & storage utama jadi v2', keys.some(k => k.startsWith('vidprompt.data.v1.pre-v2-')) && (await page.evaluate(() => JSON.parse(localStorage.getItem('vidprompt.data.v1')).formatVersion)) === 2);
+      await page.click('.modal .modal-foot [data-action="modal-close"]');
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('#projectList li');
+      ok('A17d migrasi hanya sekali: buka lagi tanpa modal, data sama', (await page.locator('.modal').count()) === 0 && (await data(page)).library.products.length === 2);
+      ok('A17e impor backup v1 (file lama) tetap diterima → masuk bank', await (async () => {
+        const v1 = { format: 'vidprompt-backup', version: 1, kind: 'project', activeProjectId: 'prj_x', projects: [{ id: 'prj_x', name: 'Backup Lama', code: 'PRJ-009', isSample: false, character: { fields: {}, locked: false, log: [] }, products: [], activeProductId: null, templates: [], activeTemplateId: null, drafts: {}, history: [] }] };
+        const f = path.join(__dirname, 'fixtures', 'backup-v1.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v1));
+        await page.click('.side-link[data-nav="backup"]'); await sleep(100);
+        const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-action="backup-import"][data-kind="project"]')]);
+        await fc.setFiles(f);
+        await page.waitForSelector('.modal');
+        const sum = await page.textContent('.modal');
+        const versiLama = /Versi format: 1 [(]lama; akan dipindahkan ke bank saat impor[)]/.test(sum);
+        await page.click('[data-action="backup-do-import"]'); await sleep(200);
+        const d2 = await data(page);
+        return versiLama && d2.projects.length === 3 && d2.projects.some(p => p.name === 'Backup Lama');
+      })());
+    });
+    ok('A18 tidak ada error JS di konsol (migrasi)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
   /* ==================================== B. Desktop/tablet (1280×800) ====== */
-  console.log('\n== B. Layout desktop/tablet (1280×800) ==');
+  console.log('\
+== B. Layout desktop/tablet (1280×800) ==');
   {
     const { ctx, page } = await newPage({ width: 1280, height: 800 });
     await step('B1 Sidebar kiri tampil berisi daftar project; project aktif jelas', async () => {
@@ -354,9 +437,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ok('B1a sidebar terlihat di kiri', sb && sb.x === 0 && sb.width >= 240);
       ok('B1b satu project aktif ditandai', (await page.locator('.proj-item.active').count()) === 1);
       ok('B1c tombol menu disembunyikan di desktop', !(await page.isVisible('[data-action="open-drawer"]')));
+      ok('B1d meta project menampilkan produk terpilih dari bank', /Celana Jogger Baho/.test(await page.textContent('.proj-item.active .proj-meta')));
     });
     await step('B2 Tidak ada scroll horizontal di semua halaman (desktop)', async () => {
-      for (const nav of ['generator', 'character', 'products', 'templates', 'history', 'backup']) {
+      for (const nav of ROUTES) {
         await goNav(page, nav);
         await sleep(60);
         const o = await overflow(page);
@@ -386,19 +470,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ok('B4a konfirmasi tambahan untuk mengganti data project', /akan diganti seluruhnya/.test(dlg));
       await page.click('.modal-layer:last-child [data-x="ok"]');
       await sleep(200);
-      ok('B4b data diganti, jumlah project tetap', (await data(page)).projects.length === 1 && (await page.locator('.modal').count()) === 0);
+      ok('B4b data diganti, jumlah project tetap, bank tetap', (await data(page)).projects.length === 1 && (await data(page)).library.products.length === 1 && (await page.locator('.modal').count()) === 0);
     });
     ok('B5 tidak ada error JS di konsol (desktop)', errors.length === 0, errors.join(' || '));
     await ctx.close();
   }
 
   /* ==================================== C. Tablet (820×1180) ============= */
-  console.log('\n== C. Layout tablet (820×1180) ==');
+  console.log('\
+== C. Layout tablet (820×1180) ==');
   {
     const { ctx, page } = await newPage({ width: 820, height: 1180 });
     await step('C1 Tablet: drawer via tombol menu, tanpa overflow', async () => {
       ok('C1a tombol menu tampil (sidebar jadi drawer)', await page.isVisible('[data-action="open-drawer"]'));
-      for (const nav of ['generator', 'character', 'products', 'templates', 'history', 'backup']) {
+      for (const nav of ROUTES) {
         await goNav(page, nav);
         await sleep(40);
         const o = await overflow(page);
@@ -410,15 +495,24 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   }
 
   /* ========================= D. Aturan DESIGN.md (docs/DESIGN.md) ======== */
-  console.log('\n== D. Aturan DESIGN.md: satu primary per layar, tanpa pil aksi, font bundel, token, tile ==');
+  console.log('\
+== D. Aturan DESIGN.md: satu primary per layar, tanpa pil aksi, font bundel, token, tile ==');
   {
     const { ctx, page } = await newPage({ width: 1440, height: 900 });
     await step('D1 Maksimal satu tombol primary per layar (termasuk sidebar)', async () => {
-      for (const nav of ['generator', 'character', 'products', 'templates', 'history', 'backup']) {
+      for (const nav of ROUTES) {
         await goNav(page, nav);
         const n = await page.locator('button.btn.primary:visible').count();
         ok(`D1 ${nav}: primary terlihat = ${n} (maks 1)`, n <= 1);
       }
+      // mode edit character (bank) + editor produk + editor template
+      await goNav(page, 'characters');
+      await page.click('[data-action="char-unlock"]'); await page.click('.modal [data-x="ok"]'); await sleep(100);
+      ok('D1 characters (mode edit): primary = Simpan dan kunci saja', (await page.locator('button.btn.primary:visible').count()) === 1);
+      await page.click('[data-action="char-cancel"]');
+      await page.click('[data-action="character-new"]'); await sleep(80);
+      ok('D1 modal character baru: primary di dalam modal = Buat character saja', (await page.locator('.modal button.btn.primary').count()) === 1);
+      await page.click('.modal .modal-foot [data-action="modal-close"]');
     });
     await step('D2 Setelah prompt dibuat, primary = "Salin prompt" (kartu hasil), "Buat prompt" turun jadi secondary', async () => {
       await goNav(page, 'generator');
@@ -438,7 +532,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await step('D4 Font bundel termuat (Plus Jakarta Sans UI, JetBrains Mono prompt)', async () => {
       const f = await page.evaluate(async () => { await document.fonts.ready; return { pjs: document.fonts.check('16px "Plus Jakarta Sans"', 'Buat prompt'), pjs700: document.fonts.check('700 16px "Plus Jakarta Sans"', 'Buat'), jbm: document.fonts.check('16px "JetBrains Mono"', '## TUGAS'), body: getComputedStyle(document.body).fontFamily, prompt: getComputedStyle(document.querySelector('#promptPre')).fontFamily, tab: getComputedStyle(document.querySelector('.tabs button')).fontFamily }; });
       ok('D4 document.fonts.check PJS 400/700 & JBM', f.pjs && f.pjs700 && f.jbm, JSON.stringify(f));
-      ok('D4b body, tombol tab, dan blok prompt memakai keluarga font bundel', /^\u0022Plus Jakarta Sans\u0022/.test(f.body) && /^\u0022Plus Jakarta Sans\u0022/.test(f.tab) && /^\u0022JetBrains Mono\u0022/.test(f.prompt), JSON.stringify(f));
+      ok('D4b body, tombol tab, dan blok prompt memakai keluarga font bundel', /^"Plus Jakarta Sans"/.test(f.body) && /^"Plus Jakarta Sans"/.test(f.tab) && /^"JetBrains Mono"/.test(f.prompt), JSON.stringify(f));
     });
     await step('D5 Tidak ada emoji di teks antarmuka; ikon berupa SVG aria-hidden', async () => {
       const txt = await page.evaluate(() => document.body.textContent);
@@ -446,6 +540,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ok('D5 tanpa emoji', emoji.length === 0, JSON.stringify(emoji));
       const bad = await page.evaluate(() => Array.from(document.querySelectorAll('svg')).filter(s => !s.closest('[aria-hidden="true"]')).length);
       ok('D5b semua svg dekoratif dibungkus aria-hidden', bad === 0);
+      ok('D5c tidak ada em dash (—) di antarmuka; strip memakai en dash', !txt.includes('\u2014'));
     });
     await step('D6 Token & skala: variabel :root = DESIGN.md, konten maks 1120 px, baris maks 70ch, ukuran font >= 13 px', async () => {
       const t = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); const g = n => cs.getPropertyValue(n).trim(); return { canvas: g('--canvas'), surface: g('--surface'), ink: g('--ink'), accent: g('--accent'), night: g('--night'), page: getComputedStyle(document.querySelector('.page')).maxWidth, p: getComputedStyle(document.querySelector('.card p') || document.body).maxWidth, h1: getComputedStyle(document.querySelector('#projectName')).fontSize, h1w: getComputedStyle(document.querySelector('#projectName')).fontWeight }; });
@@ -456,7 +551,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     });
     await step('D7 Tile status generator: 3 tile (ikon keadaan + label + satu baris status), grid 2 kolom di desktop', async () => {
       const tiles = await page.locator('#genStatus .checklist > li').evaluateAll(els => els.map(li => ({ cls: li.className, icon: !!li.querySelector('.tick svg[aria-hidden], .tick [aria-hidden] svg'), label: (li.querySelector('.tile-text b') || {}).textContent, status: (li.querySelector('.tile-status') || {}).textContent })));
-      ok('D7a tiga tile dengan ikon, label, dan status', tiles.length === 3 && tiles.every(x => x.icon && x.label && x.status), JSON.stringify(tiles));
+      ok('D7a tiga tile (Character Bible, BAHAN produk, Input template) dengan ikon, label, dan status', tiles.length === 3 && tiles.every(x => x.icon && x.label && x.status) && tiles[0].label === 'Character Bible' && tiles[1].label === 'BAHAN produk', JSON.stringify(tiles));
       const cols = await page.evaluate(() => getComputedStyle(document.querySelector('#genStatus .checklist')).gridTemplateColumns.split(' ').length);
       ok('D7b grid 2 kolom di 1440 px', cols === 2);
       const bad = await page.locator('#genStatus .checklist > li.bad').count();
@@ -485,6 +580,15 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       await page.fill('[data-pf="name"]', 'Produk Uji'); await sleep(50);
       const after = await page.evaluate(() => ({ invalid: document.querySelector('[data-pf="name"]').getAttribute('aria-invalid'), err: !!document.querySelector('.modal .field-error.is-on') }));
       ok('D10b error hilang setelah diisi', after.invalid === null && !after.err, JSON.stringify(after));
+      await page.click('.modal .modal-foot [data-action="modal-close"]');
+    });
+    await step('D12 Halaman Bank: sub-tab aria-pressed, kartu entitas, status dipakai', async () => {
+      await goNav(page, 'bank');
+      const tabs = await page.locator('.bank-tabs button').evaluateAll(els => els.map(b => ({ id: b.getAttribute('data-id'), pressed: b.getAttribute('aria-pressed'), active: b.classList.contains('active') })));
+      ok('D12a tiga sub-tab (Produk, Character, Template); tepat satu aria-pressed=true = class active', tabs.length === 3 && tabs.filter(t => t.pressed === 'true').length === 1 && tabs.every(t => (t.pressed === 'true') === t.active), JSON.stringify(tabs));
+      ok('D12b tautan sidebar Bank ditandai aria-current saat di halaman Bank', (await page.getAttribute('.side-link[data-nav="bank"]', 'aria-current')) === 'page');
+      await page.click('.bank-tabs [data-id="characters"]'); await sleep(80);
+      ok('D12c sub-tab Character: aria-pressed pindah, editor character (h2#charEditorHeading) ada', (await page.getAttribute('.bank-tabs [data-id="characters"]', 'aria-pressed')) === 'true' && (await page.locator('#charEditorHeading').count()) === 1);
     });
     ok('D11 tidak ada error JS di konsol (DESIGN.md)', errors.length === 0, errors.join(' || '));
     await ctx.close();
@@ -492,7 +596,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   await browser.close();
   server.close();
-  console.log(`\nRINGKASAN UI: ${passed} lolos, ${failed} gagal`);
+  console.log(`\
+RINGKASAN UI: ${passed} lolos, ${failed} gagal`);
   fs.mkdirSync(path.resolve(__dirname, '../../docs'), { recursive: true });
   fs.writeFileSync(path.resolve(__dirname, '../../docs/ui-test-results.json'), JSON.stringify({ ranAt: new Date().toISOString(), passed, failed, results }, null, 2));
   process.exit(failed ? 1 : 0);

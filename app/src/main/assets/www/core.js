@@ -9,7 +9,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var FORMAT_VERSION = 1;
+  var FORMAT_VERSION = 2;
   var BACKUP_FORMAT = 'vidprompt-backup';
   var MARKERS = ['belum diketahui', 'tidak berlaku'];
   var MAX_TEXT = 20000;
@@ -227,14 +227,14 @@
   /* ------------------------------------------------------------- product */
   function createProduct(attrs) {
     attrs = attrs || {};
-    var p = { id: attrs.id || uid('prd'), referencePhoto: null, createdAt: attrs.createdAt || nowIso(), updatedAt: nowIso() };
+    var p = { id: attrs.id || uid('prd'), referencePhoto: null, isSample: !!attrs.isSample, possibleDuplicate: !!attrs.possibleDuplicate, createdAt: attrs.createdAt || nowIso(), updatedAt: attrs.updatedAt || nowIso() };
     PRODUCT_FIELDS.forEach(function (f) { p[f.key] = sanitizeText(attrs[f.key]); });
     if (attrs.referencePhoto && attrs.referencePhoto.dataUrl) p.referencePhoto = { name: sanitizeText(attrs.referencePhoto.name).slice(0, 200) || 'foto', dataUrl: String(attrs.referencePhoto.dataUrl) };
     return p;
   }
   function normalizeProduct(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    var attrs = { id: (typeof raw.id === 'string' && raw.id) ? raw.id.slice(0, 64) : undefined, createdAt: raw.createdAt };
+    var attrs = { id: (typeof raw.id === 'string' && raw.id) ? raw.id.slice(0, 64) : undefined, createdAt: raw.createdAt, updatedAt: raw.updatedAt, isSample: raw.isSample, possibleDuplicate: raw.possibleDuplicate };
     PRODUCT_FIELDS.forEach(function (f) { attrs[f.key] = sanitizeText(raw[f.key]); });
     var ph = raw.referencePhoto;
     if (ph && typeof ph === 'object' && typeof ph.dataUrl === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,/.test(ph.dataUrl) && ph.dataUrl.length <= MAX_PHOTO_BYTES) {
@@ -249,26 +249,48 @@
     CHAR_FIELDS.forEach(function (f) { o[f.key] = ''; });
     return o;
   }
+  /* Character = entitas bank universal (dipakai lintas project); project menyimpan characterId. */
+  function createCharacter(attrs) {
+    attrs = attrs || {};
+    var fields = emptyCharFields();
+    var src = (attrs.fields && typeof attrs.fields === 'object') ? attrs.fields : {};
+    CHAR_FIELDS.forEach(function (f) { fields[f.key] = sanitizeText(src[f.key]); });
+    return {
+      id: attrs.id || uid('chr'),
+      fields: fields,
+      locked: !!attrs.locked,
+      log: normalizeLog(attrs.log),
+      isSample: !!attrs.isSample,
+      possibleDuplicate: !!attrs.possibleDuplicate,
+      createdAt: attrs.createdAt || nowIso(),
+      updatedAt: attrs.updatedAt || nowIso()
+    };
+  }
+  function normalizeCharacter(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    return createCharacter({ id: (typeof raw.id === 'string' && raw.id) ? raw.id.slice(0, 64) : undefined, fields: raw.fields, locked: raw.locked, log: raw.log, isSample: raw.isSample, possibleDuplicate: raw.possibleDuplicate, createdAt: raw.createdAt, updatedAt: raw.updatedAt });
+  }
+  function characterLabel(c) {
+    if (!c) return 'Belum ada character';
+    var n = trim(c.fields && c.fields.name);
+    return (n && !isMarker(n)) ? n.slice(0, 80) : 'Character tanpa nama';
+  }
+  /* Project = satu video: pilihan bank (characterId, activeProductId, activeTemplateId) + draf + riwayat. */
   function createProject(opts) {
     opts = opts || {};
-    var templates = opts.templates || defaultTemplates();
-    var p = {
+    return {
       id: opts.id || uid('prj'),
       name: trim(opts.name) || 'Project baru',
       code: trim(opts.code) || 'PRJ-001',
       isSample: !!opts.isSample,
       createdAt: opts.createdAt || nowIso(),
       updatedAt: nowIso(),
-      character: { fields: opts.characterFields ? clone(opts.characterFields) : emptyCharFields(), locked: !!opts.locked, log: [] },
-      products: [],
-      activeProductId: null,
-      templates: templates,
-      activeTemplateId: templates[0] ? templates[0].id : null,
+      characterId: opts.characterId || null,
+      activeProductId: opts.activeProductId || null,
+      activeTemplateId: opts.activeTemplateId || null,
       drafts: {},
       history: []
     };
-    if (opts.initialLog) p.character.log.push({ at: nowIso(), text: sanitizeText(opts.initialLog).slice(0, 500) });
-    return p;
   }
   function normalizeLog(log) {
     if (!Array.isArray(log)) return [];
@@ -289,7 +311,92 @@
       isDemo: !!h.isDemo
     };
   }
+  function normalizeDrafts(raw) {
+    var drafts = {};
+    if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (tid) {
+        var d = raw[tid];
+        if (d && typeof d === 'object' && !Array.isArray(d)) {
+          var o = {};
+          Object.keys(d).forEach(function (k) { if (typeof d[k] === 'string') o[sanitizeText(k).slice(0, 64)] = sanitizeText(d[k]); });
+          drafts[sanitizeText(tid).slice(0, 64)] = o;
+        }
+      });
+    }
+    return drafts;
+  }
   function normalizeProject(raw) {
+    var p = (raw && typeof raw === 'object') ? raw : {};
+    return {
+      id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 64) : uid('prj'),
+      name: (typeof p.name === 'string' && sanitizeText(p.name)) ? sanitizeText(p.name).slice(0, 200) : 'Project tanpa nama',
+      code: (typeof p.code === 'string' && sanitizeText(p.code)) ? sanitizeText(p.code).slice(0, 50) : 'PRJ-000',
+      isSample: !!p.isSample,
+      createdAt: (typeof p.createdAt === 'string') ? p.createdAt : nowIso(),
+      updatedAt: (typeof p.updatedAt === 'string') ? p.updatedAt : nowIso(),
+      characterId: (typeof p.characterId === 'string' && p.characterId) ? p.characterId.slice(0, 64) : null,
+      activeProductId: (typeof p.activeProductId === 'string' && p.activeProductId) ? p.activeProductId.slice(0, 64) : null,
+      activeTemplateId: (typeof p.activeTemplateId === 'string' && p.activeTemplateId) ? p.activeTemplateId.slice(0, 64) : null,
+      drafts: normalizeDrafts(p.drafts),
+      history: Array.isArray(p.history) ? p.history.map(normalizeHistory).filter(Boolean) : []
+    };
+  }
+  /* ---------------------------------------------------------- bank universal */
+  function createLibrary() { return { products: [], characters: [], templates: [] }; }
+  function normalizeLibrary(raw) {
+    var lib = createLibrary();
+    var r = (raw && typeof raw === 'object') ? raw : {};
+    if (Array.isArray(r.products)) lib.products = r.products.map(normalizeProduct).filter(Boolean);
+    if (Array.isArray(r.characters)) lib.characters = r.characters.map(normalizeCharacter).filter(Boolean);
+    if (Array.isArray(r.templates)) lib.templates = r.templates.map(normalizeTemplate).filter(Boolean);
+    if (!lib.templates.length) lib.templates = defaultTemplates();
+    return lib;
+  }
+  function dedupeById(list) {
+    var seen = {};
+    return list.filter(function (x) { if (seen[x.id]) return false; seen[x.id] = true; return true; });
+  }
+  function isLegacyData(raw) {
+    return !!(raw && typeof raw === 'object' && Array.isArray(raw.projects) && !(raw.library && typeof raw.library === 'object' && !Array.isArray(raw.library)));
+  }
+  /* Rujukan project harus menunjuk entitas bank yang ada; draf untuk template yang hilang tetap disimpan (tidak dibuang). */
+  function fixReferences(data) {
+    data.library.products = dedupeById(data.library.products);
+    data.library.characters = dedupeById(data.library.characters);
+    data.library.templates = dedupeById(data.library.templates);
+    if (!data.library.templates.length) data.library.templates = defaultTemplates();
+    data.projects = dedupeById(data.projects);
+    data.projects.forEach(function (p) {
+      if (p.characterId && !getCharacter(data, p.characterId)) p.characterId = null;
+      if (p.activeProductId && !getProduct(data, p.activeProductId)) p.activeProductId = null;
+      if (!p.activeTemplateId || !getTemplate(data, p.activeTemplateId)) p.activeTemplateId = data.library.templates[0].id;
+    });
+    if (!data.projects.some(function (p) { return p.id === data.activeProjectId; })) data.activeProjectId = data.projects[0] ? data.projects[0].id : null;
+    return data;
+  }
+  function normalizeData(raw) {
+    var r = (raw && typeof raw === 'object') ? raw : null;
+    if (isLegacyData(r)) return migrateData(r).data;
+    if (!r || !Array.isArray(r.projects) || !r.projects.length) return createSampleData();
+    var d = {
+      formatVersion: FORMAT_VERSION,
+      schema: 'vidprompt-data',
+      library: normalizeLibrary(r.library),
+      projects: r.projects.map(normalizeProject),
+      activeProjectId: r.activeProjectId,
+      savedAt: nowIso()
+    };
+    return fixReferences(d);
+  }
+  function createEmptyData() {
+    var lib = createLibrary();
+    lib.templates = defaultTemplates();
+    var p = createProject({ name: 'Project baru', code: 'PRJ-001', activeTemplateId: lib.templates[0].id });
+    return { formatVersion: FORMAT_VERSION, schema: 'vidprompt-data', library: lib, projects: [p], activeProjectId: p.id, savedAt: nowIso() };
+  }
+
+  /* ------------------------------- migrasi skema v1 (data per project) -> v2 (bank universal) */
+  function normalizeProjectV1(raw) {
     var p = (raw && typeof raw === 'object') ? raw : {};
     var proj = {
       id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 64) : uid('prj'),
@@ -323,41 +430,110 @@
     }
     return proj;
   }
-  function normalizeData(raw) {
-    var d = {
-      formatVersion: FORMAT_VERSION,
-      schema: 'vidprompt-data',
-      projects: [],
-      activeProjectId: null,
-      savedAt: nowIso()
-    };
-    if (raw && Array.isArray(raw.projects)) {
-      d.projects = raw.projects.map(normalizeProject);
-    }
-    if (!d.projects.length) {
-      var sample = createSampleProject();
-      d.projects = [sample];
-      d.activeProjectId = sample.id;
-    } else if (!d.projects.some(function (p) { return p.id === raw.activeProjectId; })) {
-      d.activeProjectId = d.projects[0].id;
-    } else {
-      d.activeProjectId = raw.activeProjectId;
-    }
-    return d;
+
+  function sameFields(a, b, keys) {
+    return keys.every(function (k) { return norm(a[k]) === norm(b[k]); });
   }
-  function createEmptyData() {
-    var p = createProject({ name: 'Project baru', code: 'PRJ-001' });
-    return { formatVersion: FORMAT_VERSION, schema: 'vidprompt-data', projects: [p], activeProjectId: p.id, savedAt: nowIso() };
+  /**
+   * Mengumpulkan produk, character, dan template dari semua project v1 ke bank universal.
+   * - Identik (semua field sama) -> digabung. - Hampir sama (nama sama, isi berbeda) -> keduanya disimpan & ditandai possibleDuplicate.
+   * - Character kosong (tanpa isi & tanpa log) tidak dipindahkan (project merujuk null).
+   * Mengembalikan { data, report }.
+   */
+  function migrateData(raw) {
+    var projects = (Array.isArray(raw && raw.projects) ? raw.projects : []).map(normalizeProjectV1);
+    var lib = createLibrary();
+    var report = { projects: projects.length, products: 0, mergedProducts: 0, flaggedProducts: 0, characters: 0, mergedCharacters: 0, flaggedCharacters: 0, templates: 0, mergedTemplates: 0, flaggedTemplates: 0 };
+    var productMap = {}, templateMap = {}, charMap = {};
+    var PK = PRODUCT_FIELDS.map(function (f) { return f.key; }), CK = CHAR_FIELDS.map(function (f) { return f.key; });
+    var TK = ['name', 'description', 'instructions', 'requiredSoft', 'extraInputs'];
+    function sameTemplate(a, b) {
+      return a.name === b.name && a.description === b.description && a.instructions === b.instructions &&
+        JSON.stringify(a.requiredSoft) === JSON.stringify(b.requiredSoft) && JSON.stringify(a.extraInputs) === JSON.stringify(b.extraInputs);
+    }
+    var productGroups = {}, allTemplates = [];
+    projects.forEach(function (p, pi) {
+      p.products.forEach(function (pr) { pr.isSample = !!p.isSample; var key = norm(pr.name) + '|' + norm(pr.link); (productGroups[key] = productGroups[key] || []).push(pr); });
+      p.templates.forEach(function (t) { allTemplates.push({ prj: pi, tpl: t }); });
+      // character kosong tidak dipindahkan
+      var c = p.character, blank = CK.every(function (k) { return isBlank(c.fields[k]); }) && !c.log.length && !c.locked;
+      if (blank) charMap[pi] = null;
+    });
+    Object.keys(productGroups).forEach(function (key) {
+      var group = productGroups[key], kept = [];
+      group.forEach(function (pr) {
+        var twin = null;
+        for (var i = 0; i < kept.length; i++) {
+          if (sameFields(kept[i].entry, pr, PK) && JSON.stringify(kept[i].entry.referencePhoto || null) === JSON.stringify(pr.referencePhoto || null)) { twin = kept[i]; break; }
+        }
+        if (twin) { productMap[pr.id] = twin.entry.id; }
+        else { kept.push({ entry: pr }); productMap[pr.id] = pr.id; }
+      });
+      if (kept.length > 1) kept.forEach(function (k) { k.entry.possibleDuplicate = true; });
+      report.products += group.length;
+      report.mergedProducts += group.length - kept.length;
+      report.flaggedProducts += kept.length > 1 ? kept.length : 0;
+      kept.forEach(function (k) { lib.products.push(k.entry); });
+    });
+    // character: identik -> gabung (log digabung, locked = salah satu terkunci); nama sama isi beda -> tandai
+    var charGroups = [];
+    projects.forEach(function (p, pi) {
+      if (charMap[pi] === null) return;
+      var c = p.character, found = null;
+      for (var i = 0; i < charGroups.length; i++) {
+        if (sameFields(charGroups[i].entry.fields, c.fields, CK)) { found = charGroups[i]; break; }
+      }
+      if (found) {
+        found.entry.log = found.entry.log.concat(c.log).sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+        found.entry.locked = found.entry.locked || !!c.locked;
+        charMap[pi] = found.entry.id;
+      } else {
+        var entry = createCharacter({ fields: c.fields, locked: c.locked, log: c.log, isSample: p.isSample });
+        charGroups.push({ entry: entry });
+        charMap[pi] = entry.id;
+      }
+      report.characters++;
+    });
+    var nameCount = {};
+    charGroups.forEach(function (g) { var n = norm(g.entry.fields.name); if (n && !isMarker(n)) nameCount[n] = (nameCount[n] || 0) + 1; });
+    charGroups.forEach(function (g) { var n = norm(g.entry.fields.name); if (n && !isMarker(n) && nameCount[n] > 1) g.entry.possibleDuplicate = true; lib.characters.push(g.entry); });
+    report.mergedCharacters = report.characters - lib.characters.length;
+    report.flaggedCharacters = lib.characters.filter(function (c) { return c.possibleDuplicate; }).length;
+    // template: identik -> gabung; nama sama isi beda -> tandai
+    var keptT = [];
+    allTemplates.forEach(function (item) {
+      var twin = null;
+      for (var i = 0; i < keptT.length; i++) { if (sameTemplate(keptT[i].entry, item.tpl)) { twin = keptT[i]; break; } }
+      if (twin) templateMap[item.prj + '|' + item.tpl.id] = twin.entry.id;
+      else { keptT.push({ entry: item.tpl }); templateMap[item.prj + '|' + item.tpl.id] = item.tpl.id; }
+    });
+    var tNameCount = {};
+    keptT.forEach(function (k) { var n = norm(k.entry.name); if (n) tNameCount[n] = (tNameCount[n] || 0) + 1; });
+    keptT.forEach(function (k) { if (tNameCount[norm(k.entry.name)] > 1) k.entry.possibleDuplicate = true; lib.templates.push(k.entry); });
+    report.templates = allTemplates.length;
+    report.mergedTemplates = allTemplates.length - keptT.length;
+    report.flaggedTemplates = lib.templates.filter(function (t) { return t.possibleDuplicate; }).length;
+    if (!lib.templates.length) lib.templates = defaultTemplates();
+    var newProjects = projects.map(function (p, pi) {
+      var drafts = {};
+      Object.keys(p.drafts || {}).forEach(function (tid) { var nid = templateMap[pi + '|' + tid]; if (nid) drafts[nid] = p.drafts[tid]; });
+      return {
+        id: p.id, name: p.name, code: p.code, isSample: p.isSample, createdAt: p.createdAt, updatedAt: p.updatedAt,
+        characterId: charMap[pi] || null,
+        activeProductId: p.activeProductId ? (productMap[p.activeProductId] || null) : null,
+        activeTemplateId: p.activeTemplateId ? (templateMap[pi + '|' + p.activeTemplateId] || null) : null,
+        drafts: drafts, history: p.history
+      };
+    });
+    var data = { formatVersion: FORMAT_VERSION, schema: 'vidprompt-data', library: lib, projects: newProjects, activeProjectId: (raw && raw.activeProjectId) || null, savedAt: nowIso() };
+    fixReferences(data);
+    return { data: data, report: report };
   }
 
   /* --------------------------------------------------------- data contoh */
   var SAMPLE_ENV = 'Kamar minimalis; dinding beige terang; kasur kayu dengan sprei abu muda; meja samping kayu; cahaya natural siang yang lembut.';
   var SAMPLE_STYLE = 'Video vertikal 9:16; iklan produk realistis; kamera handheld; shallow depth of field; ASMR tanpa musik, tanpa voiceover, dan tanpa teks di video.';
 
-  function createSampleProject() {
-    var templates = defaultTemplates();
-    var byKey = {};
-    templates.forEach(function (t) { byKey[t.key] = t; });
     var charFields = {
       name: 'Belum diketahui',
       age: 'Belum diketahui (hanya disebut “pria muda”)',
@@ -373,34 +549,63 @@
       styleForbidden: 'Musik, voiceover, teks di video (sesuai gaya contoh ASMR). Klaim berlebihan dilarang.',
       appearance: 'Rambut hitam pendek; kaos hitam polos; sneakers putih. Jaga konsistensi tampilan talent di semua shot.'
     };
-    var p = createProject({
-      name: 'Contoh Video Produk',
-      code: 'CONTOH-001',
-      isSample: true,
-      templates: templates,
-      characterFields: charFields,
-      locked: true,
-      initialLog: 'Character contoh dibuat dari DATA CONTOH (rekonstruksi materi pengguna, belum diverifikasi) dan dikunci.'
-    });
-    var prod = createProduct({
+  function sampleCharacter() {
+    return createCharacter({ fields: charFields, locked: true, isSample: true, log: [{ at: nowIso(), text: 'Character contoh dibuat dari DATA CONTOH (rekonstruksi materi pengguna, belum diverifikasi) dan dikunci.' }] });
+  }
+  function sampleProduct() {
+    return createProduct({
       name: 'Celana Jogger Baho',
       link: 'Belum diketahui',
-      category: 'Fashion pria',
+      category: 'Fashion pria', isSample: true,
       problem: 'Belum diketahui',
       experience: 'Belum diketahui',
       weakness: 'Belum diketahui',
       alternatives: 'Belum diketahui',
       visual: 'Warna hitam pekat; pinggang karet; tali serut hitam dengan ujung metal silver; kantong samping; jahitan samping rapi; ujung kaki karet ribbed elastis; bahan terlihat matte dan tidak mengkilap.',
       consistency: 'Hitam pekat; pinggang karet; tali serut hitam ujung metal silver; kantong samping; jahitan samping rapi; ujung kaki karet ribbed elastis; bahan matte tidak mengkilap; harus sama di semua shot.'
-    });
-    p.products = [prod];
-    p.activeProductId = prod.id;
+    })
+  }
+  function sampleDrafts(byKey) {
+    var drafts = {};
+    drafts[byKey.A.id] = { tujuan: SAMPLE_STYLE, catatan: SAMPLE_ENV };
+    drafts[byKey.B.id] = { storyboard: '', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
+    drafts[byKey.C.id] = { storyboard: '', adegan: 'Lempar celana; detail kain; pinggang; kantong; jahitan; dan ujung kaki.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
+    drafts[byKey.D.id] = { storyboard: '', adegan: 'Memakai celana; berjalan; pose depan dan samping; gerakan; duduk; dan final shot.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
+    drafts[byKey.E.id] = { durasi: '2 × 10 detik (total ±20 detik), sesuaikan jika perlu', gayaVideo: SAMPLE_STYLE, adegan: 'Bagian 1: lempar celana, detail kain, pinggang, kantong, jahitan, dan ujung kaki.\nBagian 2: memakai celana, berjalan, pose depan dan samping, gerakan, duduk, dan final shot.', detail: SAMPLE_ENV };
+    return drafts;
+  }
+  /* Data awal (pertama kali dibuka): bank berisi template bawaan + produk & character contoh, satu project contoh yang merujuk keduanya. */
+  function createSampleData() {
+    var lib = createLibrary();
+    lib.templates = defaultTemplates();
+    var byKey = {};
+    lib.templates.forEach(function (t) { byKey[t.key] = t; });
+    var prod = sampleProduct(), ch = sampleCharacter();
+    lib.products.push(prod);
+    lib.characters.push(ch);
+    var p = createProject({ name: 'Contoh Video Produk', code: 'CONTOH-001', isSample: true, characterId: ch.id, activeProductId: prod.id, activeTemplateId: byKey.A.id });
+    p.drafts = sampleDrafts(byKey);
+    return { formatVersion: FORMAT_VERSION, schema: 'vidprompt-data', library: lib, projects: [p], activeProjectId: p.id, savedAt: nowIso() };
+  }
+  /* "Tambah data contoh": tambah produk & character contoh (flag isSample) + project contoh yang merujuknya; template memakai yang sudah ada di bank. */
+  function addSampleData(data) {
+    var s = createSampleData();
+    var prod = s.library.products[0], ch = s.library.characters[0];
+    data.library.products.push(prod);
+    data.library.characters.push(ch);
+    var byKey = {};
+    data.library.templates.forEach(function (t) { byKey[t.key] = t; });
+    s.library.templates.forEach(function (t) { if (!byKey[t.key]) { data.library.templates.push(t); byKey[t.key] = t; } });
+    var p = s.projects[0];
     p.activeTemplateId = byKey.A.id;
-    p.drafts[byKey.A.id] = { tujuan: SAMPLE_STYLE, catatan: SAMPLE_ENV };
-    p.drafts[byKey.B.id] = { storyboard: '', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
-    p.drafts[byKey.C.id] = { storyboard: '', adegan: 'Lempar celana; detail kain; pinggang; kantong; jahitan; dan ujung kaki.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
-    p.drafts[byKey.D.id] = { storyboard: '', adegan: 'Memakai celana; berjalan; pose depan dan samping; gerakan; duduk; dan final shot.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
-    p.drafts[byKey.E.id] = { durasi: '2 × 10 detik (total ±20 detik), sesuaikan jika perlu', gayaVideo: SAMPLE_STYLE, adegan: 'Bagian 1: lempar celana, detail kain, pinggang, kantong, jahitan, dan ujung kaki.\nBagian 2: memakai celana, berjalan, pose depan dan samping, gerakan, duduk, dan final shot.', detail: SAMPLE_ENV };
+    var drafts = {};
+    Object.keys(p.drafts).forEach(function (tid) {
+      var t = s.library.templates.filter(function (x) { return x.id === tid; })[0];
+      if (t && byKey[t.key]) drafts[byKey[t.key].id] = p.drafts[tid];
+    });
+    p.drafts = drafts;
+    data.projects.push(p);
+    data.activeProjectId = p.id;
     return p;
   }
 
@@ -410,23 +615,55 @@
     return null;
   }
   function getActiveProject(data) { return getProject(data, data.activeProjectId) || data.projects[0] || null; }
-  function getProduct(project, id) {
-    for (var i = 0; i < project.products.length; i++) if (project.products[i].id === id) return project.products[i];
+  function findIn(list, id) {
+    if (!id) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
-  function getActiveProduct(project) { return project ? getProduct(project, project.activeProductId) : null; }
-  function getTemplate(project, id) {
-    for (var i = 0; i < project.templates.length; i++) if (project.templates[i].id === id) return project.templates[i];
-    return null;
-  }
-  function getActiveTemplate(project) { return project ? getTemplate(project, project.activeTemplateId) : null; }
+  function getProduct(data, id) { return data ? findIn(data.library.products, id) : null; }
+  function getTemplate(data, id) { return data ? findIn(data.library.templates, id) : null; }
+  function getCharacter(data, id) { return data ? findIn(data.library.characters, id) : null; }
+  function getActiveProduct(data, project) { return project ? getProduct(data, project.activeProductId) : null; }
+  function getActiveTemplate(data, project) { return project ? getTemplate(data, project.activeTemplateId) : null; }
+  function getActiveCharacter(data, project) { return project ? getCharacter(data, project.characterId) : null; }
   function getInputs(project, template) {
     return (project.drafts && project.drafts[template.id]) || {};
   }
+  /* Pemakaian entitas bank oleh project (untuk aturan hapus: entitas yang masih dirujuk tidak boleh dihapus). */
+  function productUsage(data, id) { return data.projects.filter(function (p) { return p.activeProductId === id; }); }
+  function characterUsage(data, id) { return data.projects.filter(function (p) { return p.characterId === id; }); }
+  function templateUsage(data, id) { return data.projects.filter(function (p) { return p.activeTemplateId === id; }); }
+  function usageNames(list) { return list.map(function (p) { return p.name; }); }
+  function removeProduct(data, id) {
+    var used = productUsage(data, id);
+    if (used.length) return { ok: false, reason: 'Dipakai oleh project: ' + usageNames(used).join(', ') + '. Pilih produk lain di project tersebut terlebih dahulu.' };
+    data.library.products = data.library.products.filter(function (x) { return x.id !== id; });
+    return { ok: true };
+  }
+  function removeCharacter(data, id) {
+    var used = characterUsage(data, id);
+    if (used.length) return { ok: false, reason: 'Dipakai oleh project: ' + usageNames(used).join(', ') + '. Pilih character lain di project tersebut terlebih dahulu.' };
+    data.library.characters = data.library.characters.filter(function (x) { return x.id !== id; });
+    return { ok: true };
+  }
+  function removeTemplate(data, id) {
+    if (data.library.templates.length <= 1) return { ok: false, reason: 'Minimal harus ada satu template di bank.' };
+    var used = templateUsage(data, id);
+    if (used.length) return { ok: false, reason: 'Dipakai oleh project: ' + usageNames(used).join(', ') + '. Pilih template lain di project tersebut terlebih dahulu.' };
+    data.library.templates = data.library.templates.filter(function (x) { return x.id !== id; });
+    return { ok: true };
+  }
+  function restoreBuiltInTemplates(data) {
+    var added = 0;
+    defaultTemplates().forEach(function (d) {
+      if (!data.library.templates.some(function (t) { return t.key === d.key; })) { data.library.templates.push(d); added++; }
+    });
+    return added;
+  }
 
   /* ---------------------------------------------------------- validasi */
-  function characterStatus(project) {
-    var c = project.character || { fields: {}, locked: false };
+  function characterStatus(c) {
+    c = c || { fields: {}, locked: false };
     var missing = CHAR_FIELDS.filter(function (f) { return isBlank(c.fields[f.key]); }).map(function (f) { return f.label; });
     return { locked: !!c.locked, complete: missing.length === 0, missing: missing, canPrompt: !!c.locked && missing.length === 0 };
   }
@@ -443,8 +680,8 @@
     });
     return missing;
   }
-  function productStatus(project, product, template) {
-    var tpl = template || getActiveTemplate(project);
+  function productStatus(product, template) {
+    var tpl = template || null;
     var missing = productMissingFields(product, tpl);
     return { complete: missing.length === 0, missing: missing, templateName: tpl ? tpl.name : '' };
   }
@@ -459,8 +696,7 @@
    * Menyimpan Character Bible dan menguncinya. Mengembalikan {ok, missing, changed, logAdded}.
    * Catatan log hanya dibuat jika ada field yang berubah (atau saat penguncian pertama).
    */
-  function saveCharacter(project, newFields) {
-    var c = project.character;
+  function saveCharacter(c, newFields) {
     var wasLocked = !!c.locked;
     var after = {}, missing = [];
     CHAR_FIELDS.forEach(function (f) {
@@ -480,17 +716,21 @@
       c.log.push({ at: nowIso(), text: 'Character Bible dikunci.' });
       logAdded = true;
     }
+    c.updatedAt = nowIso();
+    c.possibleDuplicate = false;
     return { ok: true, missing: [], changed: changed, logAdded: logAdded };
   }
-  function canGenerate(project) {
+  function canGenerate(data, project) {
     var reasons = [];
-    var cs = characterStatus(project);
-    if (!cs.locked) reasons.push({ code: 'CHAR_UNLOCKED', text: 'Character Bible belum dikunci.' });
-    if (!cs.complete) reasons.push({ code: 'CHAR_INCOMPLETE', text: 'Character Bible belum lengkap: ' + cs.missing.join(', ') });
-    var product = getActiveProduct(project);
-    var template = getActiveTemplate(project);
-    if (!product) reasons.push({ code: 'NO_PRODUCT', text: 'Belum ada produk aktif. Tambahkan produk di menu Produk.' });
-    if (!template) reasons.push({ code: 'NO_TEMPLATE', text: 'Belum ada template aktif. Pilih template di menu Template.' });
+    var character = getActiveCharacter(data, project);
+    var cs = characterStatus(character);
+    if (!character) reasons.push({ code: 'CHAR_UNLOCKED', text: 'Belum ada character yang dipilih. Pilih dari Character Bank.' });
+    else if (!cs.locked) reasons.push({ code: 'CHAR_UNLOCKED', text: 'Character Bible belum dikunci.' });
+    if (character && !cs.complete) reasons.push({ code: 'CHAR_INCOMPLETE', text: 'Character Bible belum lengkap: ' + cs.missing.join(', ') });
+    var product = getActiveProduct(data, project);
+    var template = getActiveTemplate(data, project);
+    if (!product) reasons.push({ code: 'NO_PRODUCT', text: 'Belum ada produk yang dipilih. Pilih produk dari Product Bank.' });
+    if (!template) reasons.push({ code: 'NO_TEMPLATE', text: 'Belum ada template yang dipilih. Pilih template dari Prompt Bank.' });
     var missingFields = [], missingInputs = [];
     if (product && template) {
       missingFields = productMissingFields(product, template);
@@ -530,12 +770,14 @@
       return trim(val) || '(belum diisi)';
     });
   }
-  function buildPrompt(project) {
-    var template = getActiveTemplate(project);
-    var product = getActiveProduct(project);
+  function buildPrompt(data, project) {
+    var template = getActiveTemplate(data, project);
+    var product = getActiveProduct(data, project);
+    var character = getActiveCharacter(data, project);
     if (!template || !product) return null;
     var inputs = getInputs(project, template);
-    var ctx = { inputs: inputs, product: product, character: project.character.fields, projectName: project.name, projectCode: project.code };
+    var cfields = character ? character.fields : emptyCharFields();
+    var ctx = { inputs: inputs, product: product, character: cfields, projectName: project.name, projectCode: project.code };
     var out = [];
     out.push('KAMU adalah asisten penyusun konten video produk untuk kreator Shopee. Kerjakan tugas di bawah HANYA berdasarkan data yang diberikan.');
     out.push('');
@@ -543,7 +785,7 @@
     out.push(fillVariables(template.instructions, ctx));
     out.push('');
     out.push('## CHARACTER BIBLE (WAJIB, TERKUNCI, tidak boleh diubah atau dihilangkan)');
-    CHAR_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(project.character.fields[f.key])); });
+    CHAR_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(cfields[f.key])); });
     out.push('');
     out.push('## BAHAN PRODUK: ' + (trim(product.name) || '(nama belum diisi)'));
     PRODUCT_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(product[f.key])); });
@@ -576,9 +818,10 @@
       content: content,
       fenced: '```text\n' + content + '\n```',
       meta: { projectName: project.name, projectCode: project.code, productName: product.name, templateName: template.name },
-      isDemo: !!project.isSample,
+      isDemo: !!project.isSample || !!product.isSample || !!(character && character.isSample),
       templateId: template.id,
-      productId: product.id
+      productId: product.id,
+      characterId: character ? character.id : null
     };
   }
   function metaText(result) {
@@ -610,7 +853,7 @@
     do { code = prefix + (n < 1000 ? ('00' + n).slice(-3) : n); n++; } while (data.projects.some(function (p) { return p.code === code; }));
     return code;
   }
-  function duplicateProject(project, data) {
+  function duplicateProject(data, project) {
     var copy = normalizeProject(clone(project));
     copy.id = uid('prj');
     copy.name = trim(project.name) + ' (salinan)';
@@ -618,23 +861,13 @@
     copy.isSample = !!project.isSample;
     copy.createdAt = nowIso();
     copy.updatedAt = nowIso();
-    copy.history = []; // riwayat tidak disalin secara default
-    copy.character.log = [{ at: nowIso(), text: 'Character disalin dari project “' + trim(project.name) + '”. Data mandiri; perubahan di sini tidak memengaruhi project asal.' }];
-    // ID produk & template dibuat baru agar benar-benar mandiri
-    var pidMap = {}, tidMap = {};
-    copy.products.forEach(function (pr) { var nid = uid('prd'); pidMap[pr.id] = nid; pr.id = nid; });
-    copy.templates.forEach(function (t) { var nid = uid('tpl'); tidMap[t.id] = nid; t.id = nid; });
-    copy.activeProductId = copy.activeProductId ? (pidMap[copy.activeProductId] || (copy.products[0] && copy.products[0].id)) : (copy.products[0] ? copy.products[0].id : null);
-    copy.activeTemplateId = tidMap[copy.activeTemplateId] || copy.templates[0].id;
-    var drafts = {};
-    Object.keys(project.drafts || {}).forEach(function (tid) { if (tidMap[tid]) drafts[tidMap[tid]] = clone(project.drafts[tid]); });
-    copy.drafts = drafts;
+    copy.history = []; // riwayat tidak disalin secara default; character/produk/template tetap merujuk bank yang sama
     return copy;
   }
   function deleteProject(data, id) {
     data.projects = data.projects.filter(function (p) { return p.id !== id; });
     if (!data.projects.length) {
-      var fresh = createProject({ name: 'Project baru', code: 'PRJ-001' });
+      var fresh = createProject({ name: 'Project baru', code: 'PRJ-001', activeTemplateId: data.library.templates[0] ? data.library.templates[0].id : null });
       data.projects.push(fresh);
       data.activeProjectId = fresh.id;
     } else if (data.activeProjectId === id) {
@@ -642,11 +875,12 @@
     }
     return data;
   }
-  function projectSummary(p) {
+  function projectSummary(data, p) {
+    var c = getCharacter(data, p.characterId), pr = getActiveProduct(data, p), t = getActiveTemplate(data, p);
     return {
       id: p.id, name: p.name, code: p.code, isSample: !!p.isSample,
-      products: p.products.length, templates: p.templates.length, history: p.history.length,
-      characterLocked: !!p.character.locked
+      productName: pr ? pr.name : '', characterName: characterLabel(c), templateName: t ? t.name : '',
+      history: p.history.length, characterLocked: !!(c && c.locked)
     };
   }
 
@@ -735,8 +969,27 @@
   }
 
   /* ------------------------------------------------------------- backup */
+  /* Backup v2: { library, projects }. Jenis "project" hanya membawa entitas bank yang dirujuk agar file mandiri. Backup v1 tetap bisa diimpor. */
   function createBackup(data, kind, projectId) {
     var projects = kind === 'all' ? data.projects : data.projects.filter(function (p) { return p.id === projectId; });
+    var lib;
+    if (kind === 'all') {
+      lib = clone(data.library);
+    } else {
+      var p = projects[0], pids = [], cids = [], tids = [];
+      if (p) {
+        if (p.activeProductId) pids.push(p.activeProductId);
+        if (p.characterId) cids.push(p.characterId);
+        [p.activeTemplateId].concat(Object.keys(p.drafts || {})).forEach(function (tid) { if (tid && tids.indexOf(tid) === -1) tids.push(tid); });
+      }
+      lib = {
+        products: data.library.products.filter(function (x) { return pids.indexOf(x.id) !== -1; }),
+        characters: data.library.characters.filter(function (x) { return cids.indexOf(x.id) !== -1; }),
+        templates: data.library.templates.filter(function (x) { return tids.indexOf(x.id) !== -1; })
+      };
+      if (!lib.templates.length) lib.templates = defaultTemplates();
+      lib = clone(lib);
+    }
     return {
       format: BACKUP_FORMAT,
       version: FORMAT_VERSION,
@@ -745,6 +998,7 @@
       app: { name: 'VidPrompt' },
       includesReferencePhotos: true,
       activeProjectId: kind === 'all' ? data.activeProjectId : projectId,
+      library: lib,
       projects: clone(projects)
     };
   }
@@ -752,8 +1006,9 @@
     var errors = [];
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, errors: ['Backup bukan objek JSON yang valid.'], projects: [] };
     if (obj.format !== BACKUP_FORMAT) errors.push('Field "format" tidak dikenal (harus "' + BACKUP_FORMAT + '").');
-    if (typeof obj.version !== 'number' || obj.version < 1 || obj.version > FORMAT_VERSION) errors.push('Versi format backup tidak didukung: ' + str(obj.version) + ' (didukung: 1).' );
+    if (typeof obj.version !== 'number' || obj.version < 1 || obj.version > FORMAT_VERSION) errors.push('Versi format backup tidak didukung: ' + str(obj.version) + ' (didukung: 1–' + FORMAT_VERSION + ').');
     if (obj.kind !== 'project' && obj.kind !== 'all') errors.push('Jenis backup tidak valid (harus "project" atau "all").');
+    if (typeof obj.version === 'number' && obj.version >= 2 && (!obj.library || typeof obj.library !== 'object' || Array.isArray(obj.library))) errors.push('Field "library" (bank produk/character/template) tidak valid.');
     var projects = Array.isArray(obj.projects) ? obj.projects : null;
     if (!projects) { errors.push('Field "projects" harus berupa daftar.'); projects = []; }
     else if (projects.length === 0) errors.push('Backup tidak berisi project apa pun.');
@@ -764,62 +1019,100 @@
         if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id) { errors.push(where + ': tidak memiliki "id" yang valid.'); return; }
         if (seen[p.id]) errors.push('ID project ganda dalam backup: ' + p.id); seen[p.id] = true;
         if (typeof p.name !== 'string') errors.push(where + ': "name" tidak valid.');
-        if (!p.character || typeof p.character !== 'object') errors.push(where + ': "character" tidak valid.');
-        if (!Array.isArray(p.products)) errors.push(where + ': "products" harus daftar.');
-        if (!Array.isArray(p.templates)) errors.push(where + ': "templates" harus daftar.');
+        if (obj.version === 1 || !obj.library) { // struktur lama: data tertanam di project
+          if (!p.character || typeof p.character !== 'object') errors.push(where + ': "character" tidak valid.');
+          if (!Array.isArray(p.products)) errors.push(where + ': "products" harus daftar.');
+          if (!Array.isArray(p.templates)) errors.push(where + ': "templates" harus daftar.');
+        }
         if (!Array.isArray(p.history)) errors.push(where + ': "history" harus daftar.');
       });
       if (obj.kind === 'project' && projects.length > 1) errors.push('Backup jenis "project" seharusnya berisi tepat satu project (ditemukan ' + projects.length + ').');
     }
     return { ok: errors.length === 0, errors: errors, projects: projects };
   }
+  /* Backup (v1 atau v2) -> data v2 yang ternormalisasi. */
+  function backupToData(backup) {
+    if (!backup || backup.version === 1 || !backup.library) return migrateData({ projects: backup ? backup.projects : [], activeProjectId: backup ? backup.activeProjectId : null }).data;
+    return fixReferences({
+      formatVersion: FORMAT_VERSION, schema: 'vidprompt-data',
+      library: normalizeLibrary(backup.library),
+      projects: (backup.projects || []).map(normalizeProject),
+      activeProjectId: backup.activeProjectId, savedAt: nowIso()
+    });
+  }
   function backupSummary(backup) {
+    var d = backupToData(backup);
     return {
       kind: backup.kind, exportedAt: backup.exportedAt, version: backup.version,
       includesReferencePhotos: backup.includesReferencePhotos !== false,
-      projects: (backup.projects || []).map(function (p) {
-        var s = projectSummary(normalizeProject(p));
-        s.characterLocked = !!(p.character && p.character.locked);
-        return s;
-      })
+      library: { products: d.library.products.length, characters: d.library.characters.length, templates: d.library.templates.length },
+      projects: d.projects.map(function (p) { return projectSummary(d, p); })
     };
   }
   function applyBackup(data, backup, options) {
     options = options || {};
     var mode = options.mode === 'replace' ? 'replace' : 'copy';
-    var incoming = backup.projects.map(normalizeProject);
-    var result = { data: data, added: 0, replaced: 0 };
+    var incoming = backupToData(backup);
+    var result = { data: data, added: 0, replaced: 0, libraryAdded: 0 };
+    function adoptLibrary(lib) {
+      var idMap = {};
+      ['products', 'characters', 'templates'].forEach(function (kind) {
+        lib[kind].forEach(function (e) {
+          if (findIn(data.library[kind], e.id)) { idMap[e.id] = e.id; return; }
+          data.library[kind].push(e);
+          idMap[e.id] = e.id;
+          result.libraryAdded++;
+        });
+      });
+      return idMap;
+    }
+    function remapProject(p, idMap) {
+      p.characterId = (p.characterId && idMap[p.characterId]) ? idMap[p.characterId] : null;
+      p.activeProductId = (p.activeProductId && idMap[p.activeProductId]) ? idMap[p.activeProductId] : null;
+      p.activeTemplateId = (p.activeTemplateId && idMap[p.activeTemplateId]) ? idMap[p.activeTemplateId] : null;
+      var drafts = {};
+      Object.keys(p.drafts || {}).forEach(function (tid) { if (idMap[tid]) drafts[idMap[tid]] = p.drafts[tid]; });
+      p.drafts = drafts;
+    }
+    function uniqueCode(code) {
+      return data.projects.some(function (x) { return x.code === code; }) ? suggestCode(data, (code.replace(/-\d+$/, '') || 'PRJ') + '-') : code;
+    }
     if (backup.kind === 'project') {
-      var src = incoming[0];
+      var src = incoming.projects[0];
       if (mode === 'replace') {
         var target = getProject(data, options.targetProjectId || data.activeProjectId);
         if (!target) throw new Error('Project tujuan tidak ditemukan.');
+        remapProject(src, adoptLibrary(incoming.library));
         src.id = target.id;
-        var idx = data.projects.indexOf(target);
-        data.projects[idx] = src;
+        data.projects[data.projects.indexOf(target)] = src;
         data.activeProjectId = src.id;
         result.replaced = 1;
       } else {
+        remapProject(src, adoptLibrary(incoming.library));
         src.id = uid('prj');
-        if (data.projects.some(function (p) { return p.code === src.code; })) src.code = suggestCode(data, (src.code.replace(/-\d+$/, '') || 'PRJ') + '-');
+        src.code = uniqueCode(src.code);
         data.projects.push(src);
         data.activeProjectId = src.id;
         result.added = 1;
       }
+    } else if (mode === 'replace') {
+      // ganti SELURUH data: bank + project
+      data.library = incoming.library;
+      data.projects = incoming.projects;
+      data.activeProjectId = data.projects.some(function (p) { return p.id === backup.activeProjectId; }) ? backup.activeProjectId : data.projects[0].id;
+      data.formatVersion = FORMAT_VERSION;
+      result.replaced = incoming.projects.length;
     } else {
-      if (mode === 'replace') {
-        data.projects = incoming;
-        data.activeProjectId = incoming.some(function (p) { return p.id === backup.activeProjectId; }) ? backup.activeProjectId : incoming[0].id;
-        result.replaced = incoming.length;
-      } else {
-        incoming.forEach(function (p) {
-          p.id = uid('prj');
-          if (data.projects.some(function (x) { return x.code === p.code; })) p.code = suggestCode(data, (p.code.replace(/-\d+$/, '') || 'PRJ') + '-');
-          data.projects.push(p);
-          result.added++;
-        });
-      }
+      var idMap = adoptLibrary(incoming.library);
+      incoming.projects.forEach(function (p) {
+        remapProject(p, idMap);
+        p.id = uid('prj');
+        p.code = uniqueCode(p.code);
+        data.projects.push(p);
+        result.added++;
+      });
     }
+    fixReferences(data);
     return result;
   }
 
@@ -836,12 +1129,15 @@
     uid: uid, nowIso: nowIso, str: str, trim: trim, isMarker: isMarker, isBlank: isBlank, isValidLink: isValidLink, sanitizeText: sanitizeText, slug: slug,
     createTemplate: createTemplate, defaultTemplates: defaultTemplates, normalizeTemplate: normalizeTemplate,
     createProduct: createProduct, normalizeProduct: normalizeProduct,
-    createProject: createProject, normalizeProject: normalizeProject, normalizeData: normalizeData, createEmptyData: createEmptyData, createSampleProject: createSampleProject,
-    getProject: getProject, getActiveProject: getActiveProject, getProduct: getProduct, getActiveProduct: getActiveProduct, getTemplate: getTemplate, getActiveTemplate: getActiveTemplate, getInputs: getInputs,
+    createProject: createProject, normalizeProject: normalizeProject, normalizeData: normalizeData, createEmptyData: createEmptyData, createSampleData: createSampleData, addSampleData: addSampleData,
+    isLegacyData: isLegacyData, migrateData: migrateData, createLibrary: createLibrary, normalizeLibrary: normalizeLibrary, fixReferences: fixReferences,
+    createCharacter: createCharacter, normalizeCharacter: normalizeCharacter, characterLabel: characterLabel,
+    getProject: getProject, getActiveProject: getActiveProject, getProduct: getProduct, getActiveProduct: getActiveProduct, getTemplate: getTemplate, getActiveTemplate: getActiveTemplate, getCharacter: getCharacter, getActiveCharacter: getActiveCharacter, getInputs: getInputs,
+    productUsage: productUsage, characterUsage: characterUsage, templateUsage: templateUsage, removeProduct: removeProduct, removeCharacter: removeCharacter, removeTemplate: removeTemplate, restoreBuiltInTemplates: restoreBuiltInTemplates,
     characterStatus: characterStatus, saveCharacter: saveCharacter, productMissingFields: productMissingFields, productStatus: productStatus, validateInputs: validateInputs, canGenerate: canGenerate,
     buildPrompt: buildPrompt, metaText: metaText, copyFull: copyFull, copyContent: copyContent, historyEntry: historyEntry, resultFromHistory: resultFromHistory,
     suggestCode: suggestCode, duplicateProject: duplicateProject, deleteProject: deleteProject, projectSummary: projectSummary,
     parseDelimited: parseDelimited, detectDelimiter: detectDelimiter, csvToProducts: csvToProducts, csvExample: csvExample,
-    createBackup: createBackup, validateBackup: validateBackup, backupSummary: backupSummary, applyBackup: applyBackup
+    createBackup: createBackup, validateBackup: validateBackup, backupSummary: backupSummary, applyBackup: applyBackup, backupToData: backupToData
   };
 }));

@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-02T15:48:32.996Z",
-  "passed": 118,
+  "ranAt": "2026-12-02T17:11:08.229Z",
+  "passed": 146,
   "failed": 0,
   "results": [
     {
@@ -20,15 +20,23 @@
       "status": "PASS"
     },
     {
+      "name": "A1e navigasi: tab atas Generator & Riwayat; sidebar punya Bank & Backup",
+      "status": "PASS"
+    },
+    {
+      "name": "A1f data awal skema v2: bank universal, project hanya merujuk",
+      "status": "PASS"
+    },
+    {
       "name": "A2 generator: scrollWidth 360 <= innerWidth 360",
       "status": "PASS"
     },
     {
-      "name": "A2 character: scrollWidth 360 <= innerWidth 360",
+      "name": "A2 products: scrollWidth 360 <= innerWidth 360",
       "status": "PASS"
     },
     {
-      "name": "A2 products: scrollWidth 360 <= innerWidth 360",
+      "name": "A2 characters: scrollWidth 360 <= innerWidth 360",
       "status": "PASS"
     },
     {
@@ -57,6 +65,10 @@
     },
     {
       "name": "A4a tombol Buat Prompt aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "A4a2 tiga dropdown bank: character, produk, template",
       "status": "PASS"
     },
     {
@@ -92,11 +104,15 @@
       "status": "PASS"
     },
     {
+      "name": "A6a2 kartu bank: 1 character, \"Dipakai project ini\", terkunci",
+      "status": "PASS"
+    },
+    {
       "name": "A6b field tidak dapat diedit (read-only)",
       "status": "PASS"
     },
     {
-      "name": "A6c teks konfirmasi persis",
+      "name": "A6c teks konfirmasi menyebut semua project yang memakai character",
       "status": "PASS"
     },
     {
@@ -112,7 +128,7 @@
       "status": "PASS"
     },
     {
-      "name": "A6g perubahan tersimpan & terkunci",
+      "name": "A6g perubahan tersimpan di bank & terkunci",
       "status": "PASS"
     },
     {
@@ -125,6 +141,10 @@
     },
     {
       "name": "A6j field kosong ditolak (tetap mode edit, toast error)",
+      "status": "PASS"
+    },
+    {
+      "name": "A6k nama character baru muncul di dropdown Generator",
       "status": "PASS"
     },
     {
@@ -144,7 +164,11 @@
       "status": "PASS"
     },
     {
-      "name": "A8a produk ditambahkan (2 produk)",
+      "name": "A8a0 form produk menyatakan berlaku untuk semua project",
+      "status": "PASS"
+    },
+    {
+      "name": "A8a produk ditambahkan ke bank (2 produk)",
       "status": "PASS"
     },
     {
@@ -180,7 +204,7 @@
       "status": "PASS"
     },
     {
-      "name": "A10c hanya baris valid tersimpan; produk lama tetap (3 produk)",
+      "name": "A10c hanya baris valid tersimpan ke bank; produk lama tetap (3 produk)",
       "status": "PASS"
     },
     {
@@ -192,7 +216,11 @@
       "status": "PASS"
     },
     {
-      "name": "A11c template terakhir tidak bisa dihapus (tanpa dialog hapus, jumlah tetap)",
+      "name": "A11c template yang masih dipakai project tidak bisa dihapus: dialog penjelasan, jumlah tetap",
+      "status": "PASS"
+    },
+    {
+      "name": "A11d \"Pulihkan bawaan\" mengembalikan 5 template bawaan ke bank (total 6)",
       "status": "PASS"
     },
     {
@@ -208,19 +236,35 @@
       "status": "PASS"
     },
     {
-      "name": "A13a project baru aktif, 5 template bawaan, character belum dikunci",
+      "name": "A13a0 modal project baru menjelaskan pilihan dari bank",
       "status": "PASS"
     },
     {
-      "name": "A13b diarahkan ke halaman Character dalam mode isi",
+      "name": "A13a project baru aktif: belum memilih character/produk, template pertama bank dipilih",
       "status": "PASS"
     },
     {
-      "name": "A13c data project lama tidak tercampur (produk 0 vs 3)",
+      "name": "A13b diarahkan ke Generator: dropdown bank tersedia, tombol nonaktif, status \"belum dipilih\"",
       "status": "PASS"
     },
     {
-      "name": "A13d duplikat dibuat (3 project) dan aktif",
+      "name": "A13c data project lama tidak tercampur (project baru tanpa pilihan; bank 3 produk tetap)",
+      "status": "PASS"
+    },
+    {
+      "name": "A13c2 project baru memakai character & produk yang sama dari bank (satu sumber data)",
+      "status": "PASS"
+    },
+    {
+      "name": "A13c3 Buat prompt aktif tanpa mengisi ulang character; prompt memakai character bank",
+      "status": "PASS"
+    },
+    {
+      "name": "A13c4 sidebar meta project baru menampilkan produk terpilih",
+      "status": "PASS"
+    },
+    {
+      "name": "A13d duplikat dibuat (3 project) dan aktif; rujukan bank sama; riwayat 0",
       "status": "PASS"
     },
     {
@@ -228,7 +272,7 @@
       "status": "PASS"
     },
     {
-      "name": "A13f konfirmasi hapus menyebut nama project & pengingat backup",
+      "name": "A13f konfirmasi hapus menyebut nama project, pengingat backup, dan bank tetap ada",
       "status": "PASS"
     },
     {
@@ -236,7 +280,7 @@
       "status": "PASS"
     },
     {
-      "name": "A13h setelah setuju: project terhapus (2 tersisa)",
+      "name": "A13h setelah setuju: project terhapus (2 tersisa), bank tidak berubah",
       "status": "PASS"
     },
     {
@@ -244,11 +288,19 @@
       "status": "PASS"
     },
     {
+      "name": "A14a2 halaman backup menyebut bank & skema v2",
+      "status": "PASS"
+    },
+    {
       "name": "A14b status integrasi AI: belum diimplementasikan",
       "status": "PASS"
     },
     {
-      "name": "A14c file export valid: format, versi, 2 project",
+      "name": "A14c file export valid: format, versi 2, jenis all, 2 project, bank lengkap",
+      "status": "PASS"
+    },
+    {
+      "name": "A14c2 project dalam backup tidak menyalin entitas (hanya rujukan)",
       "status": "PASS"
     },
     {
@@ -256,11 +308,15 @@
       "status": "PASS"
     },
     {
-      "name": "A14e ringkasan backup ditampilkan sebelum impor (nama project & jumlah)",
+      "name": "A14d2 export project hanya membawa entitas bank yang dirujuk (mandiri)",
       "status": "PASS"
     },
     {
-      "name": "A14f impor salinan: 4 project, tanpa konfirmasi tambahan",
+      "name": "A14e ringkasan backup ditampilkan sebelum impor (nama project & isi bank)",
+      "status": "PASS"
+    },
+    {
+      "name": "A14f impor salinan: 4 project, bank tidak diduplikasi (3 produk), tanpa konfirmasi tambahan",
       "status": "PASS"
     },
     {
@@ -268,11 +324,39 @@
       "status": "PASS"
     },
     {
-      "name": "A15a jumlah project, riwayat, dan character tetap",
+      "name": "A15a jumlah project, riwayat, character (bank), dan produk tetap; skema v2",
+      "status": "PASS"
+    },
+    {
+      "name": "A15b tanpa modal migrasi saat memuat data v2",
       "status": "PASS"
     },
     {
       "name": "A16 tidak ada error JS di konsol (HP)",
+      "status": "PASS"
+    },
+    {
+      "name": "A17a ringkasan migrasi: jumlah dipindahkan, penanda duplikat, salinan data lama",
+      "status": "PASS"
+    },
+    {
+      "name": "A17b bank terisi (2 produk ditandai duplikat, 1 character, 5 template) & project merujuk",
+      "status": "PASS"
+    },
+    {
+      "name": "A17c salinan data v1 asli disimpan di kunci terpisah & storage utama jadi v2",
+      "status": "PASS"
+    },
+    {
+      "name": "A17d migrasi hanya sekali: buka lagi tanpa modal, data sama",
+      "status": "PASS"
+    },
+    {
+      "name": "A17e impor backup v1 (file lama) tetap diterima → masuk bank",
+      "status": "PASS"
+    },
+    {
+      "name": "A18 tidak ada error JS di konsol (migrasi)",
       "status": "PASS"
     },
     {
@@ -288,15 +372,19 @@
       "status": "PASS"
     },
     {
+      "name": "B1d meta project menampilkan produk terpilih dari bank",
+      "status": "PASS"
+    },
+    {
       "name": "B2 generator: tanpa overflow",
       "status": "PASS"
     },
     {
-      "name": "B2 character: tanpa overflow",
+      "name": "B2 products: tanpa overflow",
       "status": "PASS"
     },
     {
-      "name": "B2 products: tanpa overflow",
+      "name": "B2 characters: tanpa overflow",
       "status": "PASS"
     },
     {
@@ -324,7 +412,7 @@
       "status": "PASS"
     },
     {
-      "name": "B4b data diganti, jumlah project tetap",
+      "name": "B4b data diganti, jumlah project tetap, bank tetap",
       "status": "PASS"
     },
     {
@@ -340,11 +428,11 @@
       "status": "PASS"
     },
     {
-      "name": "C1 character: tanpa overflow",
+      "name": "C1 products: tanpa overflow",
       "status": "PASS"
     },
     {
-      "name": "C1 products: tanpa overflow",
+      "name": "C1 characters: tanpa overflow",
       "status": "PASS"
     },
     {
@@ -368,11 +456,11 @@
       "status": "PASS"
     },
     {
-      "name": "D1 character: primary terlihat = 1 (maks 1)",
+      "name": "D1 products: primary terlihat = 1 (maks 1)",
       "status": "PASS"
     },
     {
-      "name": "D1 products: primary terlihat = 1 (maks 1)",
+      "name": "D1 characters: primary terlihat = 1 (maks 1)",
       "status": "PASS"
     },
     {
@@ -385,6 +473,14 @@
     },
     {
       "name": "D1 backup: primary terlihat = 1 (maks 1)",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 characters (mode edit): primary = Simpan dan kunci saja",
+      "status": "PASS"
+    },
+    {
+      "name": "D1 modal character baru: primary di dalam modal = Buat character saja",
       "status": "PASS"
     },
     {
@@ -428,6 +524,10 @@
       "status": "PASS"
     },
     {
+      "name": "D5c tidak ada em dash (—) di antarmuka; strip memakai en dash",
+      "status": "PASS"
+    },
+    {
       "name": "D6 token :root sama dengan DESIGN.md",
       "status": "PASS"
     },
@@ -440,7 +540,7 @@
       "status": "PASS"
     },
     {
-      "name": "D7a tiga tile dengan ikon, label, dan status",
+      "name": "D7a tiga tile (Character Bible, BAHAN produk, Input template) dengan ikon, label, dan status",
       "status": "PASS"
     },
     {
@@ -469,6 +569,18 @@
     },
     {
       "name": "D10b error hilang setelah diisi",
+      "status": "PASS"
+    },
+    {
+      "name": "D12a tiga sub-tab (Produk, Character, Template); tepat satu aria-pressed=true = class active",
+      "status": "PASS"
+    },
+    {
+      "name": "D12b tautan sidebar Bank ditandai aria-current saat di halaman Bank",
+      "status": "PASS"
+    },
+    {
+      "name": "D12c sub-tab Character: aria-pressed pindah, editor character (h2#charEditorHeading) ada",
       "status": "PASS"
     },
     {

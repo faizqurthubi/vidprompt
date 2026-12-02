@@ -23,6 +23,10 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun saveCorrupt(raw: String) = activity.saveCorrupt(raw)
 
+    /** Menyimpan salinan data skema lama (v1) sebelum migrasi ke bank universal (v2). Mengembalikan nama file atau null. */
+    @JavascriptInterface
+    fun savePreV2(raw: String): String? = activity.savePreV2(raw)
+
     /** Menyalin teks ke clipboard sistem. */
     @JavascriptInterface
     fun copyText(text: String): Boolean = activity.copyText(text)

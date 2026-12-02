@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-02T14:36:20.176Z",
+  "capturedAt": "2026-12-02T17:06:15.107Z",
   "files": {
     "JetBrainsMono-var-latin.woff2": 31432,
     "PlusJakartaSans-var-latin.woff2": 27348
@@ -83,7 +83,7 @@
         1,
         1
       ],
-      "tabsH": 116,
+      "tabsH": 64,
       "bodyFont": "\"Plus Jakarta Sans\", system-ui, sans-ser",
       "sidebarFont": "\"Plus Jakarta Sans\", system-ui, sans-ser"
     },

@@ -26,3 +26,6 @@ google-services.json
 # uji UI
 tests/ui/node_modules/
 tests/ui/package-lock.json
+
+# Fixture runtime suite UI (ditulis ulang setiap run)
+tests/ui/fixtures/

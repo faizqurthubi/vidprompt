@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-02T15:49:44.468Z",
-  "passed": 58,
+  "ranAt": "2026-12-02T17:06:04.653Z",
+  "passed": 60,
   "failed": 0,
   "results": [
     {
@@ -149,6 +149,14 @@
     },
     {
       "name": "08c tautan sidebar aktif (backup) punya aria-current=\"page\"",
+      "status": "PASS"
+    },
+    {
+      "name": "08c2 tautan sidebar aktif (bank) punya aria-current=\"page\"; tab atas tidak aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "08c3 sub-tab bank: tepat satu aria-pressed=true",
       "status": "PASS"
     },
     {

@@ -1,19 +1,23 @@
 /* ============================================================================
- * VidPrompt – app.js
+ * VidPrompt – app.js (v1.1.0: bank universal)
  * Antarmuka (Bahasa Indonesia, mobile-first). Semua data pengguna dirender
  * lewat esc(); tidak ada innerHTML dengan data mentah.
+ * Model v2: character, produk, dan template tersimpan di bank universal (data.library);
+ * project hanya menyimpan pilihan (characterId, activeProductId, activeTemplateId), draf, dan riwayat.
  * ==========================================================================*/
 (function () {
   'use strict';
   var VP = window.VP;
   var native = window.VidPromptNative || null; // bridge Kotlin (hanya ada di APK)
-  var STORAGE_KEY = 'vidprompt.data.v1';
+  var STORAGE_KEY = 'vidprompt.data.v1'; // kunci dipertahankan agar data lama (skema v1) otomatis dimigrasikan saat dibuka
+  var PRE_V2_PREFIX = 'vidprompt.data.v1.pre-v2-'; // salinan data lama (pratinjau web) sebelum migrasi
   var data = null;
   var appInfo = null;
   var lastSave = { ok: null, at: null, msg: '' };
   var saveTimer = null;
   var pendingImportCb = null;
-  var ui = { page: 'generator', drawer: false, result: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
+  var migrationReport = null; // ringkasan migrasi v1 -> v2; ditampilkan sekali setelah aplikasi dibuka
+  var ui = { page: 'generator', bankTab: 'products', charId: null, drawer: false, result: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
 
   /* ------------------------------------------------------------ helpers */
   function esc(s) {
@@ -22,11 +26,7 @@
     });
   }
   /* Ikon SVG sebaris (stroke currentColor), pengganti emoji. Dekoratif: aria-hidden. */
-  /* Ikon: Lucide v1.86.0 (ISC) - lisensi di assets/www/licenses/lucide.txt. Kunci lama (close, trash, ...) tetap dipakai kode lain. */
-  /* Ikon: Lucide v1.86.0 (ISC) - lisensi di assets/www/licenses/lucide.txt. Kunci lama (close, trash, ...) tetap dipakai kode lain. */
-  /* Ikon: Lucide v1.86.0 (ISC) - lisensi di assets/www/licenses/lucide.txt. Kunci lama (close, trash, ...) tetap dipakai kode lain. */
-  /* Ikon: Lucide v1.86.0 (ISC) - lisensi di assets/www/licenses/lucide.txt. Kunci lama (close, trash, ...) tetap dipakai kode lain. */
-  /* Ikon: Lucide v1.86.0 (ISC) - lisensi di assets/www/licenses/lucide.txt. Kunci lama (close, trash, ...) tetap dipakai kode lain. */
+  /* Ikon: Lucide v1.86.0 (ISC) - lisensi di assets/www/licenses/lucide.txt. */
   var ICONS = {
     'close': '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />',
     'trash': '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
@@ -50,6 +50,7 @@
     'undo-2': '<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />',
     'clipboard-copy': '<path d="m15 11-3 3 3 3" /> <path d="M16 4h2a2 2 0 012 2v4" /> <path d="M20 14h-8" /> <path d="M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-2" /> <rect x="8" y="2" width="8" height="4" rx="1" />',
     'package': '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" />',
+    'boxes': '<path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z" /> <path d="m7 16.5-4.74-2.85" /> <path d="m7 16.5 5-3" /> <path d="M7 16.5v5.17" /> <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z" /> <path d="m17 16.5-5-3" /> <path d="m17 16.5 4.74-2.85" /> <path d="M17 16.5v5.17" /> <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z" /> <path d="M12 8 7.26 5.15" /> <path d="m12 8 4.74-2.85" /> <path d="M12 13.5V8" />',
     'history': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
     'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />',
     'layout-template': '<rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="9" height="7" x="3" y="14" rx="1" /> <rect width="5" height="7" x="16" y="14" rx="1" />',
@@ -61,6 +62,7 @@
   };
   function icon(name) { return '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + (ICONS[name] || '') + '</svg></span>'; }
   function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function fmtDate(iso) {
     try { return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso; }
   }
@@ -93,7 +95,7 @@
     input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', err.id);
     focusEl(input);
   }
-  function appVersion() { return appInfo ? appInfo.versionName : '1.0.3 (web preview)'; }
+  function appVersion() { return appInfo ? appInfo.versionName : '1.1.0 (web preview)'; }
   function prefersReducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function isMobileLayout() { return !!(window.matchMedia && window.matchMedia('(max-width: 1023px)').matches); }
   function appPackage() { return appInfo ? appInfo.packageName : 'id.vidprompt.app'; }
@@ -111,6 +113,8 @@
     if (lastSave.ok === null) return 'Belum ada perubahan sejak dibuka';
     return lastSave.ok ? ('Tersimpan ' + fmtTime(lastSave.at)) : ('Gagal menyimpan: ' + lastSave.msg);
   }
+  function charName(c) { return c ? (VP.characterLabel(c) + (c.isSample ? ' (contoh)' : '')) : 'Belum ada character'; }
+  function usageText(n) { return n ? ('Dipakai ' + n + ' project') : 'Belum dipakai project mana pun'; }
 
   /* --------------------------------------------------------- persistence */
   function persist() {
@@ -130,6 +134,13 @@
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { saveTimer = null; persist(); }, 300);
   }
+  /* Salinan data lama sebelum migrasi skema: file terpisah di storage pribadi (APK) atau kunci localStorage terpisah (web). */
+  function keepPreV2Copy(raw) {
+    var stamp = VP.nowIso().replace(/[:.]/g, '-');
+    if (native && native.savePreV2) { try { return native.savePreV2(raw) || null; } catch (e) { return null; } }
+    var key = PRE_V2_PREFIX + stamp;
+    try { localStorage.setItem(key, raw); return key; } catch (e) { return null; }
+  }
   function load() {
     var raw = '';
     try { raw = (native && native.loadData) ? String(native.loadData() || '') : String(localStorage.getItem(STORAGE_KEY) || ''); } catch (e) { raw = ''; }
@@ -139,9 +150,20 @@
     if (!parsed || !Array.isArray(parsed.projects)) {
       var stamp = VP.nowIso().replace(/[:.]/g, '-');
       try { localStorage.setItem(STORAGE_KEY + '.corrupt.' + stamp, raw); } catch (e2) { /* abaikan */ }
-      if (native && native.saveCorrupt) { try { native.saveCorrupt(raw); } catch (e2) { /* abaikan */ } }
+      if (native && native.saveCorrupt) { try { native.saveCorrupt(raw); } catch (e2) { /* abaikan */ }
+      }
       data = VP.normalizeData(null); persist();
       toast('Data lokal tidak terbaca (rusak). Salinan data lama disimpan sebagai vidprompt-corrupt-' + stamp + '. Aplikasi dimulai dengan data contoh.', 'error', 10000);
+      return;
+    }
+    if (VP.isLegacyData(parsed)) {
+      // Skema v1 (character/produk/template per project) -> v2 (bank universal). Salinan data lama disimpan dulu.
+      var savedAs = keepPreV2Copy(raw);
+      var mig = VP.migrateData(parsed);
+      data = mig.data;
+      migrationReport = mig.report;
+      migrationReport.savedAs = savedAs;
+      persist();
       return;
     }
     data = VP.normalizeData(parsed);
@@ -229,6 +251,36 @@
       });
     });
   }
+  /* Penjelasan keputusan user (arsitektur v2): entitas bank yang masih dirujuk project tidak dihapus, ditolak dengan alasan. */
+  function blockedDialog(title, reason) {
+    openModal({
+      title: esc(title),
+      body: '<div class="status warn">' + icon('info') + '<b>' + esc(reason) + '</b></div>' +
+        '<p class="muted small">Entitas bank yang masih dipakai project tidak dihapus agar project tersebut tidak kehilangan data. Pilih entitas lain di project yang disebutkan (dropdown di Generator), lalu hapus lagi.</p>',
+      footer: '<button class="btn" data-action="modal-close">Tutup</button>'
+    });
+  }
+  /* Ringkasan migrasi v1 -> v2: ditampilkan sekali setelah data lama dipindahkan ke bank. */
+  function showMigrationSummary() {
+    var r = migrationReport;
+    if (!r) return;
+    migrationReport = null;
+    var li = function (label, total, merged, flagged) {
+      return '<li><span>' + esc(label) + '</span> ' + total + ' dipindahkan' + (merged ? ', ' + merged + ' digabung karena identik' : '') + (flagged ? ', ' + flagged + ' ditandai “kemungkinan duplikat”' : '') + '</li>';
+    };
+    openModal({
+      title: 'Data dipindahkan ke bank universal',
+      body: '<p>VidPrompt 1.1.0 menyimpan <b>character, produk, dan template di satu bank</b> yang bisa dipakai semua project. Data lama Anda telah dipindahkan otomatis; setiap project tetap memakai character, produk, dan template yang sama seperti sebelumnya.</p>' +
+        '<ul class="kv small">' +
+        '<li><span>Project</span> ' + r.projects + ' (tidak berubah)</li>' +
+        li('Produk', r.products, r.mergedProducts, r.flaggedProducts) +
+        li('Character', r.characters, r.mergedCharacters, r.flaggedCharacters) +
+        li('Template', r.templates, r.mergedTemplates, r.flaggedTemplates) +
+        '</ul>' +
+        '<p class="muted small">' + (r.savedAs ? 'Salinan data lama (sebelum migrasi) disimpan sebagai <code>' + esc(r.savedAs) + '</code>.' : 'Salinan data lama tidak bisa dibuat (penyimpanan penuh atau tidak tersedia).') + ' Tidak ada data yang dibuang. Entri yang ditandai “kemungkinan duplikat” dapat Anda periksa dan hapus manual di halaman Bank.</p>',
+      footer: '<button class="btn primary" data-action="modal-close">Mengerti</button>'
+    });
+  }
   function updateBackFlag() {
     var flag = ui.drawer || ui.modals.length > 0;
     if (native && native.setBackFlag) { try { native.setBackFlag(flag); } catch (e) { /* abaikan */ } }
@@ -258,9 +310,10 @@
   function renderSidebar() {
     $('#projectList').innerHTML = data.projects.map(function (p) {
       var active = p.id === data.activeProjectId;
+      var prod = VP.getActiveProduct(data, p);
       return '<li><button class="proj-item' + (active ? ' active' : '') + '" data-action="switch-project" data-id="' + esc(p.id) + '" aria-current="' + (active ? 'true' : 'false') + '">' +
         '<span class="proj-name">' + esc(p.name) + '</span>' +
-        '<span class="proj-meta">' + esc(p.code) + ' · ' + p.products.length + ' produk' + (p.isSample ? ' · DATA CONTOH' : '') + '</span>' +
+        '<span class="proj-meta">' + esc(p.code) + ' · ' + esc(prod ? prod.name : 'Belum ada produk aktif') + (p.isSample ? ' · DATA CONTOH' : '') + '</span>' +
         '</button></li>';
     }).join('');
     var ss = $('#saveStatus'); if (ss) { ss.textContent = lastSaveText(); ss.className = 'save-status ' + (lastSave.ok === false ? 'bad' : ''); }
@@ -277,7 +330,6 @@
     });
     var pn = $('#projectName'); if (pn) pn.title = p.name; // nama lengkap tetap bisa dilihat saat terpotong
   }
-  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function render() {
     var p = activeProject();
     renderSidebar();
@@ -288,15 +340,18 @@
   }
   function renderPage(p) {
     switch (ui.page) {
-      case 'character': return pageCharacter(p);
-      case 'products': return pageProducts(p);
-      case 'templates': return pageTemplates(p);
       case 'history': return pageHistory(p);
+      case 'bank': return pageBank(p);
       case 'backup': return pageBackup(p);
       default: return pageGenerator(p);
     }
   }
   function navigate(page) {
+    // navigasi lama (tab Character/Produk/Template) kini mengarah ke halaman Bank
+    if (page === 'character') { ui.bankTab = 'characters'; ui.charId = activeProject().characterId; page = 'bank'; }
+    else if (page === 'products') { ui.bankTab = 'products'; page = 'bank'; }
+    else if (page === 'templates') { ui.bankTab = 'templates'; page = 'bank'; }
+    if (ui.page !== page) { ui.charEditing = false; ui.charDraft = null; }
     ui.page = page;
     ui.drawer = false;
     syncDrawer();
@@ -312,23 +367,28 @@
       '<span class="tile-text"><b>' + esc(label) + '</b><span class="tile-status">' + esc(status) + '</span></span>' +
       (navTo ? '<button class="link" data-nav="' + navTo + '">Buka</button>' : '') + '</li>';
   }
-  function genStatusHtml(check) {
+  function characterTileText(character) {
+    if (!character) return 'Belum ada character yang dipilih';
+    var cs = VP.characterStatus(character);
+    return !cs.locked ? 'Belum dikunci' : (cs.complete ? 'Lengkap dan terkunci' : 'Terkunci, belum lengkap: ' + cs.missing.join(', '));
+  }
+  function genStatusHtml(check, character) {
     var items = [];
     var cs = check.character;
-    items.push(statusLine(cs.locked && cs.complete, 'Character Bible', !cs.locked ? 'Belum dikunci' : (cs.complete ? 'Lengkap dan terkunci' : 'Terkunci, belum lengkap: ' + cs.missing.join(', ')), 'character'));
+    items.push(statusLine(!!character && cs.locked && cs.complete, 'Character Bible', characterTileText(character), 'character'));
     if (check.product) {
-      var ps = VP.productStatus(null, check.product, check.template);
+      var ps = VP.productStatus(check.product, check.template);
       items.push(statusLine(ps.complete, 'BAHAN produk', ps.complete ? 'Lengkap untuk template aktif' : 'Belum lengkap: ' + ps.missing.map(function (m) { return m.label; }).join(', '), 'products'));
-    } else items.push(statusLine(false, 'BAHAN produk', 'Belum ada produk aktif', 'products'));
+    } else items.push(statusLine(false, 'BAHAN produk', 'Belum ada produk yang dipilih', 'products'));
     if (check.template) {
       var noInputs = !check.template.extraInputs.length;
       items.push(statusLine(check.missingInputs.length === 0, 'Input template', check.missingInputs.length === 0 ? (noInputs ? 'Tidak ada input tambahan' : 'Lengkap') : 'Belum diisi: ' + check.missingInputs.join(', '), null));
     }
     return '<ul class="checklist" aria-label="Status kelengkapan">' + items.join('') + '</ul>';
   }
-  function bahanStatusHtml(p, product, template) {
-    if (!product) return '<div class="status warn"><b>Belum ada produk aktif.</b> Tambahkan produk terlebih dahulu.</div>';
-    var st = VP.productStatus(p, product, template);
+  function bahanStatusHtml(product, template) {
+    if (!product) return '<div class="status warn"><b>Belum ada produk yang dipilih.</b> Pilih produk dari Product Bank di atas, atau tambahkan produk baru.</div>';
+    var st = VP.productStatus(product, template);
     if (st.complete) return '<div class="status ok"><b>BAHAN lengkap</b> untuk template “' + esc(st.templateName || '-') + '”.</div>';
     return '<div class="status warn"><b>BAHAN belum lengkap</b> untuk template “' + esc(st.templateName) + '”. Field yang kurang:<ul class="missing-list">' +
       st.missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul>' +
@@ -344,25 +404,33 @@
       '<p class="muted small"><b>Salin prompt</b> = metadata + fenced block lengkap. <b>Salin isi saja</b> = isi prompt tanpa metadata dan tanpa tanda fence. Hasil tidak dapat diedit agar Character Bible dan BAHAN wajib tidak terhapus. Sudah tersimpan di Riwayat.</p>';
   }
   function pageGenerator(p) {
-    var product = VP.getActiveProduct(p), template = VP.getActiveTemplate(p);
-    var check = VP.canGenerate(p);
+    var product = VP.getActiveProduct(data, p), template = VP.getActiveTemplate(data, p), character = VP.getActiveCharacter(data, p);
+    var check = VP.canGenerate(data, p);
     var inputs = template ? VP.getInputs(p, template) : {};
     var step = 1;
     var html = '<div class="gen-grid"><section class="card">';
-    html += '<h2 class="step">' + (step++) + ' · Produk aktif</h2>';
-    html += '<label class="field"><span>Produk</span><select data-gen-product' + (p.products.length ? '' : ' disabled') + '>';
-    if (!p.products.length) html += '<option value="">Belum ada produk</option>';
-    p.products.forEach(function (pr) { html += '<option value="' + esc(pr.id) + '"' + (product && pr.id === product.id ? ' selected' : '') + '>' + esc(pr.name) + '</option>'; });
+    html += '<h2 class="step">' + (step++) + ' · Character</h2>';
+    html += '<label class="field"><span>Character (dari Character Bank)</span><select data-gen-character' + (data.library.characters.length ? '' : ' disabled') + '>';
+    if (!data.library.characters.length) html += '<option value="">Belum ada character di bank</option>';
+    else html += '<option value="">' + (character ? '– pilih character –' : 'Belum ada character yang dipilih') + '</option>';
+    data.library.characters.forEach(function (c) { html += '<option value="' + esc(c.id) + '"' + (character && c.id === character.id ? ' selected' : '') + '>' + esc(charName(c)) + '</option>'; });
     html += '</select></label>';
-    html += '<div class="row-actions"><button class="btn small" data-action="product-new">' + icon('plus') + 'Tambah produk</button><button class="btn small ghost" data-nav="products">Kelola Product Bank</button></div>';
-    html += bahanStatusHtml(p, product, template);
+    html += '<div class="row-actions"><button class="btn small" data-action="character-new">' + icon('plus') + 'Tambah character</button><button class="btn small ghost" data-nav="bank" data-bank-tab="characters">Kelola Character Bank</button></div>';
+    html += '<h2 class="step">' + (step++) + ' · Produk</h2>';
+    html += '<label class="field"><span>Produk (dari Product Bank)</span><select data-gen-product' + (data.library.products.length ? '' : ' disabled') + '>';
+    if (!data.library.products.length) html += '<option value="">Belum ada produk</option>';
+    else html += '<option value="">' + (product ? '– pilih produk –' : 'Belum ada produk yang dipilih') + '</option>';
+    data.library.products.forEach(function (pr) { html += '<option value="' + esc(pr.id) + '"' + (product && pr.id === product.id ? ' selected' : '') + '>' + esc(pr.name) + '</option>'; });
+    html += '</select></label>';
+    html += '<div class="row-actions"><button class="btn small" data-action="product-new">' + icon('plus') + 'Tambah produk</button><button class="btn small ghost" data-nav="bank" data-bank-tab="products">Kelola Product Bank</button></div>';
+    html += bahanStatusHtml(product, template);
     html += '<h2 class="step">' + (step++) + ' · Template</h2>';
-    html += '<label class="field"><span>Template</span><select data-gen-template' + (p.templates.length ? '' : ' disabled') + '>';
-    if (!p.templates.length) html += '<option value="">Belum ada template</option>';
-    p.templates.forEach(function (t) { html += '<option value="' + esc(t.id) + '"' + (template && t.id === template.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; });
+    html += '<label class="field"><span>Template (dari Prompt Bank)</span><select data-gen-template' + (data.library.templates.length ? '' : ' disabled') + '>';
+    if (!data.library.templates.length) html += '<option value="">Belum ada template</option>';
+    data.library.templates.forEach(function (t) { html += '<option value="' + esc(t.id) + '"' + (template && t.id === template.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; });
     html += '</select></label>';
     if (template) html += '<p class="muted small">' + esc(template.description) + '</p>';
-    html += '<div class="row-actions"><button class="btn small ghost" data-nav="templates">Kelola Prompt Bank</button></div>';
+    html += '<div class="row-actions"><button class="btn small ghost" data-nav="bank" data-bank-tab="templates">Kelola Prompt Bank</button></div>';
     if (template && template.extraInputs.length) {
       html += '<h2 class="step">' + (step++) + ' · Input tambahan</h2>';
       template.extraInputs.forEach(function (i) {
@@ -371,20 +439,20 @@
           '<textarea rows="3" data-input="' + esc(i.id) + '" aria-describedby="err-' + esc(i.id) + '"' + (missing ? ' aria-invalid="true"' : '') + ' placeholder="' + esc(i.placeholder) + '">' + esc(inputs[i.id] || '') + '</textarea><small class="field-error" id="err-' + esc(i.id) + '">Wajib diisi sebelum prompt bisa dibuat.</small></label>';
       });
     }
-    html += '<h2 class="step">' + (step++) + ' · Periksa & buat</h2><div id="genStatus">' + genStatusHtml(check) + '</div>';
+    html += '<h2 class="step">' + (step++) + ' · Periksa & buat</h2><div id="genStatus">' + genStatusHtml(check, character) + '</div>';
     // Maks SATU primary per layar (DESIGN.md): setelah ada hasil, primary = "Salin prompt" di kartu hasil.
     html += '<button id="btnGenerate" class="' + (ui.result ? 'btn big' : 'btn primary big') + '" data-action="generate"' + (check.ok ? '' : ' disabled') + '>' + icon('text-cursor-input') + 'Buat prompt</button>';
-    html += '<p class="muted small">Character Bible terkunci dan BAHAN produk disisipkan otomatis ke setiap prompt baru. Mengganti produk hanya mengubah variabel produk; character tidak berubah.</p>';
+    html += '<p class="muted small">Character, produk, dan template dipilih dari <b>bank universal</b> (berlaku untuk semua project). Character Bible terkunci dan BAHAN produk disisipkan otomatis ke setiap prompt baru. Mengganti produk atau character hanya mengubah variabel yang disisipkan; riwayat lama adalah snapshot.</p>';
     html += '</section>';
     html += '<section class="card result-card" id="resultCard">' + resultHtml(ui.result) + '</section></div>';
     return html;
   }
   function refreshGenStatus() {
     var p = activeProject();
-    var check = VP.canGenerate(p);
-    var box = $('#genStatus'); if (box) box.innerHTML = genStatusHtml(check);
+    var check = VP.canGenerate(data, p);
+    var box = $('#genStatus'); if (box) box.innerHTML = genStatusHtml(check, VP.getActiveCharacter(data, p));
     var btn = $('#btnGenerate'); if (btn) btn.disabled = !check.ok;
-    var template = VP.getActiveTemplate(p);
+    var template = VP.getActiveTemplate(data, p);
     if (template) template.extraInputs.forEach(function (i) {
       var lab = $('[data-field-for="' + i.id + '"]');
       var missing = !!(i.required && VP.isBlank(VP.getInputs(p, template)[i.id]));
@@ -392,17 +460,16 @@
       var ta = lab ? lab.querySelector('[data-input]') : null;
       if (ta) { if (missing) ta.setAttribute('aria-invalid', 'true'); else ta.removeAttribute('aria-invalid'); }
     });
-    var bs = $('#bahanInline'); // tidak dipakai; status BAHAN diperbarui saat render
   }
   function generate() {
     var p = activeProject();
-    var check = VP.canGenerate(p);
+    var check = VP.canGenerate(data, p);
     if (!check.ok) {
       toast('Prompt belum bisa dibuat: ' + check.reasons.map(function (r) { return r.text; }).join(' · '), 'error', 7000);
       refreshGenStatus();
       return;
     }
-    var r = VP.buildPrompt(p);
+    var r = VP.buildPrompt(data, p);
     p.history.unshift(VP.historyEntry(r, p));
     touch(p);
     ui.result = r;
@@ -452,15 +519,52 @@
     });
   }
 
+  /* ---------------------------------------------------------------- bank */
+  function pageBank(p) {
+    var tabs = [['products', 'Produk', 'package'], ['characters', 'Character', 'user'], ['templates', 'Template', 'layout-template']];
+    var counts = { products: data.library.products.length, characters: data.library.characters.length, templates: data.library.templates.length };
+    var html = '<section class="card"><div class="card-head"><h2>Bank universal</h2><span class="pill">' + (counts.products + counts.characters + counts.templates) + ' entitas</span></div>';
+    html += '<p class="muted"><b>Berlaku untuk semua project.</b> Character, produk, dan template disimpan sekali di sini; setiap project cukup <b>memilih</b> yang akan dipakai lewat dropdown di Generator. Perubahan pada entitas bank berlaku untuk semua project yang memakainya; riwayat prompt lama tetap snapshot. Entitas yang masih dipakai project lain tidak bisa dihapus.</p>';
+    html += '<div class="tabs bank-tabs" aria-label="Bagian bank">' + tabs.map(function (t) {
+      var on = ui.bankTab === t[0];
+      return '<button class="' + (on ? 'active' : '') + '" data-action="bank-tab" data-id="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + icon(t[2]) + t[1] + ' (' + counts[t[0]] + ')</button>';
+    }).join('') + '</div>';
+    html += '</section>';
+    if (ui.bankTab === 'characters') html += bankCharactersHtml(p);
+    else if (ui.bankTab === 'templates') html += bankTemplatesHtml(p);
+    else html += bankProductsHtml(p);
+    return html;
+  }
+  function possibleDuplicatePill() { return ' <span class="pill warn">' + icon('info') + 'Kemungkinan duplikat</span>'; }
+
   /* ----------------------------------------------------------- character */
-  function pageCharacter(p) {
-    var c = p.character;
-    var cs = VP.characterStatus(p);
+  function bankCharactersHtml(p) {
+    var chars = data.library.characters;
+    var sel = VP.getCharacter(data, ui.charId) || VP.getActiveCharacter(data, p) || chars[0] || null;
+    ui.charId = sel ? sel.id : null;
+    var html = '<section class="card"><div class="card-head"><h2>Character Bank</h2><div class="row-actions"><button class="btn" data-action="character-new">' + icon('plus') + 'Tambah character</button></div></div>';
+    html += '<p class="muted">Character di sini <b>berlaku untuk semua project</b>. Prompt baru hanya dapat dibuat jika character yang dipilih project <b>lengkap</b> dan <b>terkunci</b>; character terkunci otomatis masuk ke setiap prompt baru dan tidak dapat dihapus dari hasil prompt. Mengubah character memengaruhi prompt baru di semua project yang memakainya; riwayat lama adalah snapshot. Jangan mengarang identitas atau informasi pribadi.</p>';
+    if (!chars.length) html += '<div class="placeholder"><p>Belum ada character di bank. Tambah dengan tombol di atas.</p></div>';
+    else html += '<ul class="cards">' + chars.map(function (c) {
+      var cs = VP.characterStatus(c), used = VP.characterUsage(data, c.id).length, isSel = !!(sel && c.id === sel.id), inProject = p.characterId === c.id;
+      return '<li class="item-card' + (isSel ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(charName(c)) + '</b>' + (inProject ? ' <span class="pill ok">Dipakai project ini</span>' : '') + (c.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (c.possibleDuplicate ? possibleDuplicatePill() : '') +
+        '<div class="muted small">' + esc(usageText(used)) + '</div></div>' +
+        '<span class="pill ' + (cs.locked && cs.complete ? 'ok' : 'warn') + '">' + (cs.locked ? icon('lock') + 'Terkunci' : icon('unlock') + 'Belum dikunci') + '</span></div>' +
+        (cs.complete ? '' : '<ul class="missing-list small">' + cs.missing.map(function (m) { return '<li>' + esc(m) + ' belum diisi</li>'; }).join('') + '</ul>') +
+        '<div class="row-actions">' + (isSel ? '' : '<button class="btn small" data-action="character-select" data-id="' + esc(c.id) + '">' + icon('eye') + 'Buka</button>') +
+        (inProject ? '' : '<button class="btn small" data-action="character-use" data-id="' + esc(c.id) + '">' + icon('circle-check-big') + 'Pakai di project ini</button>') +
+        '<button class="btn small icon-only danger ghost" data-action="character-delete" data-id="' + esc(c.id) + '" aria-label="Hapus character ' + esc(charName(c)) + '" title="Hapus character ' + esc(charName(c)) + '">' + icon('trash-2') + '</button></div></li>';
+    }).join('') + '</ul>';
+    html += '</section>';
+    if (sel) html += characterEditorHtml(sel);
+    return html;
+  }
+  function characterEditorHtml(c) {
+    var cs = VP.characterStatus(c);
     var editing = ui.charEditing || !c.locked;
     if (editing && !ui.charDraft) ui.charDraft = JSON.parse(JSON.stringify(c.fields));
-    var html = '<section class="card">';
-    html += '<div class="card-head"><h2>Character Bible</h2><span class="pill ' + (c.locked ? 'ok' : 'warn') + '">' + (c.locked ? icon('lock') + 'Terkunci' : icon('unlock') + (editing ? 'Terbuka, sedang diedit' : 'Belum dikunci')) + '</span></div>';
-    html += '<p class="muted">Prompt baru hanya dapat dibuat jika Character Bible <b>lengkap</b> dan <b>terkunci</b>. Character yang terkunci otomatis masuk ke setiap prompt baru dan tidak dapat dihapus dari hasil prompt. Mengubah character hanya memengaruhi prompt baru; riwayat lama adalah snapshot. Jangan mengarang identitas atau informasi pribadi.</p>';
+    var html = '<section class="card" id="charEditor"><h2 tabindex="-1" id="charEditorHeading">Character: ' + esc(charName(c)) + '</h2>';
+    html += '<div class="card-head"><h3>Character Bible</h3><span class="pill ' + (c.locked ? 'ok' : 'warn') + '">' + (c.locked ? icon('lock') + 'Terkunci' : icon('unlock') + (editing ? 'Terbuka, sedang diedit' : 'Belum dikunci')) + '</span></div>';
     if (!cs.complete) html += '<div class="status warn">Field yang belum diisi: ' + cs.missing.map(esc).join(', ') + '. Field yang tidak relevan dapat diisi secara eksplisit dengan “Tidak berlaku”.</div>';
     html += '<div class="char-form">';
     VP.CHAR_FIELDS.forEach(function (f, idx) {
@@ -480,8 +584,8 @@
       html += '<div class="row-actions sticky"><span class="lock-label">' + icon('lock') + 'Terkunci: field tidak dapat diedit</span><button class="btn primary big" data-action="char-unlock">' + icon('lock-open') + 'Buka kunci</button></div>';
     } else {
       html += '<div class="row-actions sticky"><button class="btn primary big" data-action="char-save">' + icon('lock') + (c.locked ? 'Simpan dan kunci lagi' : 'Simpan dan kunci') + '</button><button class="btn big" data-action="char-cancel">Batal</button></div>';
-      if (!c.locked) html += '<p class="muted small">Alur project baru: isi seluruh field (atau tulis “Tidak berlaku” untuk yang tidak relevan), lalu kunci untuk mulai membuat prompt.</p>';
-      else html += '<p class="muted small">Perubahan dicatat di log di bawah hanya jika ada field yang berubah. Prompt baru setelah ini akan memakai character yang baru; riwayat lama tidak berubah.</p>';
+      if (!c.locked) html += '<p class="muted small">Isi seluruh field (atau tulis “Tidak berlaku” untuk yang tidak relevan), lalu kunci. Character yang terkunci bisa dipilih project mana pun.</p>';
+      else html += '<p class="muted small">Perubahan dicatat di log di bawah hanya jika ada field yang berubah. Prompt baru setelah ini (di semua project yang memakai character ini) akan memakai character yang baru; riwayat lama tidak berubah.</p>';
     }
     html += '</section>';
     html += '<section class="card"><h3>Log perubahan character</h3>';
@@ -490,31 +594,68 @@
     html += '</section>';
     return html;
   }
+  function selectedCharacter() { return VP.getCharacter(data, ui.charId) || VP.getActiveCharacter(data, activeProject()) || data.library.characters[0] || null; }
+  function openNewCharacter() {
+    openModal({
+      title: 'Tambah character',
+      body: '<div class="form"><label class="field"><span>Nama persona atau talent <b class="req">wajib</b></span><input id="cnName" placeholder="mis. Talent utama (atau “Belum diketahui”)" autocomplete="off"><small class="hint">Jangan mengarang identitas. Bila belum tersedia, tulis “Belum diketahui”; field lain diisi pada langkah berikutnya.</small></label><p class="muted small">Character tersimpan di bank universal dan bisa dipakai di semua project.</p></div>',
+      footer: '<button class="btn" data-action="modal-close">Batal</button><button class="btn primary" data-action="cn-create">' + icon('plus') + 'Buat character</button>',
+      onMount: function (el) { var i = el.querySelector('#cnName'); setTimeout(function () { i.focus(); }, 50); }
+    });
+  }
+  function createCharacterFromModal(el) {
+    var name = VP.trim(el.querySelector('#cnName').value);
+    if (!name) { setFieldError(el.querySelector('#cnName'), 'Nama wajib diisi. Bila belum tersedia, tulis “Belum diketahui”.'); return; }
+    var c = VP.createCharacter({ fields: { name: name } });
+    data.library.characters.push(c);
+    ui.charId = c.id; ui.charEditing = true; ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+    ui.page = 'bank'; ui.bankTab = 'characters';
+    persist(); closeTopModal(); render();
+    focusEl($('#charEditorHeading'));
+    toast('Character dibuat di bank (belum terkunci). Lengkapi field lalu tekan “Simpan dan kunci”.');
+  }
+  function characterSelect(id) {
+    if (!VP.getCharacter(data, id)) return;
+    ui.charId = id; ui.charEditing = false; ui.charDraft = null;
+    render();
+    focusEl($('#charEditorHeading'));
+  }
+  function characterUse(id) {
+    var p = activeProject();
+    if (!VP.getCharacter(data, id)) return;
+    p.characterId = id; touch(p); persist(); render();
+    toast('Character dipilih untuk project “' + p.name + '”.');
+  }
   function charUnlock() {
+    var c = selectedCharacter(); if (!c) return;
+    var used = VP.characterUsage(data, c.id);
     confirmDialog({
       title: 'Buka kunci Character Bible?',
-      message: 'Mengubah character akan mengubah semua prompt baru di project ini. Lanjutkan?',
+      message: 'Mengubah character ini akan mengubah semua prompt baru di ' + (used.length ? used.length + ' project yang memakainya' : 'project yang memakainya') + '. Lanjutkan?',
       confirmLabel: 'Ya, buka kunci', cancelLabel: 'Batal'
     }).then(function (ok) {
       if (!ok) return;
-      var p = activeProject();
       ui.charEditing = true;
-      ui.charDraft = JSON.parse(JSON.stringify(p.character.fields));
+      ui.charDraft = JSON.parse(JSON.stringify(c.fields));
       render();
       toast('Character dibuka. Simpan dan kunci lagi setelah selesai.');
     });
   }
   function charSave() {
-    var p = activeProject(), c = p.character;
-    var res = VP.saveCharacter(p, ui.charDraft);
+    var c = selectedCharacter(); if (!c) return;
+    var res = VP.saveCharacter(c, ui.charDraft);
     if (!res.ok) {
       toast('Character belum lengkap: ' + res.missing.join(', ') + '. Isi field atau tulis “Tidak berlaku”.', 'error', 8000);
       var first = $('.char-form .field.missing [data-char]'); if (first) focusEl(first); // error juga ditandai di bawah tiap field (class .missing)
       return;
     }
     ui.charEditing = false; ui.charDraft = null;
-    touch(p); persist(); render();
-    if (res.logAdded) toast(res.changed.length ? 'Character tersimpan, dicatat di log, dan dikunci lagi.' : 'Character dikunci dan dicatat di log.');
+    var p = activeProject();
+    var autoSelected = false;
+    if (!p.characterId) { p.characterId = c.id; touch(p); autoSelected = true; }
+    persist(); render();
+    if (autoSelected) toast('Character tersimpan dan dikunci. Karena project “' + p.name + '” belum memilih character, character ini dipilih otomatis (bisa diganti di Generator).');
+    else if (res.logAdded) toast(res.changed.length ? 'Character tersimpan, dicatat di log, dan dikunci lagi.' : 'Character dikunci dan dicatat di log.');
     else toast('Tidak ada perubahan field. Character tetap terkunci (tanpa catatan baru).');
   }
   function charCancel() {
@@ -522,20 +663,33 @@
     render();
     toast('Perubahan character dibatalkan.');
   }
+  function characterDelete(id) {
+    var c = VP.getCharacter(data, id); if (!c) return;
+    var used = VP.characterUsage(data, id);
+    if (used.length) { blockedDialog('Character tidak bisa dihapus', 'Dipakai oleh project: ' + used.map(function (p) { return p.name; }).join(', ') + '. Pilih character lain di project tersebut terlebih dahulu.'); return; }
+    confirmDialog({ title: 'Hapus character?', message: 'Hapus character “' + charName(c) + '” dari Character Bank?', detail: 'Riwayat prompt lama tidak berubah (snapshot). Tidak ada project yang memakai character ini.', confirmLabel: 'Hapus character', danger: true }).then(function (ok) {
+      if (!ok) return;
+      VP.removeCharacter(data, id);
+      if (ui.charId === id) ui.charId = data.library.characters[0] ? data.library.characters[0].id : null;
+      ui.charEditing = false; ui.charDraft = null;
+      persist(); render();
+      toast('Character dihapus dari bank.');
+    });
+  }
 
   /* ------------------------------------------------------------- products */
-  function pageProducts(p) {
-    var template = VP.getActiveTemplate(p);
+  function bankProductsHtml(p) {
+    var template = VP.getActiveTemplate(data, p);
     var html = '<section class="card"><div class="card-head"><h2>Product Bank</h2><div class="row-actions"><button class="btn primary" data-action="product-new">' + icon('plus') + 'Tambah produk</button><button class="btn" data-action="product-csv">' + icon('file-up') + 'Impor CSV</button></div></div>';
-    html += '<p class="muted">Produk aktif dipakai pada generator (dropdown di bagian atas). Status <b>BAHAN</b> dihitung otomatis dari validasi terhadap template aktif (“' + esc(template ? template.name : '-') + '”). Field kosong = belum lengkap bila dibutuhkan template. Untuk pengalaman, kekurangan, alternatif, atau link yang tidak tersedia, nyatakan “Belum diketahui” / “Tidak berlaku”. Prompt akan melarang AI menebaknya. Jangan mengarang pengalaman, kekurangan, manfaat, harga, atau link.</p>';
-    if (!p.products.length) html += '<div class="placeholder"><p>Belum ada produk di Product Bank. Tambah satu per satu atau impor CSV dengan tombol di atas.</p></div>'; // tombol pengisi = aksi primary di kepala kartu (hindari dua tombol berlabel sama)
-    else html += '<ul class="cards">' + p.products.map(function (pr) {
-      var st = VP.productStatus(p, pr, template), active = pr.id === p.activeProductId;
-      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(pr.name) + '</b>' + (active ? ' <span class="pill ok">Aktif</span>' : '') + '<div class="muted small">' + esc(pr.category || 'Kategori belum diisi') + '</div></div>' +
+    html += '<p class="muted">Produk di sini <b>berlaku untuk semua project</b>; project memilih satu produk aktif lewat dropdown Generator. Status <b>BAHAN</b> dihitung otomatis dari validasi terhadap template aktif project ini (“' + esc(template ? template.name : '-') + '”). Field kosong = belum lengkap bila dibutuhkan template. Untuk pengalaman, kekurangan, alternatif, atau link yang tidak tersedia, nyatakan “Belum diketahui” / “Tidak berlaku”. Prompt akan melarang AI menebaknya. Jangan mengarang pengalaman, kekurangan, manfaat, harga, atau link.</p>';
+    if (!data.library.products.length) html += '<div class="placeholder"><p>Belum ada produk di Product Bank. Tambah satu per satu atau impor CSV dengan tombol di atas.</p></div>';
+    else html += '<ul class="cards">' + data.library.products.map(function (pr) {
+      var st = VP.productStatus(pr, template), active = pr.id === p.activeProductId, used = VP.productUsage(data, pr.id).length;
+      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(pr.name) + '</b>' + (active ? ' <span class="pill ok">Dipakai project ini</span>' : '') + (pr.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (pr.possibleDuplicate ? possibleDuplicatePill() : '') + '<div class="muted small">' + esc(pr.category || 'Kategori belum diisi') + ' · ' + esc(usageText(used)) + '</div></div>' +
         '<span class="pill ' + (st.complete ? 'ok' : 'warn') + '">BAHAN ' + (st.complete ? 'lengkap' : 'belum lengkap') + '</span></div>' +
         (st.complete ? '' : '<ul class="missing-list small">' + st.missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul>') +
         '<div class="muted small">Foto referensi: ' + (pr.referencePhoto ? icon('camera') + ' ' + esc(pr.referencePhoto.name) : 'tidak ada') + ' · Link: ' + ((pr.link && !VP.isMarker(pr.link)) ? 'tersedia' : 'belum ada') + '</div>' +
-        '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="product-activate" data-id="' + esc(pr.id) + '">' + icon('circle-check-big') + 'Jadikan aktif</button>') +
+        '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="product-activate" data-id="' + esc(pr.id) + '">' + icon('circle-check-big') + 'Pakai di project ini</button>') +
         '<button class="btn small icon-only" data-action="product-edit" data-id="' + esc(pr.id) + '" aria-label="Ubah produk ' + esc(pr.name) + '" title="Ubah produk ' + esc(pr.name) + '">' + icon('pencil') + '</button><button class="btn small icon-only danger ghost" data-action="product-delete" data-id="' + esc(pr.id) + '" aria-label="Hapus produk ' + esc(pr.name) + '" title="Hapus produk ' + esc(pr.name) + '">' + icon('trash-2') + '</button></div></li>';
     }).join('') + '</ul>';
     html += '</section>';
@@ -543,7 +697,7 @@
     return html;
   }
   function productFormHtml(draft) {
-    return '<div class="form">' + VP.PRODUCT_FIELDS.map(function (f) {
+    return '<p class="muted small">Produk tersimpan di <b>bank universal</b> dan bisa dipakai di semua project.</p><div class="form">' + VP.PRODUCT_FIELDS.map(function (f) {
       var s = '<label class="field"><span>' + esc(f.label) + (f.soft ? '' : ' <b class="req">wajib</b>') + '</span><textarea rows="2" data-pf="' + f.key + '">' + esc(draft[f.key]) + '</textarea>';
       if (f.soft) s += '<div class="chips"><button type="button" class="btn small" data-action="pf-marker" data-key="' + f.key + '" data-marker="Belum diketahui">Belum diketahui</button><button type="button" class="btn small" data-action="pf-marker" data-key="' + f.key + '" data-marker="Tidak berlaku">Tidak berlaku</button></div>';
       if (f.hint) s += '<small class="hint">' + esc(f.hint) + '</small>';
@@ -562,17 +716,15 @@
   }
   function updateBahanLive(el) {
     var box = el.querySelector('#bahanLive'); if (!box) return;
-    var p = activeProject();
-    var tpl = VP.getActiveTemplate(p);
+    var tpl = VP.getActiveTemplate(data, activeProject());
     var prod = VP.createProduct(readProductForm(el));
     var missing = VP.productMissingFields(prod, tpl);
     box.innerHTML = missing.length
-      ? '<div class="status warn small"><b>BAHAN belum lengkap</b> untuk template aktif' + (tpl ? ' “' + esc(tpl.name) + '”' : '') + ':<ul class="missing-list">' + missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul></div>'
-      : '<div class="status ok small"><b>BAHAN lengkap</b> untuk template aktif.</div>';
+      ? '<div class="status warn small"><b>BAHAN belum lengkap</b> untuk template aktif project ini' + (tpl ? ' “' + esc(tpl.name) + '”' : '') + ':<ul class="missing-list">' + missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul></div>'
+      : '<div class="status ok small"><b>BAHAN lengkap</b> untuk template aktif project ini.</div>';
   }
   function openProductEditor(productId) {
-    var p = activeProject();
-    var product = productId ? VP.getProduct(p, productId) : null;
+    var product = productId ? VP.getProduct(data, productId) : null;
     var draft = product ? JSON.parse(JSON.stringify(product)) : VP.createProduct();
     var isNew = !product;
     openModal({
@@ -622,29 +774,29 @@
     // error di bawah input (DESIGN.md), bukan toast
     if (!VP.trim(attrs.name)) { setFieldError(el.querySelector('[data-pf="name"]'), 'Nama produk wajib diisi.'); return; }
     if (VP.trim(attrs.link) && !VP.isMarker(attrs.link) && !VP.isValidLink(attrs.link)) { setFieldError(el.querySelector('[data-pf="link"]'), 'Link tidak valid: awali dengan http:// atau https:// (hanya format yang diperiksa, halaman tidak dibuka).'); return; }
-    var existing = el.__draft.id ? VP.getProduct(p, el.__draft.id) : null;
+    var existing = el.__draft.id ? VP.getProduct(data, el.__draft.id) : null;
     if (existing) {
       VP.PRODUCT_FIELDS.forEach(function (f) { existing[f.key] = VP.sanitizeText(attrs[f.key]); });
       existing.referencePhoto = attrs.referencePhoto;
       existing.updatedAt = VP.nowIso();
-      toast('Produk diperbarui.');
+      toast('Produk diperbarui (berlaku untuk semua project yang memakainya).');
     } else {
       var prod = VP.createProduct(attrs);
-      p.products.push(prod);
-      if (!p.activeProductId) p.activeProductId = prod.id;
-      toast('Produk ditambahkan ke Product Bank.');
+      data.library.products.push(prod);
+      if (!p.activeProductId) { p.activeProductId = prod.id; touch(p); toast('Produk ditambahkan ke Product Bank dan dipilih untuk project “' + p.name + '” (sebelumnya belum memilih produk).'); }
+      else toast('Produk ditambahkan ke Product Bank.');
     }
-    touch(p); persist(); closeTopModal(); render();
+    persist(); closeTopModal(); render();
   }
   function productDelete(id) {
-    var p = activeProject();
-    var prod = VP.getProduct(p, id); if (!prod) return;
-    confirmDialog({ title: 'Hapus produk?', message: 'Hapus produk “' + prod.name + '” dari Product Bank?', detail: 'Riwayat prompt lama tidak berubah (snapshot).', confirmLabel: 'Hapus produk', danger: true }).then(function (ok) {
+    var prod = VP.getProduct(data, id); if (!prod) return;
+    var used = VP.productUsage(data, id);
+    if (used.length) { blockedDialog('Produk tidak bisa dihapus', 'Dipakai oleh project: ' + used.map(function (p) { return p.name; }).join(', ') + '. Pilih produk lain di project tersebut terlebih dahulu.'); return; }
+    confirmDialog({ title: 'Hapus produk?', message: 'Hapus produk “' + prod.name + '” dari Product Bank?', detail: 'Riwayat prompt lama tidak berubah (snapshot). Tidak ada project yang memakai produk ini.', confirmLabel: 'Hapus produk', danger: true }).then(function (ok) {
       if (!ok) return;
-      p.products = p.products.filter(function (x) { return x.id !== id; });
-      if (p.activeProductId === id) p.activeProductId = p.products[0] ? p.products[0].id : null;
-      touch(p); persist(); render();
-      toast('Produk dihapus.');
+      VP.removeProduct(data, id);
+      persist(); render();
+      toast('Produk dihapus dari bank.');
     });
   }
 
@@ -653,7 +805,7 @@
     openModal({
       title: 'Impor produk dari CSV',
       size: 'lg',
-      body: '<p class="muted small">Kolom: <code>nama, link, kategori, masalah, pengalaman, kekurangan, alternatif, visual, konsistensi</code> (nama kolom Inggris juga diterima). Data dengan koma dan tanda kutip didukung (CSV standar; pemisah <code>,</code> <code>;</code> tab atau <code>|</code> terdeteksi otomatis). Baris tidak valid dilewati dan dilaporkan; produk lama tidak dihapus.</p>' +
+      body: '<p class="muted small">Kolom: <code>nama, link, kategori, masalah, pengalaman, kekurangan, alternatif, visual, konsistensi</code> (nama kolom Inggris juga diterima). Data dengan koma dan tanda kutip didukung (CSV standar; pemisah <code>,</code> <code>;</code> tab atau <code>|</code> terdeteksi otomatis). Baris tidak valid dilewati dan dilaporkan; produk lama tidak dihapus. Produk masuk ke <b>bank universal</b>.</p>' +
         '<div class="row-actions"><label class="btn small file-btn">' + icon('file-up') + 'Pilih file CSV<input type="file" id="csvFile" class="sr-file" accept=".csv,text/csv,text/plain" title="Pilih file CSV"></label><button class="btn small" data-action="csv-example">' + icon('download') + 'Unduh contoh CSV</button></div>' +
         '<label class="field"><span>Atau tempel isi CSV</span><textarea id="csvText" rows="6" placeholder="nama,link,kategori,masalah,pengalaman,kekurangan,alternatif,visual,konsistensi"></textarea></label>' +
         '<div class="row-actions"><button class="btn" data-action="csv-preview">' + icon('eye') + 'Pratinjau</button></div><div id="csvPreview"></div>',
@@ -688,24 +840,25 @@
     var res = el.__csv;
     if (!res || !res.validCount) { toast('Tidak ada baris valid untuk disimpan.', 'error'); return; }
     var p = activeProject();
-    res.rows.filter(function (r) { return !r.errors.length; }).forEach(function (r) { p.products.push(r.product); });
-    if (!p.activeProductId && p.products.length) p.activeProductId = p.products[0].id;
-    touch(p); persist(); closeTopModal(); render();
-    toast(res.validCount + ' produk ditambahkan; produk lama tidak dihapus.' + (res.invalidCount ? ' ' + res.invalidCount + ' baris tidak valid dilewati.' : ''));
+    res.rows.filter(function (r) { return !r.errors.length; }).forEach(function (r) { data.library.products.push(r.product); });
+    if (!p.activeProductId && data.library.products.length) { p.activeProductId = data.library.products[0].id; touch(p); }
+    persist(); closeTopModal(); render();
+    toast(res.validCount + ' produk ditambahkan ke Product Bank; produk lama tidak dihapus.' + (res.invalidCount ? ' ' + res.invalidCount + ' baris tidak valid dilewati.' : ''));
   }
 
   /* ------------------------------------------------------------ templates */
-  function pageTemplates(p) {
+  function bankTemplatesHtml(p) {
     var softLabel = function (k) { var f = VP.PRODUCT_FIELDS.filter(function (x) { return x.key === k; })[0]; return f ? f.label : k; };
     var html = '<section class="card"><div class="card-head"><h2>Prompt Bank</h2><div class="row-actions"><button class="btn primary" data-action="template-new">' + icon('plus') + 'Tambah template</button><button class="btn" data-action="template-restore">' + icon('undo-2') + 'Pulihkan bawaan</button></div></div>';
-    html += '<p class="muted">Template adalah <b>instruksi untuk AI lain</b>, bukan video atau konten yang sudah jadi. <b>Character Bible</b> dan <b>BAHAN produk</b> selalu disisipkan otomatis sebagai bagian wajib, terpisah dari instruksi template yang bisa Anda edit; mengubah template tidak dapat menghapus keduanya. Jika informasi kurang, AI diminta bertanya atau menandai informasi yang belum tersedia, bukan menebak.</p>';
-    if (!p.templates.length) html += '<div class="placeholder"><p>Belum ada template di Prompt Bank. Tambah template atau pulihkan template bawaan dengan tombol di atas.</p></div>';
-    html += '<ul class="cards">' + p.templates.map(function (t) {
-      var active = t.id === p.activeTemplateId;
-      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(t.name) + '</b>' + (active ? ' <span class="pill ok">Aktif</span>' : '') + (t.builtIn ? ' <span class="pill">Bawaan</span>' : '') + '<div class="muted small">' + esc(t.description || 'Tanpa deskripsi') + '</div></div></div>' +
+    html += '<p class="muted">Template di sini <b>berlaku untuk semua project</b>. Template adalah <b>instruksi untuk AI lain</b>, bukan video atau konten yang sudah jadi. <b>Character Bible</b> dan <b>BAHAN produk</b> selalu disisipkan otomatis sebagai bagian wajib, terpisah dari instruksi template yang bisa Anda edit; mengubah template tidak dapat menghapus keduanya. Jika informasi kurang, AI diminta bertanya atau menandai informasi yang belum tersedia, bukan menebak.</p>';
+    if (!data.library.templates.length) html += '<div class="placeholder"><p>Belum ada template di Prompt Bank. Tambah template atau pulihkan template bawaan dengan tombol di atas.</p></div>';
+    html += '<ul class="cards">' + data.library.templates.map(function (t) {
+      var active = t.id === p.activeTemplateId, used = VP.templateUsage(data, t.id).length;
+      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(t.name) + '</b>' + (active ? ' <span class="pill ok">Dipakai project ini</span>' : '') + (t.builtIn ? ' <span class="pill">Bawaan</span>' : '') + (t.possibleDuplicate ? possibleDuplicatePill() : '') + '<div class="muted small">' + esc(usageText(used)) + '</div></div></div>' +
+        '<div class="muted small">' + esc(t.description || 'Tanpa deskripsi') + '</div>' +
         '<div class="kv small"><div><span>Input tambahan:</span> ' + (t.extraInputs.length ? t.extraInputs.map(function (i) { return esc(i.label) + (i.required ? ' (wajib)' : ''); }).join(', ') : 'tidak ada') + '</div>' +
         '<div><span>BAHAN opsional yang dibutuhkan:</span> ' + (t.requiredSoft.length ? t.requiredSoft.map(function (k) { return esc(softLabel(k)); }).join(', ') : 'tidak ada') + '</div></div>' +
-        '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="template-activate" data-id="' + esc(t.id) + '">' + icon('circle-check-big') + 'Pakai</button>') +
+        '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="template-activate" data-id="' + esc(t.id) + '">' + icon('circle-check-big') + 'Pakai di project ini</button>') +
         '<button class="btn small icon-only" data-action="template-edit" data-id="' + esc(t.id) + '" aria-label="Ubah template ' + esc(t.name) + '" title="Ubah template ' + esc(t.name) + '">' + icon('pencil') + '</button><button class="btn small icon-only" data-action="template-duplicate" data-id="' + esc(t.id) + '" aria-label="Duplikat template ' + esc(t.name) + '" title="Duplikat template ' + esc(t.name) + '">' + icon('copy') + '</button><button class="btn small icon-only danger ghost" data-action="template-delete" data-id="' + esc(t.id) + '" aria-label="Hapus template ' + esc(t.name) + '" title="Hapus template ' + esc(t.name) + '">' + icon('trash-2') + '</button></div></li>';
     }).join('') + '</ul></section>';
     html += '<section class="card"><h3>Variabel yang didukung</h3><p class="muted small">Tulis di instruksi template. Nilai kosong ditampilkan “(belum diisi)”; variabel yang tidak dikenal dibiarkan apa adanya.</p><ul class="vars">' +
@@ -737,10 +890,9 @@
     });
   }
   function openTemplateEditor(templateId) {
-    var p = activeProject();
-    var t = templateId ? VP.getTemplate(p, templateId) : null;
+    var t = templateId ? VP.getTemplate(data, templateId) : null;
     var draft = t ? JSON.parse(JSON.stringify(t)) : VP.createTemplate({ name: 'Template baru', description: '', instructions: 'Buat … berdasarkan data pengguna di bawah.\n- Muat: …\n- Jangan menambah fakta yang tidak ada di BAHAN.\n- Jika informasi kurang, tanyakan atau tandai sebagai belum tersedia.', extraInputs: [] });
-    var body = '<div class="form">' +
+    var body = '<p class="muted small">Template tersimpan di <b>bank universal</b> dan bisa dipakai di semua project.</p><div class="form">' +
       '<label class="field"><span>Nama template <b class="req">wajib</b></span><input id="tplName" value="' + esc(draft.name) + '"></label>' +
       '<label class="field"><span>Deskripsi singkat</span><input id="tplDesc" value="' + esc(draft.description) + '"></label>' +
       '<label class="field"><span>Instruksi untuk AI</span><textarea id="tplInstr" rows="10">' + esc(draft.instructions) + '</textarea><small class="hint">Character Bible dan BAHAN produk disisipkan otomatis sebagai bagian wajib dan tidak bisa dihapus dari instruksi.</small></label>' +
@@ -775,54 +927,50 @@
     var seen = {};
     d.extraInputs.forEach(function (i) { var base = VP.slug(i.label), id = base, n = 2; while (seen[id]) { id = base + '_' + (n++); } seen[id] = true; i.id = id; });
     d.extraInputs = d.extraInputs.filter(function (i) { return VP.trim(i.label); });
-    var existing = (!el.__tplNew) ? VP.getTemplate(p, d.id) : null;
+    var existing = (!el.__tplNew) ? VP.getTemplate(data, d.id) : null;
     if (existing) {
       Object.keys(d).forEach(function (k) { existing[k] = d[k]; });
       existing.updatedAt = VP.nowIso();
-      toast('Template diperbarui. Bagian wajib tetap disisipkan otomatis.');
+      toast('Template diperbarui (berlaku untuk semua project yang memakainya). Bagian wajib tetap disisipkan otomatis.');
     } else {
       d.id = VP.uid('tpl'); d.builtIn = false; d.createdAt = VP.nowIso(); d.updatedAt = d.createdAt;
-      p.templates.push(VP.createTemplate(d));
-      if (!p.activeTemplateId) p.activeTemplateId = p.templates[p.templates.length - 1].id;
-      toast('Template ditambahkan.');
+      var t = VP.createTemplate(d);
+      data.library.templates.push(t);
+      if (!p.activeTemplateId) { p.activeTemplateId = t.id; touch(p); }
+      toast('Template ditambahkan ke Prompt Bank.');
     }
-    touch(p); persist(); closeTopModal(); render();
+    persist(); closeTopModal(); render();
   }
   function templateDuplicate(id) {
-    var p = activeProject();
-    var t = VP.getTemplate(p, id); if (!t) return;
+    var t = VP.getTemplate(data, id); if (!t) return;
     var copy = JSON.parse(JSON.stringify(t));
-    copy.id = VP.uid('tpl'); copy.name = t.name + ' (salinan)'; copy.builtIn = false; copy.createdAt = VP.nowIso(); copy.updatedAt = copy.createdAt;
-    p.templates.push(copy);
-    touch(p); persist(); render();
+    copy.id = VP.uid('tpl'); copy.name = t.name + ' (salinan)'; copy.builtIn = false; copy.key = ''; copy.createdAt = VP.nowIso(); copy.updatedAt = copy.createdAt;
+    data.library.templates.push(copy);
+    persist(); render();
     toast('Template diduplikat.');
   }
   function templateDelete(id) {
-    var p = activeProject();
-    var t = VP.getTemplate(p, id); if (!t) return;
-    if (p.templates.length <= 1) { toast('Minimal harus ada satu template. Tambahkan template lain dulu.', 'error'); return; }
-    confirmDialog({ title: 'Hapus template?', message: 'Hapus template “' + t.name + '”?', detail: 'Riwayat prompt lama tidak berubah (snapshot).', confirmLabel: 'Hapus template', danger: true }).then(function (ok) {
+    var t = VP.getTemplate(data, id); if (!t) return;
+    var used = VP.templateUsage(data, id);
+    if (used.length) { blockedDialog('Template tidak bisa dihapus', 'Dipakai oleh project: ' + used.map(function (p) { return p.name; }).join(', ') + '. Pilih template lain di project tersebut terlebih dahulu.'); return; }
+    if (data.library.templates.length <= 1) { toast('Minimal harus ada satu template di bank. Tambahkan template lain dulu.', 'error'); return; }
+    confirmDialog({ title: 'Hapus template?', message: 'Hapus template “' + t.name + '” dari Prompt Bank?', detail: 'Riwayat prompt lama tidak berubah (snapshot). Tidak ada project yang memakai template ini.', confirmLabel: 'Hapus template', danger: true }).then(function (ok) {
       if (!ok) return;
-      p.templates = p.templates.filter(function (x) { return x.id !== id; });
-      if (p.activeTemplateId === id) p.activeTemplateId = p.templates[0].id;
-      touch(p); persist(); render();
-      toast('Template dihapus.');
+      VP.removeTemplate(data, id);
+      persist(); render();
+      toast('Template dihapus dari bank.');
     });
   }
   function templateRestore() {
-    var p = activeProject();
-    var added = 0;
-    VP.defaultTemplates().forEach(function (d) {
-      if (!p.templates.some(function (t) { return t.key === d.key; })) { p.templates.push(d); added++; }
-    });
-    if (!added) { toast('Semua template bawaan sudah ada.'); return; }
-    touch(p); persist(); render();
-    toast(added + ' template bawaan dipulihkan.');
+    var added = VP.restoreBuiltInTemplates(data);
+    if (!added) { toast('Semua template bawaan sudah ada di bank.'); return; }
+    persist(); render();
+    toast(added + ' template bawaan dipulihkan ke bank.');
   }
 
   /* ------------------------------------------------------------- history */
   function pageHistory(p) {
-    var html = '<section class="card"><h2>Riwayat prompt</h2><p class="muted">Setiap prompt yang berhasil dibuat otomatis tersimpan di project ini sebagai <b>snapshot</b>: tanggal & waktu, nama produk, nama template, isi prompt lengkap, dan penanda DATA CONTOH bila memakai data demonstrasi. Riwayat lama tidak berubah ketika character, produk, atau template diedit.</p>';
+    var html = '<section class="card"><h2>Riwayat prompt</h2><p class="muted">Setiap prompt yang berhasil dibuat otomatis tersimpan di project ini sebagai <b>snapshot</b>: tanggal & waktu, nama produk, nama template, isi prompt lengkap, dan penanda DATA CONTOH bila memakai data demonstrasi. Riwayat lama tidak berubah ketika character, produk, atau template di bank diedit.</p>';
     if (!p.history.length) html += '<div class="placeholder"><p>Belum ada riwayat prompt di project ini.</p><button class="btn" data-nav="generator">Buat prompt</button></div>'; // empty state: satu kalimat + satu tombol
     else html += '<ul class="cards">' + p.history.map(function (h) {
       return '<li class="item-card"><div class="item-head"><div><b>' + esc(h.productName) + '</b> <span class="muted">· ' + esc(h.templateName) + '</span><div class="muted small">' + esc(fmtDate(h.at)) + ' · ' + esc(h.projectCode) + '</div></div>' + (h.isDemo ? '<span class="pill demo">DATA CONTOH</span>' : '') + '</div>' +
@@ -858,13 +1006,15 @@
 
   /* -------------------------------------------------------------- backup */
   function pageBackup(p) {
-    var html = '<section class="card"><h2>Backup & pemulihan</h2><p class="muted">Backup berupa file JSON berversi (format <code>' + esc(VP.BACKUP_FORMAT) + '</code> v' + VP.FORMAT_VERSION + '). Foto referensi <b>ikut disertakan</b> di dalam file (tersimpan sebagai data base64). File divalidasi sebelum diimpor; file rusak atau struktur tidak valid ditolak tanpa menghapus data lama. ' + (native ? 'Pemilih file Android dipakai untuk impor dan ekspor.' : 'Pada pratinjau web, ekspor berupa unduhan dan impor memakai pemilih file browser.') + '</p>';
+    var lib = data.library;
+    var html = '<section class="card"><h2>Backup & pemulihan</h2><p class="muted">Backup berupa file JSON berversi (format <code>' + esc(VP.BACKUP_FORMAT) + '</code> v' + VP.FORMAT_VERSION + '). Foto referensi <b>ikut disertakan</b> di dalam file (tersimpan sebagai data base64). <b>Ekspor project</b> membawa project tersebut beserta character, produk, dan template dari bank yang dipakainya; <b>ekspor semua project</b> membawa seluruh bank. Backup versi lama (v1) tetap bisa diimpor dan dipindahkan ke bank otomatis. File divalidasi sebelum diimpor; file rusak atau struktur tidak valid ditolak tanpa menghapus data lama. ' + (native ? 'Pemilih file Android dipakai untuk impor dan ekspor.' : 'Pada pratinjau web, ekspor berupa unduhan dan impor memakai pemilih file browser.') + '</p>';
     html += '<div class="backup-grid">';
     html += '<div class="box"><h3>Project aktif</h3><p class="muted small">' + esc(p.name) + ' (' + esc(p.code) + ')</p><div class="row-actions"><button class="btn primary" data-action="backup-export" data-kind="project">' + icon('download') + 'Ekspor project ini</button><button class="btn" data-action="backup-import" data-kind="project">' + icon('upload') + 'Impor ke project…</button></div></div>';
-    html += '<div class="box"><h3>Semua project (' + data.projects.length + ')</h3><div class="row-actions"><button class="btn" data-action="backup-export" data-kind="all">' + icon('download') + 'Ekspor semua project</button><button class="btn" data-action="backup-import" data-kind="all">' + icon('upload') + 'Impor semua project…</button></div></div>';
+    html += '<div class="box"><h3>Semua project (' + data.projects.length + ') + bank</h3><p class="muted small">Bank: ' + lib.products.length + ' produk · ' + lib.characters.length + ' character · ' + lib.templates.length + ' template</p><div class="row-actions"><button class="btn" data-action="backup-export" data-kind="all">' + icon('download') + 'Ekspor semua project</button><button class="btn" data-action="backup-import" data-kind="all">' + icon('upload') + 'Impor semua project…</button></div></div>';
     html += '</div></section>';
     html += '<section class="card"><h3>Penyimpanan</h3><ul class="kv">' +
       '<li><span>Lokasi data</span> ' + (native ? 'file lokal di storage pribadi aplikasi (tidak dibagikan ke aplikasi lain)' : 'localStorage browser (pratinjau web)') + '</li>' +
+      '<li><span>Skema data</span> v' + VP.FORMAT_VERSION + ' (bank universal)</li>' +
       '<li><span>Status simpan</span> <span id="saveStatusInline">' + esc(lastSaveText()) + '</span></li>' +
       '<li><span>Sinkronisasi cloud</span> Tidak ada. Belum diimplementasikan. Lakukan backup manual ke file secara berkala.</li>' +
       '<li><span>Koneksi</span> <span id="onlineStatus">' + esc(onlineText()) + ' – fungsi utama bekerja tanpa internet</span></li>' +
@@ -946,11 +1096,12 @@
       targets = '<label class="check"><input type="radio" name="impMode" value="copy" checked> Buat salinan baru (project baru ditambahkan, data lama tetap)</label>' +
         '<label class="check">Ganti data project yang dituju: <select id="impTarget">' + data.projects.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === data.activeProjectId ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.code) + ')</option>'; }).join('') + '</select> <input type="radio" name="impMode" value="replace"></label>';
     } else {
-      targets = '<label class="check"><input type="radio" name="impMode" value="copy" checked> Tambahkan semua sebagai salinan baru (data lama tetap)</label>' +
-        '<label class="check"><input type="radio" name="impMode" value="replace"> <b>Ganti SEMUA data</b>: ' + data.projects.length + ' project saat ini akan dihapus dan diganti isi backup</label>';
+      targets = '<label class="check"><input type="radio" name="impMode" value="copy" checked> Tambahkan semua sebagai salinan baru (entitas bank yang sama ID-nya tidak diduplikasi; data lama tetap)</label>' +
+        '<label class="check"><input type="radio" name="impMode" value="replace"> <b>Ganti SEMUA data</b>: ' + data.projects.length + ' project dan seluruh bank saat ini akan diganti isi backup</label>';
     }
-    var body = '<p class="muted small">File: <b>' + esc(name) + '</b> · Jenis: ' + (obj.kind === 'all' ? 'semua project' : 'satu project') + ' · Versi format: ' + esc(obj.version) + ' · Diekspor: ' + esc(fmtDate(obj.exportedAt)) + ' · Foto referensi: ' + (summary.includesReferencePhotos ? 'ikut disertakan' : 'tidak') + '</p>' +
-      '<ul class="missing-list">' + summary.projects.map(function (s) { return '<li><b>' + esc(s.name) + '</b> (' + esc(s.code) + ')' + (s.isSample ? ' · DATA CONTOH' : '') + ': ' + s.products + ' produk, ' + s.templates + ' template, ' + s.history + ' riwayat, character ' + (s.characterLocked ? 'terkunci' : 'belum dikunci') + '</li>'; }).join('') + '</ul>' +
+    var body = '<p class="muted small">File: <b>' + esc(name) + '</b> · Jenis: ' + (obj.kind === 'all' ? 'semua project' : 'satu project') + ' · Versi format: ' + esc(obj.version) + (obj.version === 1 ? ' (lama; akan dipindahkan ke bank saat impor)' : '') + ' · Diekspor: ' + esc(fmtDate(obj.exportedAt)) + ' · Foto referensi: ' + (summary.includesReferencePhotos ? 'ikut disertakan' : 'tidak') + '</p>' +
+      '<p class="small">Bank di file: <b>' + summary.library.products + ' produk, ' + summary.library.characters + ' character, ' + summary.library.templates + ' template</b></p>' +
+      '<ul class="missing-list">' + summary.projects.map(function (s) { return '<li><b>' + esc(s.name) + '</b> (' + esc(s.code) + ')' + (s.isSample ? ' · DATA CONTOH' : '') + ': produk ' + (s.productName ? esc(s.productName) : 'belum dipilih') + ', character ' + (s.characterLocked ? esc(s.characterName) + ' (terkunci)' : (s.characterName ? esc(s.characterName) + ' (belum dikunci)' : 'belum dipilih')) + ', ' + s.history + ' riwayat</li>'; }).join('') + '</ul>' +
       '<fieldset class="field"><legend>Cara impor</legend>' + targets + '</fieldset>';
     openModal({
       title: 'Ringkasan backup: pilih cara impor',
@@ -970,23 +1121,22 @@
         var res = VP.applyBackup(data, obj, { mode: mode, targetProjectId: targetId });
         ui.result = null; ui.charEditing = false; ui.charDraft = null;
         persist(); closeTopModal(); render();
-        toast(mode === 'replace' ? 'Data diganti: ' + res.replaced + ' project.' : 'Import selesai: ' + res.added + ' project ditambahkan.');
+        toast(mode === 'replace' ? 'Data diganti: ' + res.replaced + ' project.' : 'Import selesai: ' + res.added + ' project ditambahkan' + (res.libraryAdded ? ' (' + res.libraryAdded + ' entitas bank baru)' : '') + '.');
       } catch (e) { toast('Import gagal: ' + e.message + ' Data lama tidak diubah.', 'error', 7000); }
     }
     if (mode === 'replace') {
       var target = VP.getProject(data, targetId);
       var msg = kind === 'all'
-        ? 'SEMUA data (' + data.projects.length + ' project) akan diganti dengan isi backup ini. Tindakan ini tidak bisa dibatalkan. Export backup dulu jika ragu. Lanjutkan?'
-        : 'Project “' + (target ? target.name : targetId) + '” akan diganti seluruhnya dengan isi backup (character, produk, template, riwayat). Lanjutkan?';
+        ? 'SEMUA data (' + data.projects.length + ' project dan seluruh bank) akan diganti dengan isi backup ini. Tindakan ini tidak bisa dibatalkan. Export backup dulu jika ragu. Lanjutkan?'
+        : 'Project “' + (target ? target.name : targetId) + '” akan diganti seluruhnya dengan isi backup (pilihan character, produk, template, draf, riwayat). Lanjutkan?';
       confirmDialog({ title: 'Konfirmasi penggantian data', message: msg, confirmLabel: 'Ya, ganti data', danger: true }).then(function (ok) { if (ok) run(); });
     } else run();
   }
   function addSample() {
-    var s = VP.createSampleProject();
-    data.projects.push(s);
-    data.activeProjectId = s.id;
+    var sp = VP.addSampleData(data);
+    ui.result = null; ui.charEditing = false; ui.charDraft = null;
     persist(); render();
-    toast('Project contoh ditambahkan (DATA CONTOH: periksa dan sesuaikan).');
+    toast('Data contoh ditambahkan: 1 produk dan 1 character ke bank, serta project contoh “' + sp.name + '” (DATA CONTOH: periksa dan sesuaikan).');
   }
 
   /* ------------------------------------------------------------- projects */
@@ -994,7 +1144,7 @@
     var code = VP.suggestCode(data);
     openModal({
       title: 'Project baru',
-      body: '<div class="form"><label class="field"><span>Nama project <b class="req">wajib</b></span><input id="npName" placeholder="mis. Video Produk Toko X" autocomplete="off"></label><label class="field"><span>Kode project</span><input id="npCode" value="' + esc(code) + '"></label><p class="muted small">Project baru memiliki Character Bible kosong (belum terkunci), Product Bank kosong, lima template bawaan, dan riwayat kosong. Setelah dibuat, Anda akan diarahkan mengisi Character Bible.</p></div>',
+      body: '<div class="form"><label class="field"><span>Nama project <b class="req">wajib</b></span><input id="npName" placeholder="mis. Video Produk Toko X" autocomplete="off"></label><label class="field"><span>Kode project</span><input id="npCode" value="' + esc(code) + '"></label><p class="muted small">Project baru belum memilih character, produk, atau template. Setelah dibuat, pilih ketiganya dari <b>bank universal</b> lewat dropdown di Generator (atau tambahkan yang baru di halaman Bank). Riwayat project baru kosong.</p></div>',
       footer: '<button class="btn" data-action="modal-close">Batal</button><button class="btn primary" data-action="np-create">' + icon('plus') + 'Buat project</button>',
       onMount: function (el) { var i = el.querySelector('#npName'); setTimeout(function () { i.focus(); }, 50); }
     });
@@ -1003,20 +1153,21 @@
     var name = VP.trim(el.querySelector('#npName').value), code = VP.trim(el.querySelector('#npCode').value) || VP.suggestCode(data);
     if (!name) { setFieldError(el.querySelector('#npName'), 'Nama project wajib diisi, misalnya “Video Produk Toko X”.'); return; }
     if (data.projects.some(function (p) { return p.code === code; })) code = VP.suggestCode(data);
-    var p = VP.createProject({ name: name, code: code });
+    var p = VP.createProject({ name: name, code: code, activeTemplateId: data.library.templates[0] ? data.library.templates[0].id : null }); // template pertama bank dipilih secara default; character & produk dipilih pengguna
     data.projects.push(p);
     data.activeProjectId = p.id;
-    ui.page = 'character'; ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    ui.page = 'generator'; ui.result = null; ui.charEditing = false; ui.charDraft = null;
     persist(); closeTopModal(); render();
-    toast('Project “' + name + '” dibuat. Isi Character Bible lalu tekan “Simpan dan kunci”.');
+    toast('Project “' + name + '” dibuat. Pilih character, produk, dan template dari bank di Generator.');
   }
   function openProjectSettings() {
     var p = activeProject();
+    var prod = VP.getActiveProduct(data, p), ch = VP.getActiveCharacter(data, p), t = VP.getActiveTemplate(data, p);
     openModal({
       title: 'Pengaturan project',
       body: '<div class="form"><label class="field"><span>Nama project</span><input id="pjName" value="' + esc(p.name) + '"></label><label class="field"><span>Kode project</span><input id="pjCode" value="' + esc(p.code) + '"></label>' +
         (p.isSample ? '<div class="status warn">Project ini berisi <b>DATA CONTOH</b>: periksa dan sesuaikan sebelum digunakan. Anda dapat mengubah atau menghapusnya.</div>' : '') +
-        '<ul class="kv small"><li><span>Produk</span> ' + p.products.length + '</li><li><span>Template</span> ' + p.templates.length + '</li><li><span>Riwayat</span> ' + p.history.length + '</li><li><span>ID project</span> <code>' + esc(p.id) + '</code></li></ul></div>',
+        '<ul class="kv small"><li><span>Produk</span> ' + esc(prod ? prod.name : 'Belum dipilih') + '</li><li><span>Character</span> ' + esc(ch ? charName(ch) : 'Belum dipilih') + '</li><li><span>Template</span> ' + esc(t ? t.name : 'Belum dipilih') + '</li><li><span>Riwayat</span> ' + p.history.length + '</li><li><span>ID project</span> <code>' + esc(p.id) + '</code></li></ul></div>',
       footer: '<button class="btn danger ghost" data-action="pj-delete">' + icon('trash-2') + 'Hapus project…</button><button class="btn" data-action="pj-duplicate">' + icon('copy') + 'Duplikat</button><button class="btn primary" data-action="pj-save">' + icon('save') + 'Simpan</button>'
     });
   }
@@ -1030,12 +1181,12 @@
   }
   function projectDuplicate() {
     var p = activeProject();
-    var copy = VP.duplicateProject(p, data);
+    var copy = VP.duplicateProject(data, p);
     data.projects.push(copy);
     data.activeProjectId = copy.id;
     ui.result = null; ui.charEditing = false; ui.charDraft = null;
     persist(); closeTopModal(); render();
-    toast('Project diduplikat sebagai “' + copy.name + '” (ID baru, riwayat tidak disalin).');
+    toast('Project diduplikat sebagai “' + copy.name + '” (ID baru; character, produk, dan template tetap merujuk bank yang sama; riwayat tidak disalin).');
   }
   function projectDelete() {
     var p = activeProject();
@@ -1043,20 +1194,20 @@
     confirmDialog({
       title: 'Hapus project?',
       message: 'Hapus project “' + p.name + '” (' + p.code + ')?',
-      detail: 'Semua data project ini (character, produk, template, riwayat) akan dihapus dari aplikasi. Buat backup terlebih dahulu jika masih diperlukan (menu Backup & Pengaturan).',
+      detail: 'Riwayat prompt dan draf project ini akan dihapus. Character, produk, dan template di bank TIDAK dihapus (tetap bisa dipakai project lain). Buat backup terlebih dahulu jika masih diperlukan (menu Backup & Pengaturan).',
       confirmLabel: 'Hapus project', danger: true
     }).then(function (ok) {
       if (!ok) return;
       VP.deleteProject(data, p.id);
       ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.page = 'generator';
       persist(); render();
-      toast('Project “' + p.name + '” dihapus.');
+      toast('Project “' + p.name + '” dihapus. Isi bank tetap ada.');
     });
   }
   function switchProject(id) {
     if (!VP.getProject(data, id)) return;
     data.activeProjectId = id;
-    ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.page = 'generator';
+    ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.charId = null; ui.page = 'generator';
     ui.drawer = false; syncDrawer();
     persist(); render();
   }
@@ -1077,6 +1228,12 @@
     'generate': function () { generate(); },
     'copy-full': function () { copyResult(ui.result, 'full'); },
     'copy-content': function () { copyResult(ui.result, 'content'); },
+    'bank-tab': function (id) { ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render(); },
+    'character-new': function () { openNewCharacter(); },
+    'cn-create': function (id, btn) { createCharacterFromModal(btn.closest('.modal-layer')); },
+    'character-select': function (id) { characterSelect(id); },
+    'character-use': function (id) { characterUse(id); },
+    'character-delete': function (id) { characterDelete(id); },
     'char-unlock': function () { charUnlock(); },
     'char-save': function () { charSave(); },
     'char-cancel': function () { charCancel(); },
@@ -1090,7 +1247,7 @@
     },
     'product-new': function () { openProductEditor(null); },
     'product-edit': function (id) { openProductEditor(id); },
-    'product-activate': function (id) { var p = activeProject(); p.activeProductId = id; touch(p); persist(); render(); toast('Produk aktif diganti. Character Bible tidak berubah.'); },
+    'product-activate': function (id) { var p = activeProject(); if (!VP.getProduct(data, id)) return; p.activeProductId = id; touch(p); persist(); render(); toast('Produk dipilih untuk project “' + p.name + '”. Character tidak berubah.'); },
     'product-delete': function (id) { productDelete(id); },
     'product-csv': function () { openCsvImport(); },
     'pf-marker': function (id, btn) {
@@ -1109,7 +1266,7 @@
     'csv-save': function (id, btn) { csvSave(btn.closest('.modal-layer')); },
     'template-new': function () { openTemplateEditor(null); },
     'template-edit': function (id) { openTemplateEditor(id); },
-    'template-activate': function (id) { var p = activeProject(); p.activeTemplateId = id; touch(p); persist(); render(); toast('Template aktif diganti.'); },
+    'template-activate': function (id) { var p = activeProject(); if (!VP.getTemplate(data, id)) return; p.activeTemplateId = id; touch(p); persist(); render(); toast('Template dipilih untuk project “' + p.name + '”.'); },
     'template-duplicate': function (id) { templateDuplicate(id); },
     'template-delete': function (id) { templateDelete(id); },
     'template-restore': function () { templateRestore(); },
@@ -1137,7 +1294,11 @@
 
   document.addEventListener('click', function (e) {
     var nav = e.target.closest('[data-nav]');
-    if (nav) { e.preventDefault(); navigate(nav.getAttribute('data-nav')); return; }
+    if (nav) {
+      e.preventDefault();
+      var tab = nav.getAttribute('data-bank-tab'); if (tab) ui.bankTab = tab;
+      navigate(nav.getAttribute('data-nav')); return;
+    }
     var btn = e.target.closest('[data-action]');
     if (!btn) return;
     var action = btn.getAttribute('data-action');
@@ -1148,16 +1309,21 @@
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.matches('[data-gen-product]')) {
-      if (!t.value) return;
+    if (t.matches('[data-gen-character]')) {
       var p = activeProject();
-      if (!VP.getProduct(p, t.value)) return;
-      p.activeProductId = t.value; touch(p); persist(); render();
-      toast('Produk aktif diganti. Character Bible tidak berubah.');
+      if (t.value && !VP.getCharacter(data, t.value)) return;
+      p.characterId = t.value || null; touch(p); persist(); render();
+      toast(t.value ? 'Character dipilih untuk project ini. Prompt baru memakai character tersebut; riwayat lama tidak berubah.' : 'Project ini tidak memakai character. Pilih character agar prompt bisa dibuat.');
+    } else if (t.matches('[data-gen-product]')) {
+      if (!t.value) return;
+      var p1 = activeProject();
+      if (!VP.getProduct(data, t.value)) return;
+      p1.activeProductId = t.value; touch(p1); persist(); render();
+      toast('Produk dipilih untuk project ini. Character tidak berubah.');
     } else if (t.matches('[data-gen-template]')) {
       if (!t.value) return;
       var p2 = activeProject();
-      if (!VP.getTemplate(p2, t.value)) return;
+      if (!VP.getTemplate(data, t.value)) return;
       p2.activeTemplateId = t.value; touch(p2); persist(); render();
     }
   });
@@ -1166,7 +1332,7 @@
     if (t.getAttribute('aria-invalid') && !t.matches('[data-input]')) setFieldError(t, null); // error hilang saat pengguna mengetik ulang (input template: dikelola refreshGenStatus)
     if (t.matches('[data-input]')) {
       var p = activeProject();
-      var tpl = VP.getActiveTemplate(p);
+      var tpl = VP.getActiveTemplate(data, p);
       if (!tpl) return;
       if (!p.drafts[tpl.id]) p.drafts[tpl.id] = {};
       p.drafts[tpl.id][t.getAttribute('data-input')] = t.value;
@@ -1204,6 +1370,7 @@
       var onChange = function () { syncDrawer(); };
       if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
     }
+    if (migrationReport) showMigrationSummary();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // untuk pengujian otomatis

@@ -44,16 +44,24 @@ NODE_PATH=/home/user/uitools/node_modules node audit/scripts/fonts-verify.cjs   
 
 Mencakup: maks satu tombol primary per layar di 6 rute + state hasil (D1–D2), tidak ada tombol berbentuk pil dan tidak ada `.chip` (D3), Plus Jakarta Sans/JetBrains Mono termuat dan dipakai body/tab/blok prompt (D4), tanpa emoji dan semua SVG `aria-hidden` (D5), variabel token = DESIGN.md, konten 1120 px, paragraf ≤ 70 karakter, h1 topbar 16 px/700, tidak ada teks < 13 px (D6), tile status generator 3 buah dengan ikon/label/status dalam grid 2 kolom (D7), hanya sidebar berlatar `night` dan toast terang (D8), empty state Riwayat 1 kalimat + 1 tombol (D9), error validasi di bawah input dengan `aria-invalid`/`aria-describedby` dan hilang saat diisi (D10), tanpa error konsol (D11).
 
-## B. Hasil ringkas
+## B. Hasil ringkas (v1.1.0, 2026-12-02)
 
 | Suite | Jumlah | Lulus | Gagal | Bukti |
 |---|---|---|---|---|
-| Logika inti (`tests/core.test.js`) | 17 | **17** | 0 | `docs/core-test-results.txt` |
-| UI HP 360×740 (`tests/ui/ui.test.cjs` bagian A) | 68 | **68** | 0 | `docs/ui-test-results.json` |
-| UI desktop 1280×800 (bagian B) | 14 | **14** | 0 | idem |
-| UI tablet 820×1180 (bagian C) | 8 | **8** | 0 | idem |
-| Aturan DESIGN.md (bagian D) | 28 | **28** | 0 | idem |
+| Logika inti (`tests/core.test.js`) — termasuk migrasi v1→v2, dedupe, penanda duplikat, hapus-ditolak, ekspor mandiri, backup v2 | 28 | **28** | 0 | `docs/core-test-results.txt` |
+| UI HP 360×740 (`tests/ui/ui.test.cjs` bagian A) | 16 langkah (A1–A16) | **16** | 0 | `docs/ui-test-results.json` |
+| UI migrasi data v1 tiruan 1280×900 (bagian A') | 2 langkah (A17–A18) | **2** | 0 | idem |
+| UI desktop 1280×800 (bagian B) | 5 langkah (B1–B5) | **5** | 0 | idem |
+| UI tablet 820×1180 (bagian C) | 2 langkah (C1–C2) | **2** | 0 | idem |
+| Aturan DESIGN.md (bagian D) | 12 langkah (D1–D12) | **12** | 0 | idem |
+| **Total asersi UI** (setiap langkah memuat beberapa asersi) | 146 | **146** | 0 | idem |
+| Aksesibilitas & mobile (`tests/ui/a11y.test.cjs`) | 60 | **60** | 0 | `docs/a11y-test-results.json` |
+| Uji asap v1.1.0 (skrip lokal Playwright, 44 asersi: migrasi → modal sekali → buka ulang; project baru → pilih dari bank; hapus entitas dirujuk → ditolak; duplikat/hapus project tidak mengubah bank; overflow 1280/360; error konsol) | 44 | **44** | 0 | skrip tidak disertakan di repo (dijalankan di sesi build) |
+| Kontras token (`audit/scripts/design-contrast.cjs app`) | 27 | **27** | 0 | `audit/raw/design-contrast-app-2026-12-02.json` |
+| Font bundel (`audit/scripts/fonts-verify.cjs`) | PJS 400/500/700 + JBM 400/500 | **lolos** | 0 | `audit/raw/fonts-verify-2026-12-02.json` |
 | Error JS di konsol (ketiga ukuran) | 3 | **3** (0 error) | 0 | idem (`A16`, `B5`, `C2`) |
+
+Dua temuan saat suite dijalankan dan diperbaiki sebelum build: (1) **DESIGN.md "satu primary per layar"** — Bank Character menampilkan "Tambah character" (primary) bersamaan dengan "Simpan dan kunci" (primary) saat editor terbuka → tombol "Tambah character" dijadikan sekunder (D1 lolos sesudahnya). (2) Semua kegagalan lain adalah ekspektasi tes yang salah (label character contoh memakai akhiran "(contoh)", spasi sebelum tanda kurung di "Skema data v2 (bank universal)", data tiruan migrasi), bukan bug aplikasi.
 
 ## C. Ceklis terhadap daftar uji di spesifikasi
 
@@ -75,26 +83,25 @@ Mencakup: maks satu tombol primary per layar di 6 rute + state hasil (D1–D2), 
 | 14 | Layout HP & tablet/desktop, tanpa overflow horizontal | UI: `documentElement.scrollWidth <= innerWidth` di 6 halaman × 3 viewport (360, 820, 1280) = 18 pemeriksaan; HP: sidebar jadi drawer (☰), scrim menutup; desktop: sidebar kiri, project aktif ditandai, tombol ☰ disembunyikan, generator 2 kolom | ✅ | `A1c`, `A2 *`, `A3 *`, `B1 *`, `B2 *`, `B3 *`, `C1 *` |
 | 15 | Package ID, versionCode, ikon launcher, tanda tangan APK | `aapt2 dump badging`: `id.vidprompt.app`, versionCode 1, versionName 1.0.0, minSdk 26, targetSdk 34, label `VidPrompt`, ikon adaptif `res/BW.xml` (bukan ikon bawaan). `apksigner verify`: **v2 OK**, signer `CN=VidPrompt`, SHA-256 `40c7dc75…03f72`. `zipalign -c 4`: OK. Isi `assets/www/*.js|css` di APK identik (md5) dengan source | ✅ | bagian D |
 
-## D. Bukti verifikasi APK (dist/VidPrompt-1.0.3-release.apk)
+## D. Bukti verifikasi APK (dist/VidPrompt-1.1.0-release.apk)
 
-Dibangun 2026-12-02 dari commit ICON-01…05 (ikon launcher & merek baru, ikon Lucide di tombol/navigasi) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build (a11y **terpisah** dari suite UI di sandbox 2 GB): core 17/17, UI 118/118, a11y 58/58, kontras token 27/27.
+Dibangun 2026-12-02 dari perubahan ARCH-02…05 (bank universal, skema data v2, migrasi otomatis, halaman Bank) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build (a11y **terpisah** dari suite UI): core 28/28, UI 146/146, a11y 60/60, asap 44/44, kontras token 27/27.
 
 ```
-package: name='id.vidprompt.app' versionCode='4' versionName='1.0.3' compileSdkVersion='34'
+package: name='id.vidprompt.app' versionCode='5' versionName='1.1.0' compileSdkVersion='34'
 sdkVersion:'26'  targetSdkVersion:'34'
 application-label:'VidPrompt'
-application-icon-65534:'res/BW.xml'          ← adaptive icon: ic_launcher_foreground/monochrome.xml (balon prompt >_, stroke putih 5/108)
 launchable-activity: name='id.vidprompt.app.MainActivity'
-uses-permission: name='id.vidprompt.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'   ← satu-satunya izin (internal androidx); TIDAK ada android.permission.INTERNET
-isi aset: assets/www/{index.html,styles.css,core.js,app.js} + assets/www/fonts/{*.woff2,OFL-*.txt} + assets/www/licenses/lucide.txt (ISC); app.js fallback "1.0.3 (web preview)"
+uses-permission: TIDAK ada android.permission.INTERNET (tetap seperti v1.0.x)
+isi aset: assets/www/{index.html,styles.css,core.js,app.js} — sha256 core.js & app.js di APK identik byte-per-byte dengan sumber yang diuji Playwright
 apksigner verify: Verifies · v2 scheme: true · Signer #1 certificate DN: CN=VidPrompt, OU=Mobile, O=VidPrompt, L=Jakarta, ST=Jakarta, C=ID
-                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0–v1.0.2 → update tanpa kehilangan data)
-ukuran: 1.817.136 byte
-SHA-256 APK: ae4a2739648015b7f9fe7cba47629bc8463748f586902fe3fd015990f58a3dde
-(v1.0.2: a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a · v1.0.1: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775 · v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
+                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0–v1.0.3 → update tanpa uninstall; migrasi data berjalan saat pertama dibuka)
+ukuran: 1.825.044 byte
+SHA-256 APK: 39b233c292efe12375d08ed21060fae32095f4f2de4dd80d07c983b1b04138c4
+(v1.0.3: ae4a2739648015b7f9fe7cba47629bc8463748f586902fe3fd015990f58a3dde · v1.0.2: a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a · v1.0.1: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775 · v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
 ```
 
-Catatan ICON: tombol ikon-saja diukur 44×44 di Chromium (desktop 1280 & mobile 360) dengan `aria-label` benar; screenshot `audit/screenshots/icons-v1.0.3/`. Perbaikan BARU-04 (pemilih dokumen CSV) & tampilan ikon **belum diuji di WebView/launcher Android nyata**.
+Catatan v1.1.0: migrasi data diuji pada **data tiruan** (fixture v1 ditulis runtime oleh suite) di Chromium headless, bukan pada data nyata pemilik di WebView Android. Salinan pre-v2 lewat bridge native (`savePreV2`) hanya diverifikasi bahwa method terdaftar di `NativeBridge.kt`; perilaku tulis file di Android **belum diuji di perangkat**. Screenshot: `audit/screenshots/v1.1.0/` (generator HP/desktop, drawer, modal CSV, tiga tab Bank) dan `audit/screenshots/smoke-v110-*.png`.
 ## E. Belum diuji pada perangkat Android nyata
 
 1. **Instalasi & peluncuran APK di HP** (termasuk prompt “instal dari sumber tidak dikenal”, tampilan ikon launcher di launcher nyata, ikon tema monochrome).

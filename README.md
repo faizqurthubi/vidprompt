@@ -14,19 +14,21 @@ VidPrompt **bukan** alat posting otomatis dan **bukan** pembuat video. Hasil akh
 |---|---|---|
 | Project | Buat, ganti nama & kode, duplikat (ID baru, data mandiri, riwayat **tidak** disalin), hapus dengan konfirmasi (nama project + pengingat backup), pindah project | ✅ |
 | Project | Navigasi: desktop/tablet sidebar kiri; HP drawer lewat tombol ☰; project aktif ditandai jelas | ✅ |
-| Project | Data antar-project terpisah (character, produk, template, riwayat, draft input) | ✅ |
-| Character Lock | 13 field Character Bible; terkunci default (ikon 🔒 + label “Terkunci” + tombol **Buka Kunci**); konfirmasi persis “Mengubah character akan mengubah semua prompt baru di project ini. Lanjutkan?”; **Simpan dan Kunci Lagi** / **Batal**; log tanggal-jam hanya jika ada perubahan; alur pengisian awal project baru | ✅ |
+| **Bank universal** | Character, produk, dan template disimpan di **satu bank** yang dipakai semua project; project cukup **memilih** lewat dropdown Generator; mengubah entitas bank berlaku untuk semua project yang memakainya; hapus entitas yang masih dirujuk **ditolak** dengan penjelasan | ✅ |
+| Project | Riwayat dan draf input tetap terpisah per project; riwayat = snapshot (tidak berubah saat entitas bank diedit) | ✅ |
+| Migrasi | Data v1.0.x otomatis dipindahkan ke bank saat aplikasi dibuka; salinan data lama disimpan; duplikat identik digabung, yang hampir sama ditandai "kemungkinan duplikat"; ringkasan ditampilkan sekali | ✅ |
+| Character Lock | 13 field Character Bible (di **Bank → Character**); terkunci default (ikon 🔒 + label “Terkunci” + tombol **Buka Kunci**); konfirmasi persis “Mengubah character ini akan mengubah semua prompt baru di 1 project yang memakainya. Lanjutkan?” (jumlah project dihitung); **Simpan dan Kunci Lagi** / **Batal**; log tanggal-jam hanya jika ada perubahan; alur pengisian awal project baru | ✅ |
 | Character Lock | Prompt baru hanya bisa dibuat bila character **lengkap & terkunci**; character terkunci otomatis masuk ke prompt dan tidak bisa dihapus; ganti produk tidak mengubah character; riwayat = snapshot | ✅ |
-| Product Bank | Tambah/ubah/hapus produk, 11 field, foto referensi (dikompresi, lokal), **status BAHAN otomatis** dari validasi terhadap template aktif, penanda eksplisit “Belum diketahui” / “Tidak berlaku”, validasi format link http(s), dropdown produk aktif di bagian atas generator, peringatan + daftar field kurang + tombol **Lengkapi BAHAN** | ✅ |
-| Product Bank | Impor CSV massal (CSV saja; XLS/XLSX belum didukung): contoh format, nama kolom, kutip & koma, pratinjau + kesalahan per baris, produk lama tidak dihapus | ✅ |
-| Prompt Bank | 5 template bawaan (A–E), tambah/ubah nama & instruksi/duplikat/hapus (konfirmasi), variabel `{{input.*}}`, `{{produk.*}}`, `{{character.*}}`, `{{project.*}}`; Character Bible & BAHAN **selalu** disisipkan otomatis sebagai bagian wajib | ✅ |
-| Generator | Alur 1–6: produk → template → input tambahan → **Buat Prompt**; blokir bila character belum dikunci/lengkap, BAHAN kurang, atau input wajib kosong; hasil = fenced block + metadata di luar; **Copy Prompt** (metadata + fence) dan **Salin Isi Saja** (isi saja); hasil tidak dapat diedit | ✅ |
+| Product Bank | **Bank → Produk**: tambah/ubah/hapus produk, 11 field, foto referensi (dikompresi, lokal), penanda eksplisit “Belum diketahui” / “Tidak berlaku”, validasi format link http(s); **status BAHAN otomatis** dihitung di Generator terhadap template aktif dari **produk aktif** (satu per project) yang dipilih lewat dropdown, dengan peringatan + daftar field kurang + tombol **Lengkapi BAHAN** | ✅ |
+| Product Bank | Impor CSV massal ke bank (CSV saja; XLS/XLSX belum didukung): contoh format, nama kolom, kutip & koma, pratinjau + kesalahan per baris, produk lama tidak dihapus | ✅ |
+| Prompt Bank | **Bank → Template**: 5 template bawaan (A–E) di-seed sekali ke bank, "Pulihkan bawaan" global, tambah/ubah nama & instruksi/duplikat/hapus (konfirmasi; ditolak bila dipakai project lain), variabel `{{input.*}}`, `{{produk.*}}`, `{{character.*}}`, `{{project.*}}`; Character Bible & BAHAN **selalu** disisipkan otomatis sebagai bagian wajib | ✅ |
+| Generator | Alur 1–6: **pilih character · produk · template dari bank** → input tambahan → **Buat Prompt**; blokir bila character belum dipilih/dikunci/lengkap, BAHAN kurang, atau input wajib kosong; hasil = fenced block + metadata di luar; **Copy Prompt** (metadata + fence) dan **Salin Isi Saja** (isi saja); hasil tidak dapat diedit | ✅ |
 | Riwayat | Tersimpan otomatis per project: tanggal-jam, produk, template, isi snapshot, penanda DATA CONTOH; bisa dibuka & disalin ulang; tidak berubah saat data diedit | ✅ |
-| Backup | Export/Import JSON satu project & semua project; format berversi (`vidprompt-backup` v1) dan divalidasi; ringkasan sebelum impor; pilihan **salinan baru** atau **ganti data yang dituju**; konfirmasi tambahan untuk mengganti semua; file rusak ditolak tanpa menghapus data lama; foto referensi ikut (base64) | ✅ |
+| Backup | Export/Import JSON satu project (mandiri: hanya entitas bank yang dirujuk) & semua project (seluruh bank); format berversi (`vidprompt-backup` **v2**; impor **v1** tetap didukung dan dipindahkan ke bank) dan divalidasi; ringkasan sebelum impor; pilihan **salinan baru** atau **ganti data yang dituju**; konfirmasi tambahan untuk mengganti semua; file rusak ditolak tanpa menghapus data lama; foto referensi ikut (base64) | ✅ |
 | Penyimpanan | File lokal di storage pribadi aplikasi (tulis atomik + `fsync`); pesan jelas bila gagal simpan; data rusak disalin ke `vidprompt-corrupt-*.json` sebelum mulai ulang | ✅ |
 | Data contoh | Project “Contoh Video Produk” · Celana Jogger Baho · Fashion pria, dengan detail visual, talent, lingkungan, gaya, dan contoh adegan Video 1 & 2 yang bisa diedit; ditandai **“DATA CONTOH — periksa dan sesuaikan sebelum digunakan”**; field tak dikenal ditandai “Belum diketahui” | ✅ |
 | AI / online | Integrasi Gemini **belum diimplementasikan** (ditampilkan sebagai rencana pengembangan; tidak ada tombol palsu); struktur data terpisah dari UI sehingga mudah ditambahkan | ⚠ rencana |
-| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif sendiri, versionCode 4 / versionName 1.0.3, APK release ditandatangani, ikon launcher & ikon perintah Lucide | ✅ |
+| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif sendiri, versionCode 5 / versionName 1.1.0, APK release ditandatangani, ikon launcher & ikon perintah Lucide | ✅ |
 
 ---
 
@@ -45,13 +47,13 @@ vidprompt/
 │       │   ├── index.html            # kerangka UI (Bahasa Indonesia)
 │       │   ├── styles.css            # mobile-first; token docs/DESIGN.md di :root (warna, font, radius, elevasi); tanpa overflow horizontal
 │       │   ├── fonts/                # font bundel woff2 variabel (Plus Jakarta Sans, JetBrains Mono; OFL 1.1) + lisensi
-│       │   ├── core.js               # LOGIKA MURNI (tanpa DOM): model data, validasi, penyusun prompt, CSV, backup
+│       │   ├── core.js               # LOGIKA MURNI (tanpa DOM): skema v2 (library bank + projects), migrasi v1→v2, validasi, penyusun prompt, CSV, backup v1/v2
 │       │   └── app.js                # UI: render, navigasi, modal, aksi; semua data pengguna di-escape
 │       └── res/                      # tema, warna, ikon launcher adaptif (vector)
 ├── tests/
-│   ├── core.test.js                  # 17 uji logika inti (node --test)
-│   ├── ui/ui.test.cjs                # 118 asersi UI end-to-end (Playwright/Chromium): HP, tablet, desktop + 28 aturan docs/DESIGN.md
-│   └── ui/a11y.test.cjs              # 58 asersi regresi aksesibilitas & mobile (fokus, target sentuh, sticky, reduced motion)
+│   ├── core.test.js                  # 28 uji logika inti (node --test)
+│   ├── ui/ui.test.cjs                # 146 asersi UI end-to-end (Playwright/Chromium): HP, tablet, desktop, migrasi v1 + 12 aturan docs/DESIGN.md
+│   └── ui/a11y.test.cjs              # 60 asersi regresi aksesibilitas & mobile (fokus, target sentuh, sticky, reduced motion, aria-current/pressed)
 ├── audit/                              # bukti audit UI: laporan before/after, data mentah, screenshot, skrip ukur
 ├── ROADMAP.md                          # acuan perbaikan: semua kritik terkodifikasi + status ceklis
 ├── docs/
@@ -66,27 +68,30 @@ vidprompt/
 
 **Pembagian tanggung jawab**
 
-- `core.js` — tidak menyentuh DOM/jaringan. Menyimpan definisi field, template bawaan, data contoh, validasi (character, BAHAN per template, input template), penyusun prompt (bagian wajib selalu ditambahkan), parser CSV (RFC 4180: kutip, koma, baris baru dalam kutip, deteksi pemisah `,` `;` tab `|`), format & validasi backup, normalisasi/sanitasi data impor. Diekspor sebagai `window.VP` di browser dan `module.exports` di Node (untuk uji).
+- `core.js` — tidak menyentuh DOM/jaringan. Menyimpan definisi field, template bawaan, data contoh, **skema v2 (`library` bank universal + `projects` yang hanya merujuk `characterId` / `activeProductId` / `activeTemplateId`)**, **migrasi otomatis v1→v2** (`isLegacyData`, `migrateData` → `{ data, report }`; dedupe identik, penanda `possibleDuplicate`), aturan hapus (`remove*` → `{ ok, reason }`, ditolak bila dirujuk project lain), validasi (character, BAHAN per template, input template), penyusun prompt (bagian wajib selalu ditambahkan), parser CSV (RFC 4180: kutip, koma, baris baru dalam kutip, deteksi pemisah `,` `;` tab `|`), format & validasi backup v1/v2, normalisasi/sanitasi data impor. Diekspor sebagai `window.VP` di browser dan `module.exports` di Node (untuk uji).
 - `app.js` — state UI, render aman (`esc()` untuk semua data pengguna, tidak ada `innerHTML` dengan data mentah), modal konfirmasi kustom (WebView tidak andal untuk `confirm()` bawaan), persistensi, clipboard dengan fallback `execCommand`, integrasi bridge native bila ada (APK) atau fallback browser (localStorage, unduhan, `<input type=file>`).
 - `MainActivity.kt` — memuat aset lewat `WebViewAssetLoader`; **memblokir semua request ke host selain aset aplikasi**; akses file/content dinonaktifkan; `onShowFileChooser` untuk foto referensi; tombol Kembali menutup modal/drawer lewat flag dari JS; impor/ekspor memakai **Storage Access Framework** (pemilih file Android).
-- `NativeBridge.kt` — hanya method yang dibutuhkan (`saveData`, `loadData`, `saveCorrupt`, `copyText`, `exportFile`, `importFile`, `getAppInfo`, `setBackFlag`).
+- `NativeBridge.kt` — hanya method yang dibutuhkan (`saveData`, `loadData`, `saveCorrupt`, `savePreV2` (salinan data v1 sebelum migrasi), `copyText`, `exportFile`, `importFile`, `getAppInfo`, `setBackFlag`).
 
 **Format data (ringkas)**
 
 ```jsonc
-{ "formatVersion": 1, "schema": "vidprompt-data", "activeProjectId": "prj_…", "projects": [ {
-  "id": "prj_…", "name": "…", "code": "…", "isSample": false,
-  "character": { "fields": { "name": "…", "...": "…(13 field)" }, "locked": true, "log": [ { "at": "ISO", "text": "…" } ] },
-  "products": [ { "id": "prd_…", "name": "…", "link": "…", "category": "…", "problem": "…", "experience": "…",
-                  "weakness": "…", "alternatives": "…", "visual": "…", "consistency": "…",
-                  "referencePhoto": { "name": "…", "dataUrl": "data:image/jpeg;base64,…" } } ],
-  "activeProductId": "prd_…",
-  "templates": [ { "id": "tpl_…", "name": "…", "instructions": "…", "requiredSoft": ["problem"],
-                   "extraInputs": [ { "id": "storyboard", "label": "…", "required": true } ] } ],
-  "activeTemplateId": "tpl_…",
-  "drafts": { "tpl_…": { "storyboard": "…" } },
-  "history": [ { "id": "…", "at": "ISO", "productName": "…", "templateName": "…", "content": "…", "isDemo": true } ]
-} ] }
+// Skema v2 (v1.1.0). Data v1 (formatVersion 1, entitas di dalam project) otomatis dimigrasikan saat aplikasi dibuka.
+{ "formatVersion": 2, "schema": "vidprompt-data", "activeProjectId": "prj_…",
+  "library": {
+    "products":   [ { "id": "prd_…", "name": "…", "link": "…", "category": "…", "problem": "…", "experience": "…", "weakness": "…",
+                      "alternatives": "…", "visual": "…", "consistency": "…", "isSample": false, "possibleDuplicate": false,
+                      "referencePhoto": { "name": "…", "dataUrl": "data:image/jpeg;base64,…" } } ],
+    "characters": [ { "id": "chr_…", "fields": { "name": "…", "…": "…(13 field)" }, "locked": true, "isSample": false,
+                      "log": [ { "at": "ISO", "text": "…" } ] } ],
+    "templates":  [ { "id": "tpl_…", "name": "…", "instructions": "…", "requiredSoft": ["problem"], "isSample": false,
+                      "extraInputs": [ { "id": "storyboard", "label": "…", "required": true } ] } ] },
+  "projects": [ { "id": "prj_…", "name": "…", "code": "…", "isSample": false,
+                  "characterId": "chr_…",            // null = belum memilih
+                  "activeProductId": "prd_…",        // null = belum ada produk aktif (satu per project)
+                  "activeTemplateId": "tpl_…",
+                  "drafts":  { "tpl_…": { "storyboard": "…" } },
+                  "history": [ { "id": "…", "at": "ISO", "productName": "…", "templateName": "…", "content": "…", "isDemo": true } ] } ] }
 ```
 
 Struktur ini tidak bergantung pada UI; integrasi model AI (mis. Gemini) dapat ditambahkan sebagai modul terpisah yang membaca `project` dan `VP.buildPrompt()` tanpa mengubah skema.
@@ -138,7 +143,7 @@ Versi terkunci: AGP 8.5.2 · Kotlin 1.9.24 · Gradle 8.9 · compileSdk/targetSdk
 
 ## 6. Memasang APK (tanpa coding)
 
-1. Salin file `dist/VidPrompt-1.0.3-release.apk` ke HP Android (8.0 / API 26 ke atas).
+1. Salin file `dist/VidPrompt-1.1.0-release.apk` ke HP Android (8.0 / API 26 ke atas).
 2. Buka file itu dari File Manager / browser unduhan HP.
 3. Bila diminta, izinkan **“Instal aplikasi tidak dikenal”** untuk aplikasi yang dipakai membuka file (hanya untuk instalasi ini).
 4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon teal dengan balon bicara putih berisi simbol prompt `>_`).
@@ -166,7 +171,7 @@ node tests/ui/a11y.test.cjs       # regresi aksesibilitas/mobile (fokus keyboard
 
 Hasil terakhir dan daftar ceklis dengan bukti: **[docs/TEST-REPORT.md](docs/TEST-REPORT.md)**.
 
-Ringkas: **17/17** uji logika inti lolos; **118/118** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800; 90 asersi alur + 28 aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **58/58** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK **v1.0.3** (`dist/VidPrompt-1.0.3-release.apk`, versionCode 4) diverifikasi dengan `apksigner verify` (skema v2 OK, sertifikat sama dengan v1.0.0–v1.0.2) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 4, label VidPrompt, ikon adaptif baru, tanpa izin INTERNET); rincian di `docs/RELEASE-NOTES-v1.0.3.md`.
+Ringkas (v1.1.0, 2026-12-02): **28/28** uji logika inti lolos; **146/146** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800, migrasi data v1 tiruan; termasuk aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **60/60** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK **v1.1.0** (`dist/VidPrompt-1.1.0-release.apk`, versionCode 5) diverifikasi dengan `apksigner verify` (skema v2 OK, sertifikat sama dengan v1.0.0–v1.0.3) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 5, versionName 1.1.0, label VidPrompt, tanpa izin INTERNET); rincian di `docs/RELEASE-NOTES-v1.1.0.md`.
 
 **Belum diuji**: aplikasi **belum dijalankan di HP/emulator Android sungguhan** (lingkungan build tidak menyediakan perangkat/emulator). Yang diuji hanyalah logika inti (Node), antarmuka (Chromium headless), dan artefak APK (signature, badging, alignment). Lihat daftar lengkap di `docs/TEST-REPORT.md`.
 
@@ -174,7 +179,7 @@ Ringkas: **17/17** uji logika inti lolos; **118/118** asersi UI lolos (HP 360×7
 
 ## 8b. Known issues & roadmap
 
-Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`). Putaran 3 (2026-12-02): `DESIGN.md` pemilik diverifikasi Playwright lalu diterapkan (ROADMAP §3b, DES-01…DES-12; keputusan T-14: tema terang + satu blok `night` pada sidebar). Masih ditunggu dari pemilik: T-17 (kepadatan header mobile) dan BARU-03 (`aria-live`).
+Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`). Putaran 3 (2026-12-02): `DESIGN.md` pemilik diverifikasi Playwright lalu diterapkan (ROADMAP §3b, DES-01…DES-12; keputusan T-14: tema terang + satu blok `night` pada sidebar). Putaran 4 (2026-12-02): **bank universal** (ROADMAP ARCH-01…05; audit-004). Masih ditunggu dari pemilik: T-17 (kepadatan header mobile), BARU-03 (`aria-live`), dan TANYA-05 (impor XLS/XLSX).
 
 ## 8c. Kredit & lisensi pihak ketiga
 
@@ -184,7 +189,7 @@ Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADM
 
 ## 9. Repositori & deploy key
 
-Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (terbaru **v1.0.3**: https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.3 · catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`, `docs/RELEASE-NOTES-v1.0.2.md`, `docs/RELEASE-NOTES-v1.0.3.md`)
+Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (terbaru **v1.1.0**: https://github.com/faizqurthubi/vidprompt/releases/tag/v1.1.0 · catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`, `docs/RELEASE-NOTES-v1.1.0.md`, `docs/RELEASE-NOTES-v1.0.2.md`, `docs/RELEASE-NOTES-v1.0.3.md`)
 
 Deploy key (SSH ed25519, khusus repositori ini) dibuat di luar repositori; **kunci privat tidak pernah dibagikan lewat chat**. Tambahkan kunci publik di GitHub → *Settings → Deploy keys → Add deploy key* (centang *Allow write access* bila dipakai untuk push), lalu:
 

@@ -260,6 +260,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Menyimpan salinan data skema lama (v1) sebelum dipindahkan ke bank universal (v2). Mengembalikan nama file atau null. */
+    internal fun savePreV2(raw: String): String? {
+        return try {
+            val name = "vidprompt-pre-v2-${System.currentTimeMillis()}.json"
+            File(filesDir, name).writeText(raw, Charsets.UTF_8)
+            name
+        } catch (e: Exception) {
+            Log.w("VidPrompt", "savePreV2 gagal", e)
+            null
+        }
+    }
+
     /* ---------------------------------------------------- bridge: clipboard */
     internal fun copyText(text: String): Boolean {
         val latch = CountDownLatch(1)
