@@ -254,6 +254,16 @@ Semua butir berasal dari aturan `docs/DESIGN.md`; angka bukti ada di `audit/anti
 | ICON-04 | Navigasi sidebar ikon+teks (`text-cursor-input`, `user`, `package`, `layout-template`, `history`, `database-backup`). | ✅ v1.0.3 | Disetujui; tab <640 px menyembunyikan ikon (teks saja). |
 | ICON-05 | Ikon buatan sendiri (close/trash/copy/lock/unlock/camera/info/check/cross) → Lucide + `assets/www/licenses/lucide.txt` (ISC). | ✅ v1.0.3 | 30 kunci ikon Lucide di `ICONS`; lisensi ISC dibundel di APK. |
 
+### 3d. Arsitektur: bank universal produk · character · template (ARCH) — 2 Des 2026, `audit/architecture/audit-004-bank-universal-2026-12-02.md`
+
+| Kode | Butir | Status | Keterangan |
+|---|---|---|---|
+| ARCH-01 | Temuan pemilik: produk, character, template disimpan **per project** (`createProject`, `duplicateProject`) sehingga harus dibuat ulang untuk tiap project. Analisis: **benar**; preseden DaVinci Power Bins, Premiere Productions/MOGRT, Canva Brand Kit, pola master-data. | ✅ dianalisis | audit-004 §1–3. |
+| ARCH-02 | Skema data v2: `library { products, characters, templates }` global; project hanya merujuk (`characterId`, `activeProductId`, `activeTemplateId`); riwayat tetap snapshot. | ⏳ | Menunggu keputusan §7 audit-004. |
+| ARCH-03 | Migrasi otomatis v1→v2 saat aplikasi dibuka (dedupe, simpan salinan data lama, ringkasan sekali); impor backup v1 tetap didukung; "Ekspor project ini" mandiri. | ⏳ | Ikut ARCH-02. |
+| ARCH-04 | Navigasi: halaman **Bank** global (Produk · Character · Template); tab project: Generator · Riwayat · Pengaturan; aturan hapus entitas yang dirujuk. | ⏳ | DESIGN.md tidak berubah. |
+| ARCH-05 | Rilis **v1.1.0** (skema berubah; tetap dipasang di atas v1.0.x). | ⏳ | Setelah ARCH-02…04. |
+
 ## 4. Yang sudah baik dan harus dipertahankan (BAIK)
 
 | Kode | Butir | Status |
@@ -357,6 +367,7 @@ Untuk setiap nomor yang dikerjakan:
 ## 11. Belum diuji, risiko, dan langkah berikutnya
 
 **Belum diuji (tidak diklaim):**
+- **Model data per project** (ARCH-01): produk/character/template harus dibuat ulang per project; rekomendasi bank universal (audit-004). Data pengguna yang sudah ada **wajib** dimigrasikan otomatis dengan salinan cadangan sebelum perubahan skema.
 - **Ikon launcher baru (ICON-01) & ikon perintah (ICON-02…05)** hanya dirender di Chromium (pratinjau + screenshot v1.0.3); belum dilihat di launcher/WebView Android nyata (masker squircle/lingkaran, ikon bertema Android 13+, ukuran 48 px).
 - Perangkat Android fisik / emulator / WebView Android nyata. **APK v1.0.3 sudah dibangun & diverifikasi** (`dist/VidPrompt-1.0.3-release.apk`, versionCode 4, tanda tangan sama dengan v1.0.0–v1.0.2, SHA-256 `ae4a2739…`; memuat v1.0.2 + ICON-01…05) dan **diterbitkan** di https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.3 (Latest) tetapi belum dijalankan di perangkat, termasuk perbaikan BARU-04 (pemilih dokumen CSV). Release GitHub: v1.0.1 diterbitkan 2 Des 2026 (https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.1; dibuat lewat `gh` device code atas izin pemilik, lalu `gh auth logout`) dan **masih memuat bug BARU-04**; **v1.0.2 diterbitkan 2 Des 2026** (https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.2, Latest; tag `v1.0.2` → `6c839de`). APK v1.0.0 di Release tidak memuat perbaikan apa pun.
 - Screen reader nyata (TalkBack/VoiceOver); hanya atribut ARIA, nama aksesibel, dan urutan fokus yang diperiksa.
@@ -372,7 +383,7 @@ Untuk setiap nomor yang dikerjakan:
 - Nama project 2 baris menambah tinggi header **hanya** untuk nama panjang (T-17 masih terbuka).
 - `.card p { max-width: 34em }` membuat paragraf lebih sempit (544 px) dari kartu di layar lebar — sesuai DESIGN.md; mudah dibalik (1 baris).
 
-**Langkah berikutnya (menunggu pemilik):** tinjau hasil putaran 3 (screenshot `audit/screenshots/after/`, audit-002) → putuskan T-17 (header) → BARU-03 (`aria-live`) → ✅ Release GitHub v1.0.1 diterbitkan (2 Des 2026) → ✅ BARU-04 diperbaiki (APK v1.0.2 dibangun) → ✅ Release v1.0.2 diterbitkan (2 Des 2026) → **uji pasang di HP** (belum dilakukan; uji juga Pilih file CSV) → putuskan TANYA-05 (XLS) → ✅ ICON-02…05 diterapkan (v1.0.3 dibangun) → ✅ Release v1.0.3 diterbitkan (2 Des 2026, https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.3, Latest) → **uji pasang di HP** (ikon launcher, ikon perintah, pemilih CSV) → putuskan TANYA-05 (XLS) → tinjau Delivery Gate. Opsional: bila Drive `DESIGN.md` berubah, salin ulang ke `docs/DESIGN.md` dan jalankan `design-contrast.cjs app`.
+**Langkah berikutnya (menunggu pemilik):** tinjau hasil putaran 3 (screenshot `audit/screenshots/after/`, audit-002) → putuskan T-17 (header) → BARU-03 (`aria-live`) → ✅ Release GitHub v1.0.1 diterbitkan (2 Des 2026) → ✅ BARU-04 diperbaiki (APK v1.0.2 dibangun) → ✅ Release v1.0.2 diterbitkan (2 Des 2026) → **uji pasang di HP** (belum dilakukan; uji juga Pilih file CSV) → putuskan TANYA-05 (XLS) → ✅ ICON-02…05 diterapkan (v1.0.3 dibangun) → ✅ Release v1.0.3 diterbitkan (2 Des 2026, https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.3, Latest) → **uji pasang di HP** (ikon launcher, ikon perintah, pemilih CSV) → putuskan **ARCH-02…05** (bank universal; audit-004 §7) → putuskan TANYA-05 (XLS) → tinjau Delivery Gate. Opsional: bila Drive `DESIGN.md` berubah, salin ulang ke `docs/DESIGN.md` dan jalankan `design-contrast.cjs app`.
 
 ## Lampiran A — Inventaris token visual SEBELUM `DESIGN.md` (historis; bahan T-15 pada putaran 1)
 
