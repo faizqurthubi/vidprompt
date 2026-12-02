@@ -26,7 +26,7 @@ VidPrompt **bukan** alat posting otomatis dan **bukan** pembuat video. Hasil akh
 | Penyimpanan | File lokal di storage pribadi aplikasi (tulis atomik + `fsync`); pesan jelas bila gagal simpan; data rusak disalin ke `vidprompt-corrupt-*.json` sebelum mulai ulang | ✅ |
 | Data contoh | Project “Contoh Video Produk” · Celana Jogger Baho · Fashion pria, dengan detail visual, talent, lingkungan, gaya, dan contoh adegan Video 1 & 2 yang bisa diedit; ditandai **“DATA CONTOH — periksa dan sesuaikan sebelum digunakan”**; field tak dikenal ditandai “Belum diketahui” | ✅ |
 | AI / online | Integrasi Gemini **belum diimplementasikan** (ditampilkan sebagai rencana pengembangan; tidak ada tombol palsu); struktur data terpisah dari UI sehingga mudah ditambahkan | ⚠ rencana |
-| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif sendiri, versionCode 1 / versionName 1.0.0, APK release ditandatangani | ✅ |
+| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif sendiri, versionCode 2 / versionName 1.0.1, APK release ditandatangani | ✅ |
 
 ---
 
@@ -138,10 +138,10 @@ Versi terkunci: AGP 8.5.2 · Kotlin 1.9.24 · Gradle 8.9 · compileSdk/targetSdk
 
 ## 6. Memasang APK (tanpa coding)
 
-1. Salin file `dist/VidPrompt-1.0.0-release.apk` ke HP Android (8.0 / API 26 ke atas).
+1. Salin file `dist/VidPrompt-1.0.1-release.apk` ke HP Android (8.0 / API 26 ke atas).
 2. Buka file itu dari File Manager / browser unduhan HP.
 3. Bila diminta, izinkan **“Instal aplikasi tidak dikenal”** untuk aplikasi yang dipakai membuka file (hanya untuk instalasi ini).
-4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon biru dengan kartu & segitiga putih).
+4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon hijau teal dengan kartu putih & segitiga teal).
 5. Update berikutnya: pasang APK baru di atas yang lama (tanda tangan sama) — data tetap ada.
 
 ## 7. Backup tanpa coding
@@ -166,7 +166,7 @@ node tests/ui/a11y.test.cjs       # regresi aksesibilitas/mobile (fokus keyboard
 
 Hasil terakhir dan daftar ceklis dengan bukti: **[docs/TEST-REPORT.md](docs/TEST-REPORT.md)**.
 
-Ringkas: **17/17** uji logika inti lolos; **118/118** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800; 90 asersi alur + 28 aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **58/58** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK diverifikasi dengan `apksigner verify` (skema v2 OK) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 1, label VidPrompt, ikon adaptif, tanpa izin INTERNET).
+Ringkas: **17/17** uji logika inti lolos; **118/118** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800; 90 asersi alur + 28 aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **58/58** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK **v1.0.1** (`dist/VidPrompt-1.0.1-release.apk`, versionCode 2) diverifikasi dengan `apksigner verify` (skema v2 OK, sertifikat sama dengan v1.0.0) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 2, label VidPrompt, ikon adaptif, tanpa izin INTERNET); rincian di `docs/RELEASE-NOTES-v1.0.1.md`.
 
 **Belum diuji**: aplikasi **belum dijalankan di HP/emulator Android sungguhan** (lingkungan build tidak menyediakan perangkat/emulator). Yang diuji hanyalah logika inti (Node), antarmuka (Chromium headless), dan artefak APK (signature, badging, alignment). Lihat daftar lengkap di `docs/TEST-REPORT.md`.
 
@@ -178,7 +178,7 @@ Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADM
 
 ## 9. Repositori & deploy key
 
-Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`)
+Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`)
 
 Deploy key (SSH ed25519, khusus repositori ini) dibuat di luar repositori; **kunci privat tidak pernah dibagikan lewat chat**. Tambahkan kunci publik di GitHub → *Settings → Deploy keys → Add deploy key* (centang *Allow write access* bila dipakai untuk push), lalu:
 
