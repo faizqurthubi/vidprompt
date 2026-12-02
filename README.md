@@ -178,7 +178,7 @@ Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADM
 
 ## 9. Repositori & deploy key
 
-Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`)
+Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (terbaru **v1.0.1**: https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.1 · catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`)
 
 Deploy key (SSH ed25519, khusus repositori ini) dibuat di luar repositori; **kunci privat tidak pernah dibagikan lewat chat**. Tambahkan kunci publik di GitHub → *Settings → Deploy keys → Add deploy key* (centang *Allow write access* bila dipakai untuk push), lalu:
 

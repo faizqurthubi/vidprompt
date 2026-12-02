@@ -345,7 +345,7 @@ Untuk setiap nomor yang dikerjakan:
 ## 11. Belum diuji, risiko, dan langkah berikutnya
 
 **Belum diuji (tidak diklaim):**
-- Perangkat Android fisik / emulator / WebView Android nyata. **APK v1.0.1 sudah dibangun & diverifikasi** (`dist/VidPrompt-1.0.1-release.apk`, versionCode 2, tanda tangan sama dengan v1.0.0, SHA-256 `68b6e5c9…`) tetapi belum dijalankan di perangkat; **Release GitHub v1.0.1 belum diterbitkan** (deploy key tidak bisa membuat rilis — menunggu pemilik, langkahnya di `docs/RELEASE-NOTES-v1.0.1.md`). APK v1.0.0 di Release tidak memuat perbaikan apa pun.
+- Perangkat Android fisik / emulator / WebView Android nyata. **APK v1.0.1 sudah dibangun & diverifikasi** (`dist/VidPrompt-1.0.1-release.apk`, versionCode 2, tanda tangan sama dengan v1.0.0, SHA-256 `68b6e5c9…`) tetapi belum dijalankan di perangkat. **Release GitHub v1.0.1 diterbitkan 2 Des 2026** (https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.1, ditandai Latest; lampiran APK + `SHA256SUMS.txt`; tag `v1.0.1` → `d6d2e26`; dibuat lewat `gh` device code atas izin pemilik, lalu `gh auth logout`). APK v1.0.0 di Release tidak memuat perbaikan apa pun.
 - Screen reader nyata (TalkBack/VoiceOver); hanya atribut ARIA, nama aksesibel, dan urutan fokus yang diperiksa.
 - Lighthouse, Core Web Vitals, zoom perangkat nyata, sentuhan nyata (target diukur dari geometri).
 - Emulasi `prefers-color-scheme: dark` — tidak relevan lagi: aplikasi hanya terang (keputusan T-14).
@@ -359,7 +359,7 @@ Untuk setiap nomor yang dikerjakan:
 - Nama project 2 baris menambah tinggi header **hanya** untuk nama panjang (T-17 masih terbuka).
 - `.card p { max-width: 34em }` membuat paragraf lebih sempit (544 px) dari kartu di layar lebar — sesuai DESIGN.md; mudah dibalik (1 baris).
 
-**Langkah berikutnya (menunggu pemilik):** tinjau hasil putaran 3 (screenshot `audit/screenshots/after/`, audit-002) → putuskan T-17 (header) → BARU-03 (`aria-live`) → **terbitkan Release GitHub v1.0.1** (tag `v1.0.1`, lampiran `dist/VidPrompt-1.0.1-release.apk`, isi `docs/RELEASE-NOTES-v1.0.1.md`) → uji pasang di HP → tinjau Delivery Gate. Opsional: bila Drive `DESIGN.md` berubah, salin ulang ke `docs/DESIGN.md` dan jalankan `design-contrast.cjs app`.
+**Langkah berikutnya (menunggu pemilik):** tinjau hasil putaran 3 (screenshot `audit/screenshots/after/`, audit-002) → putuskan T-17 (header) → BARU-03 (`aria-live`) → ✅ Release GitHub v1.0.1 diterbitkan (2 Des 2026) → **uji pasang di HP** (belum dilakukan) → tinjau Delivery Gate. Opsional: bila Drive `DESIGN.md` berubah, salin ulang ke `docs/DESIGN.md` dan jalankan `design-contrast.cjs app`.
 
 ## Lampiran A — Inventaris token visual SEBELUM `DESIGN.md` (historis; bahan T-15 pada putaran 1)
 
