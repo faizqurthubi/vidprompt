@@ -1,0 +1,3718 @@
+{
+  "meta": {
+    "ranAt": "2026-12-02T12:53:49.730Z",
+    "viewports": {
+      "mobile": {
+        "width": 375,
+        "height": 812
+      },
+      "tablet": {
+        "width": 768,
+        "height": 1024
+      },
+      "desktop": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "routes": [
+      "generator",
+      "character",
+      "products",
+      "templates",
+      "history",
+      "backup"
+    ],
+    "note": "Kondisi sebelum perbaikan; verifikasi temuan HANDOFF-AI.md"
+  },
+  "findings": {
+    "13_DESIGN_MD": {
+      "id": "13_DESIGN_MD",
+      "exists": false,
+      "checked": "DESIGN.md di akar repo"
+    },
+    "14_DARK_THEME": {
+      "id": "14_DARK_THEME",
+      "colorSchemeMeta": "light",
+      "prefersDarkRules": 0,
+      "reducedMotionRules": 0
+    },
+    "12_REDUCED_MOTION_STATIC": {
+      "id": "12_REDUCED_MOTION_STATIC",
+      "smoothScrollCalls": 1,
+      "cssTransitionDeclarations": 2,
+      "cssAnimationDeclarations": 0,
+      "reducedMotionGuardsInJs": 0
+    },
+    "10_CONTROL_STATES_STATIC": {
+      "id": "10_CONTROL_STATES_STATIC",
+      "activeRules": 0,
+      "hoverRules": 3,
+      "focusRules": 3,
+      "focusVisibleRules": 0,
+      "disabledRules": 1,
+      "chipStateRules": 0,
+      "linkStateRules": 0
+    },
+    "03_TAP_TARGETS_mobile": {
+      "id": "03_TAP_TARGETS_mobile",
+      "threshold": "44x44",
+      "count": 32,
+      "byShape": {
+        "button.btn 57x38": 6,
+        "button.btn 88x38": 1,
+        "button.btn 167x38": 1,
+        "button.btn 165x38": 1,
+        "button.link 41x21": 2,
+        "button.btn 63x38": 6,
+        "button.btn 70x38": 6,
+        "button.btn 86x38": 5,
+        "button.btn 65x38": 4
+      },
+      "sample": [
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "product-new",
+          "nav": "",
+          "type": "",
+          "text": "+ Produk",
+          "w": 87.9,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "",
+          "nav": "products",
+          "type": "",
+          "text": "Kelola Product Bank",
+          "w": 167.1,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "",
+          "nav": "templates",
+          "type": "",
+          "text": "Kelola Prompt Bank",
+          "w": 164.5,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "link",
+          "id": "",
+          "action": "",
+          "nav": "character",
+          "type": "",
+          "text": "Buka",
+          "w": 41.1,
+          "h": 21
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "link",
+          "id": "",
+          "action": "",
+          "nav": "products",
+          "type": "",
+          "text": "Buka",
+          "w": 41.1,
+          "h": 21
+        },
+        {
+          "route": "character",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "product-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "product-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "history",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "backup",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        }
+      ]
+    },
+    "08_SEMANTICS_mobile": {
+      "id": "08_SEMANTICS_mobile",
+      "h1Count": 0,
+      "tabButtons": [
+        {
+          "text": "Generator",
+          "active": true,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Character",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Produk",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Template",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Riwayat",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        }
+      ],
+      "navLabel": "Bagian project",
+      "mainLandmark": true,
+      "sidebarLabel": "Daftar project"
+    },
+    "11_EM_DASH_mobile": {
+      "id": "11_EM_DASH_mobile",
+      "total": 20,
+      "perRoute": {
+        "generator": 2,
+        "character": 3,
+        "products": 3,
+        "templates": 7,
+        "history": 1,
+        "backup": 4
+      }
+    },
+    "06_STICKY_mobile": {
+      "id": "06_STICKY_mobile",
+      "before": 0,
+      "after": -600,
+      "scrollY": 600,
+      "htmlOverflow": "hidden auto",
+      "bodyOverflow": "hidden auto",
+      "bodyScrollHeight": 1764,
+      "htmlScrollHeight": 1764,
+      "topWrapPosition": "sticky"
+    },
+    "17_HEADER_HEIGHT_mobile": {
+      "id": "17_HEADER_HEIGHT_mobile",
+      "px": 236.5,
+      "viewport": 812,
+      "percent": 29.1
+    },
+    "18_PROJECT_NAME_mobile": {
+      "id": "18_PROJECT_NAME_mobile",
+      "text": "Contoh Video Produk",
+      "textOverflow": "ellipsis",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "titleAttr": null,
+      "scrollWidth": 230,
+      "clientWidth": 230,
+      "truncated": false
+    },
+    "09_FOCUS_RING_mobile": {
+      "id": "09_FOCUS_RING_mobile",
+      "select": {
+        "outlineStyle": "none",
+        "outlineWidth": "0px",
+        "outlineColor": "rgb(17, 24, 39)",
+        "borderColor": "rgb(156, 163, 175)",
+        "ratioOutlineVsWhite": 17.74,
+        "ratioOutlineVsBodyBg": 16.14
+      },
+      "button": {
+        "outlineStyle": "none",
+        "outlineWidth": "0px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 1
+      },
+      "activeElementAfterFocus": "btnGenerate"
+    },
+    "12_REDUCED_MOTION_EMULATED": {
+      "id": "12_REDUCED_MOTION_EMULATED",
+      "matches": true,
+      "sidebarTransition": "0.25s",
+      "toastTransitionRule": "lihat CSS .toast (transition: opacity .3s)",
+      "scrollBehavior": "auto"
+    },
+    "01_MODAL_FOCUS_TRAP_mobile": {
+      "id": "01_MODAL_FOCUS_TRAP_mobile",
+      "activeAfterOpen": "BUTTON.btn small ghost",
+      "activeInsideModal": false,
+      "modalHasRole": "dialog",
+      "modalHasAriaModal": "true",
+      "modalHasAriaLabelledby": "modal_mx64nd4z_ecd6xzsane-title",
+      "tabsOutsideModal": 12,
+      "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT"
+    },
+    "01b_MODAL_ESCAPE_mobile": {
+      "id": "01b_MODAL_ESCAPE_mobile",
+      "closedByEscape": true
+    },
+    "02_DRAWER_mobile": {
+      "id": "02_DRAWER_mobile",
+      "activeAfterOpen": "BUTTON.icon-btn menu-btn",
+      "activeInsideSidebar": false,
+      "sidebarTag": "ASIDE",
+      "sidebarRole": null,
+      "sidebarAriaHidden": null,
+      "sidebarInert": false,
+      "sidebarTabIndex": null,
+      "tabsLeavingSidebar": 10,
+      "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT",
+      "closedByEscape": false
+    },
+    "04_CSV_PICKER_mobile": {
+      "id": "04_CSV_PICKER_mobile",
+      "hiddenAttr": true,
+      "display": "none",
+      "visible": false,
+      "focusable": false,
+      "labels": 1,
+      "labelText": "Pilih file CSV",
+      "labelHasFor": null,
+      "activeElementWhenModalOpen": "BUTTON[product-csv]",
+      "fileChooserOpenedByLabelEnter": false,
+      "extraModalOpenedByEnter": 1
+    },
+    "05_PHOTO_LABEL_mobile": {
+      "id": "productPhoto",
+      "type": "file",
+      "labels": 0,
+      "labelText": null,
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "wrapperSpanText": "Foto referensi produk (opsional)",
+      "pfFieldsWithLabel": [
+        {
+          "pf": "name",
+          "labels": 1
+        },
+        {
+          "pf": "link",
+          "labels": 1
+        },
+        {
+          "pf": "category",
+          "labels": 1
+        },
+        {
+          "pf": "problem",
+          "labels": 1
+        },
+        {
+          "pf": "experience",
+          "labels": 1
+        },
+        {
+          "pf": "weakness",
+          "labels": 1
+        },
+        {
+          "pf": "alternatives",
+          "labels": 1
+        },
+        {
+          "pf": "visual",
+          "labels": 1
+        },
+        {
+          "pf": "consistency",
+          "labels": 1
+        }
+      ]
+    },
+    "05b_TEMPLATE_INPUT_LABELS_mobile": {
+      "0": {
+        "ti": "label",
+        "type": "text",
+        "hasLabel": false,
+        "ariaLabel": null,
+        "placeholder": "Label input, mis. Storyboard"
+      },
+      "1": {
+        "ti": "placeholder",
+        "type": "text",
+        "hasLabel": false,
+        "ariaLabel": null,
+        "placeholder": "Placeholder (opsional)"
+      },
+      "2": {
+        "ti": "required",
+        "type": "checkbox",
+        "hasLabel": true,
+        "ariaLabel": null,
+        "placeholder": null
+      },
+      "id": "05b_TEMPLATE_INPUT_LABELS_mobile"
+    },
+    "03b_TAP_TARGETS_STATES_mobile": {
+      "id": "03b_TAP_TARGETS_STATES_mobile",
+      "count": 56,
+      "byState": {
+        "modal-csv": 1,
+        "modal-produk": 11,
+        "modal-template": 18,
+        "character-edit": 26
+      },
+      "byShape": {
+        "button 155x38": 1,
+        "button[button] 130x34": 5,
+        "button[button] 111x34": 5,
+        "button[button] 93x34": 1,
+        "button[button] 100x34": 1,
+        "button[button] 139x34": 1,
+        "button[button] 171x34": 1,
+        "button[button] 155x34": 1,
+        "button[button] 194x34": 1,
+        "button[button] 163x34": 1,
+        "button[button] 210x34": 1,
+        "button[button] 147x34": 2,
+        "input[checkbox] 22x22": 6,
+        "input 169x40": 2,
+        "button[button] 343x38": 1,
+        "button 111x34": 13,
+        "button 130x34": 13
+      },
+      "sample": [
+        {
+          "state": "modal-csv",
+          "tag": "button",
+          "cls": "btn small",
+          "type": "",
+          "text": "Unduh contoh CSV",
+          "w": 155,
+          "h": 38
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-photo-remove",
+          "text": "Hapus foto",
+          "w": 93,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{input.}}",
+          "w": 100,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.nama}}",
+          "w": 139,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.kategori}}",
+          "w": 171,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.visual}}",
+          "w": 155,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.konsistensi}}",
+          "w": 194,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{character.name}}",
+          "w": 163,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{character.appearance}}",
+          "w": 210,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{project.nama}}",
+          "w": 147,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{project.kode}}",
+          "w": 147,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "ti-label",
+          "type": "",
+          "action": "",
+          "text": "",
+          "w": 169,
+          "h": 40
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "",
+          "action": "",
+          "text": "",
+          "w": 169,
+          "h": 40
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "btn small",
+          "type": "button",
+          "action": "tpl-input-add",
+          "text": "+ Tambah input",
+          "w": 343,
+          "h": 38
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        }
+      ]
+    },
+    "18b_LONG_PROJECT_NAME_mobile": {
+      "id": "18b_LONG_PROJECT_NAME_mobile",
+      "text": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
+      "scrollWidth": 680,
+      "clientWidth": 230,
+      "truncated": true,
+      "titleAttr": null,
+      "ariaLabel": null,
+      "sidebarTruncated": false,
+      "sidebarWraps": "anywhere"
+    },
+    "07_RESULT_HEADING_mobile": {
+      "id": "07_RESULT_HEADING_mobile",
+      "headingsInsideResult": [],
+      "preHeightPx": 3815,
+      "resultTopAfterScroll": 570,
+      "resultHasTabindex": null,
+      "resultHasAriaLive": "polite",
+      "focusedAfterGenerate": "BODY"
+    },
+    "03_TAP_TARGETS_tablet": {
+      "id": "03_TAP_TARGETS_tablet",
+      "threshold": "44x44",
+      "count": 32,
+      "byShape": {
+        "button.btn 57x38": 6,
+        "button.btn 88x38": 1,
+        "button.btn 167x38": 1,
+        "button.btn 165x38": 1,
+        "button.link 41x21": 2,
+        "button.btn 63x38": 6,
+        "button.btn 70x38": 6,
+        "button.btn 86x38": 5,
+        "button.btn 65x38": 4
+      },
+      "sample": [
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "product-new",
+          "nav": "",
+          "type": "",
+          "text": "+ Produk",
+          "w": 87.9,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "",
+          "nav": "products",
+          "type": "",
+          "text": "Kelola Product Bank",
+          "w": 167.1,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "",
+          "nav": "templates",
+          "type": "",
+          "text": "Kelola Prompt Bank",
+          "w": 164.5,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "link",
+          "id": "",
+          "action": "",
+          "nav": "character",
+          "type": "",
+          "text": "Buka",
+          "w": 41.1,
+          "h": 21
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "link",
+          "id": "",
+          "action": "",
+          "nav": "products",
+          "type": "",
+          "text": "Buka",
+          "w": 41.1,
+          "h": 21
+        },
+        {
+          "route": "character",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "product-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "product-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "history",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "backup",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        }
+      ]
+    },
+    "08_SEMANTICS_tablet": {
+      "id": "08_SEMANTICS_tablet",
+      "h1Count": 0,
+      "tabButtons": [
+        {
+          "text": "Generator",
+          "active": true,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Character",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Produk",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Template",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Riwayat",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        }
+      ],
+      "navLabel": "Bagian project",
+      "mainLandmark": true,
+      "sidebarLabel": "Daftar project"
+    },
+    "11_EM_DASH_tablet": {
+      "id": "11_EM_DASH_tablet",
+      "total": 20,
+      "perRoute": {
+        "generator": 2,
+        "character": 3,
+        "products": 3,
+        "templates": 7,
+        "history": 1,
+        "backup": 4
+      }
+    },
+    "06_STICKY_tablet": {
+      "id": "06_STICKY_tablet",
+      "before": 0,
+      "after": -495,
+      "scrollY": 495,
+      "htmlOverflow": "hidden auto",
+      "bodyOverflow": "hidden auto",
+      "bodyScrollHeight": 1519,
+      "htmlScrollHeight": 1519,
+      "topWrapPosition": "sticky"
+    },
+    "17_HEADER_HEIGHT_tablet": {
+      "id": "17_HEADER_HEIGHT_tablet",
+      "px": 166.3,
+      "viewport": 1024,
+      "percent": 16.2
+    },
+    "18_PROJECT_NAME_tablet": {
+      "id": "18_PROJECT_NAME_tablet",
+      "text": "Contoh Video Produk",
+      "textOverflow": "ellipsis",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "titleAttr": null,
+      "scrollWidth": 623,
+      "clientWidth": 623,
+      "truncated": false
+    },
+    "09_FOCUS_RING_tablet": {
+      "id": "09_FOCUS_RING_tablet",
+      "select": {
+        "outlineStyle": "none",
+        "outlineWidth": "0px",
+        "outlineColor": "rgb(17, 24, 39)",
+        "borderColor": "rgb(156, 163, 175)",
+        "ratioOutlineVsWhite": 17.74,
+        "ratioOutlineVsBodyBg": 16.14
+      },
+      "button": {
+        "outlineStyle": "none",
+        "outlineWidth": "0px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 1
+      },
+      "activeElementAfterFocus": "btnGenerate"
+    },
+    "01_MODAL_FOCUS_TRAP_tablet": {
+      "id": "01_MODAL_FOCUS_TRAP_tablet",
+      "activeAfterOpen": "BUTTON.btn small ghost",
+      "activeInsideModal": false,
+      "modalHasRole": "dialog",
+      "modalHasAriaModal": "true",
+      "modalHasAriaLabelledby": "modal_mx64nhoe_elvn3ng8xu-title",
+      "tabsOutsideModal": 12,
+      "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT"
+    },
+    "01b_MODAL_ESCAPE_tablet": {
+      "id": "01b_MODAL_ESCAPE_tablet",
+      "closedByEscape": true
+    },
+    "02_DRAWER_tablet": {
+      "id": "02_DRAWER_tablet",
+      "activeAfterOpen": "BUTTON.icon-btn menu-btn",
+      "activeInsideSidebar": false,
+      "sidebarTag": "ASIDE",
+      "sidebarRole": null,
+      "sidebarAriaHidden": null,
+      "sidebarInert": false,
+      "sidebarTabIndex": null,
+      "tabsLeavingSidebar": 10,
+      "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT",
+      "closedByEscape": false
+    },
+    "04_CSV_PICKER_tablet": {
+      "id": "04_CSV_PICKER_tablet",
+      "hiddenAttr": true,
+      "display": "none",
+      "visible": false,
+      "focusable": false,
+      "labels": 1,
+      "labelText": "Pilih file CSV",
+      "labelHasFor": null,
+      "activeElementWhenModalOpen": "BUTTON[product-csv]",
+      "fileChooserOpenedByLabelEnter": false,
+      "extraModalOpenedByEnter": 1
+    },
+    "05_PHOTO_LABEL_tablet": {
+      "id": "productPhoto",
+      "type": "file",
+      "labels": 0,
+      "labelText": null,
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "wrapperSpanText": "Foto referensi produk (opsional)",
+      "pfFieldsWithLabel": [
+        {
+          "pf": "name",
+          "labels": 1
+        },
+        {
+          "pf": "link",
+          "labels": 1
+        },
+        {
+          "pf": "category",
+          "labels": 1
+        },
+        {
+          "pf": "problem",
+          "labels": 1
+        },
+        {
+          "pf": "experience",
+          "labels": 1
+        },
+        {
+          "pf": "weakness",
+          "labels": 1
+        },
+        {
+          "pf": "alternatives",
+          "labels": 1
+        },
+        {
+          "pf": "visual",
+          "labels": 1
+        },
+        {
+          "pf": "consistency",
+          "labels": 1
+        }
+      ]
+    },
+    "05b_TEMPLATE_INPUT_LABELS_tablet": {
+      "0": {
+        "ti": "label",
+        "type": "text",
+        "hasLabel": false,
+        "ariaLabel": null,
+        "placeholder": "Label input, mis. Storyboard"
+      },
+      "1": {
+        "ti": "placeholder",
+        "type": "text",
+        "hasLabel": false,
+        "ariaLabel": null,
+        "placeholder": "Placeholder (opsional)"
+      },
+      "2": {
+        "ti": "required",
+        "type": "checkbox",
+        "hasLabel": true,
+        "ariaLabel": null,
+        "placeholder": null
+      },
+      "id": "05b_TEMPLATE_INPUT_LABELS_tablet"
+    },
+    "03b_TAP_TARGETS_STATES_tablet": {
+      "id": "03b_TAP_TARGETS_STATES_tablet",
+      "count": 56,
+      "byState": {
+        "modal-csv": 1,
+        "modal-produk": 11,
+        "modal-template": 18,
+        "character-edit": 26
+      },
+      "byShape": {
+        "button 155x38": 1,
+        "button[button] 130x34": 5,
+        "button[button] 111x34": 5,
+        "button[button] 93x34": 1,
+        "button[button] 100x34": 1,
+        "button[button] 139x34": 1,
+        "button[button] 171x34": 1,
+        "button[button] 155x34": 1,
+        "button[button] 194x34": 1,
+        "button[button] 163x34": 1,
+        "button[button] 210x34": 1,
+        "button[button] 147x34": 2,
+        "input[checkbox] 22x22": 6,
+        "input 280x40": 2,
+        "button[button] 696x38": 1,
+        "button 111x34": 13,
+        "button 130x34": 13
+      },
+      "sample": [
+        {
+          "state": "modal-csv",
+          "tag": "button",
+          "cls": "btn small",
+          "type": "",
+          "text": "Unduh contoh CSV",
+          "w": 155,
+          "h": 38
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-photo-remove",
+          "text": "Hapus foto",
+          "w": 93,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{input.}}",
+          "w": 100,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.nama}}",
+          "w": 139,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.kategori}}",
+          "w": 171,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.visual}}",
+          "w": 155,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.konsistensi}}",
+          "w": 194,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{character.name}}",
+          "w": 163,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{character.appearance}}",
+          "w": 210,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{project.nama}}",
+          "w": 147,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{project.kode}}",
+          "w": 147,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "ti-label",
+          "type": "",
+          "action": "",
+          "text": "",
+          "w": 280,
+          "h": 40
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "",
+          "action": "",
+          "text": "",
+          "w": 280,
+          "h": 40
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "btn small",
+          "type": "button",
+          "action": "tpl-input-add",
+          "text": "+ Tambah input",
+          "w": 696,
+          "h": 38
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        }
+      ]
+    },
+    "18b_LONG_PROJECT_NAME_tablet": {
+      "id": "18b_LONG_PROJECT_NAME_tablet",
+      "text": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
+      "scrollWidth": 680,
+      "clientWidth": 623,
+      "truncated": true,
+      "titleAttr": null,
+      "ariaLabel": null,
+      "sidebarTruncated": false,
+      "sidebarWraps": "anywhere"
+    },
+    "07_RESULT_HEADING_tablet": {
+      "id": "07_RESULT_HEADING_tablet",
+      "headingsInsideResult": [],
+      "preHeightPx": 1932,
+      "resultTopAfterScroll": 791,
+      "resultHasTabindex": null,
+      "resultHasAriaLive": "polite",
+      "focusedAfterGenerate": "BODY"
+    },
+    "03_TAP_TARGETS_desktop": {
+      "id": "03_TAP_TARGETS_desktop",
+      "threshold": "44x44",
+      "count": 32,
+      "byShape": {
+        "button.btn 57x38": 6,
+        "button.btn 88x38": 1,
+        "button.btn 167x38": 1,
+        "button.btn 165x38": 1,
+        "button.link 41x21": 2,
+        "button.btn 63x38": 6,
+        "button.btn 70x38": 6,
+        "button.btn 86x38": 5,
+        "button.btn 65x38": 4
+      },
+      "sample": [
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "product-new",
+          "nav": "",
+          "type": "",
+          "text": "+ Produk",
+          "w": 87.9,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "",
+          "nav": "products",
+          "type": "",
+          "text": "Kelola Product Bank",
+          "w": 167.1,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "",
+          "nav": "templates",
+          "type": "",
+          "text": "Kelola Prompt Bank",
+          "w": 164.5,
+          "h": 38
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "link",
+          "id": "",
+          "action": "",
+          "nav": "character",
+          "type": "",
+          "text": "Buka",
+          "w": 41.1,
+          "h": 21
+        },
+        {
+          "route": "generator",
+          "tag": "button",
+          "cls": "link",
+          "id": "",
+          "action": "",
+          "nav": "products",
+          "type": "",
+          "text": "Buka",
+          "w": 41.1,
+          "h": 21
+        },
+        {
+          "route": "character",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "product-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "products",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "product-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-activate",
+          "nav": "",
+          "type": "",
+          "text": "Pakai",
+          "w": 64.7,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-edit",
+          "nav": "",
+          "type": "",
+          "text": "Ubah",
+          "w": 63.1,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small",
+          "id": "",
+          "action": "template-duplicate",
+          "nav": "",
+          "type": "",
+          "text": "Duplikat",
+          "w": 86.2,
+          "h": 38
+        },
+        {
+          "route": "templates",
+          "tag": "button",
+          "cls": "btn small danger ghost",
+          "id": "",
+          "action": "template-delete",
+          "nav": "",
+          "type": "",
+          "text": "Hapus",
+          "w": 70.2,
+          "h": 38
+        },
+        {
+          "route": "history",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        },
+        {
+          "route": "backup",
+          "tag": "button",
+          "cls": "btn small ghost",
+          "id": "",
+          "action": "project-settings",
+          "nav": "",
+          "type": "",
+          "text": "Atur",
+          "w": 57.3,
+          "h": 38
+        }
+      ]
+    },
+    "08_SEMANTICS_desktop": {
+      "id": "08_SEMANTICS_desktop",
+      "h1Count": 0,
+      "tabButtons": [
+        {
+          "text": "Generator",
+          "active": true,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Character",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Produk",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Template",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        },
+        {
+          "text": "Riwayat",
+          "active": false,
+          "ariaSelected": null,
+          "ariaCurrent": null,
+          "role": null
+        }
+      ],
+      "navLabel": "Bagian project",
+      "mainLandmark": true,
+      "sidebarLabel": "Daftar project"
+    },
+    "11_EM_DASH_desktop": {
+      "id": "11_EM_DASH_desktop",
+      "total": 20,
+      "perRoute": {
+        "generator": 2,
+        "character": 3,
+        "products": 3,
+        "templates": 7,
+        "history": 1,
+        "backup": 4
+      }
+    },
+    "06_STICKY_desktop": {
+      "id": "06_STICKY_desktop",
+      "before": 0,
+      "after": -464,
+      "scrollY": 464,
+      "htmlOverflow": "hidden auto",
+      "bodyOverflow": "hidden auto",
+      "bodyScrollHeight": 1364,
+      "htmlScrollHeight": 1364,
+      "topWrapPosition": "sticky"
+    },
+    "17_HEADER_HEIGHT_desktop": {
+      "id": "17_HEADER_HEIGHT_desktop",
+      "px": 165.8,
+      "viewport": 900,
+      "percent": 18.4
+    },
+    "18_PROJECT_NAME_desktop": {
+      "id": "18_PROJECT_NAME_desktop",
+      "text": "Contoh Video Produk",
+      "textOverflow": "ellipsis",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "titleAttr": null,
+      "scrollWidth": 1061,
+      "clientWidth": 1061,
+      "truncated": false
+    },
+    "16_LINE_LENGTH_desktop": {
+      "0": {
+        "widthPx": 523,
+        "fontSize": "13.5px",
+        "estCharsPerLine": 77,
+        "text": "Storyboard dua bagian (masing-masing 10 "
+      },
+      "1": {
+        "widthPx": 523,
+        "fontSize": "13.5px",
+        "estCharsPerLine": 77,
+        "text": "Character Bible terkunci dan BAHAN produ"
+      },
+      "2": {
+        "widthPx": 493,
+        "fontSize": "16px",
+        "estCharsPerLine": 62,
+        "text": "Lengkapi langkah di samping, lalu tekan "
+      },
+      "id": "16_LINE_LENGTH_desktop"
+    },
+    "16b_LINE_LENGTH_ONECOLUMN_desktop": {
+      "id": "16b_LINE_LENGTH_ONECOLUMN_desktop",
+      "character": [
+        {
+          "widthPx": 1094,
+          "fontSize": "16px",
+          "estCharsPerLine": 137,
+          "text": "Prompt baru hanya dapat dibuat jika Char"
+        }
+      ],
+      "products": [
+        {
+          "widthPx": 1094,
+          "fontSize": "16px",
+          "estCharsPerLine": 137,
+          "text": "Produk aktif dipakai pada generator (dro"
+        },
+        {
+          "widthPx": 1094,
+          "fontSize": "13.5px",
+          "estCharsPerLine": 162,
+          "text": "Foto yang dipilih dikompresi dan disimpa"
+        }
+      ],
+      "backup": [
+        {
+          "widthPx": 1094,
+          "fontSize": "16px",
+          "estCharsPerLine": 137,
+          "text": "Backup berupa file JSON berversi (format"
+        },
+        {
+          "widthPx": 515,
+          "fontSize": "13.5px",
+          "estCharsPerLine": 76,
+          "text": "Contoh Video Produk (CONTOH-001)"
+        }
+      ]
+    },
+    "09_FOCUS_RING_desktop": {
+      "id": "09_FOCUS_RING_desktop",
+      "select": {
+        "outlineStyle": "none",
+        "outlineWidth": "0px",
+        "outlineColor": "rgb(17, 24, 39)",
+        "borderColor": "rgb(156, 163, 175)",
+        "ratioOutlineVsWhite": 17.74,
+        "ratioOutlineVsBodyBg": 16.14
+      },
+      "button": {
+        "outlineStyle": "none",
+        "outlineWidth": "0px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "ratioOutlineVsWhite": 1
+      },
+      "activeElementAfterFocus": "btnGenerate"
+    },
+    "01_MODAL_FOCUS_TRAP_desktop": {
+      "id": "01_MODAL_FOCUS_TRAP_desktop",
+      "activeAfterOpen": "BUTTON.btn small ghost",
+      "activeInsideModal": false,
+      "modalHasRole": "dialog",
+      "modalHasAriaModal": "true",
+      "modalHasAriaLabelledby": "modal_mx64nlod_2qkyo8sxue-title",
+      "tabsOutsideModal": 12,
+      "sequence": "OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT,OUT"
+    },
+    "01b_MODAL_ESCAPE_desktop": {
+      "id": "01b_MODAL_ESCAPE_desktop",
+      "closedByEscape": true
+    },
+    "04_CSV_PICKER_desktop": {
+      "id": "04_CSV_PICKER_desktop",
+      "hiddenAttr": true,
+      "display": "none",
+      "visible": false,
+      "focusable": false,
+      "labels": 1,
+      "labelText": "Pilih file CSV",
+      "labelHasFor": null,
+      "activeElementWhenModalOpen": "BUTTON[product-csv]",
+      "fileChooserOpenedByLabelEnter": false,
+      "extraModalOpenedByEnter": 1
+    },
+    "05_PHOTO_LABEL_desktop": {
+      "id": "productPhoto",
+      "type": "file",
+      "labels": 0,
+      "labelText": null,
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "wrapperSpanText": "Foto referensi produk (opsional)",
+      "pfFieldsWithLabel": [
+        {
+          "pf": "name",
+          "labels": 1
+        },
+        {
+          "pf": "link",
+          "labels": 1
+        },
+        {
+          "pf": "category",
+          "labels": 1
+        },
+        {
+          "pf": "problem",
+          "labels": 1
+        },
+        {
+          "pf": "experience",
+          "labels": 1
+        },
+        {
+          "pf": "weakness",
+          "labels": 1
+        },
+        {
+          "pf": "alternatives",
+          "labels": 1
+        },
+        {
+          "pf": "visual",
+          "labels": 1
+        },
+        {
+          "pf": "consistency",
+          "labels": 1
+        }
+      ]
+    },
+    "05b_TEMPLATE_INPUT_LABELS_desktop": {
+      "0": {
+        "ti": "label",
+        "type": "text",
+        "hasLabel": false,
+        "ariaLabel": null,
+        "placeholder": "Label input, mis. Storyboard"
+      },
+      "1": {
+        "ti": "placeholder",
+        "type": "text",
+        "hasLabel": false,
+        "ariaLabel": null,
+        "placeholder": "Placeholder (opsional)"
+      },
+      "2": {
+        "ti": "required",
+        "type": "checkbox",
+        "hasLabel": true,
+        "ariaLabel": null,
+        "placeholder": null
+      },
+      "id": "05b_TEMPLATE_INPUT_LABELS_desktop"
+    },
+    "03b_TAP_TARGETS_STATES_desktop": {
+      "id": "03b_TAP_TARGETS_STATES_desktop",
+      "count": 56,
+      "byState": {
+        "modal-csv": 1,
+        "modal-produk": 11,
+        "modal-template": 18,
+        "character-edit": 26
+      },
+      "byShape": {
+        "button 155x38": 1,
+        "button[button] 130x34": 5,
+        "button[button] 111x34": 5,
+        "button[button] 93x34": 1,
+        "button[button] 100x34": 1,
+        "button[button] 139x34": 1,
+        "button[button] 171x34": 1,
+        "button[button] 155x34": 1,
+        "button[button] 194x34": 1,
+        "button[button] 163x34": 1,
+        "button[button] 210x34": 1,
+        "button[button] 147x34": 2,
+        "input[checkbox] 22x22": 6,
+        "input 346x40": 2,
+        "button[button] 828x38": 1,
+        "button 111x34": 13,
+        "button 130x34": 13
+      },
+      "sample": [
+        {
+          "state": "modal-csv",
+          "tag": "button",
+          "cls": "btn small",
+          "type": "",
+          "text": "Unduh contoh CSV",
+          "w": 155,
+          "h": 38
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "modal-produk",
+          "tag": "button",
+          "cls": "chip",
+          "type": "button",
+          "action": "pf-photo-remove",
+          "text": "Hapus foto",
+          "w": 93,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{input.}}",
+          "w": 100,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.nama}}",
+          "w": 139,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.kategori}}",
+          "w": 171,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.visual}}",
+          "w": 155,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{produk.konsistensi}}",
+          "w": 194,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{character.name}}",
+          "w": 163,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{character.appearance}}",
+          "w": 210,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{project.nama}}",
+          "w": 147,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "chip mono",
+          "type": "button",
+          "action": "tpl-var",
+          "text": "{{project.kode}}",
+          "w": 147,
+          "h": 34
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "ti-label",
+          "type": "",
+          "action": "",
+          "text": "",
+          "w": 346,
+          "h": 40
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "",
+          "action": "",
+          "text": "",
+          "w": 346,
+          "h": 40
+        },
+        {
+          "state": "modal-template",
+          "tag": "input",
+          "cls": "",
+          "type": "checkbox",
+          "action": "",
+          "text": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "state": "modal-template",
+          "tag": "button",
+          "cls": "btn small",
+          "type": "button",
+          "action": "tpl-input-add",
+          "text": "+ Tambah input",
+          "w": 828,
+          "h": 38
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Tidak berlaku",
+          "w": 111,
+          "h": 34
+        },
+        {
+          "state": "character-edit",
+          "tag": "button",
+          "cls": "chip",
+          "action": "char-marker",
+          "text": "Belum diketahui",
+          "w": 130,
+          "h": 34
+        }
+      ]
+    },
+    "18b_LONG_PROJECT_NAME_desktop": {
+      "id": "18b_LONG_PROJECT_NAME_desktop",
+      "text": "Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria",
+      "scrollWidth": 1061,
+      "clientWidth": 1061,
+      "truncated": false,
+      "titleAttr": null,
+      "ariaLabel": null,
+      "sidebarTruncated": false,
+      "sidebarWraps": "anywhere"
+    },
+    "07_RESULT_HEADING_desktop": {
+      "id": "07_RESULT_HEADING_desktop",
+      "headingsInsideResult": [],
+      "preHeightPx": 2539,
+      "resultTopAfterScroll": -294,
+      "resultHasTabindex": null,
+      "resultHasAriaLive": "polite",
+      "focusedAfterGenerate": "BODY"
+    },
+    "CONTRAST_EXTRA": {
+      "id": "CONTRAST_EXTRA",
+      "proj-meta #9ca3af on active #1e3a8a": 4.08,
+      "proj-meta #9ca3af on sidebar #0f172a": 7.03,
+      "focus ring #bfdbfe on #ffffff": 1.42,
+      "focus ring #bfdbfe on #f3f4f8": 1.29,
+      "muted #4b5563 on #ffffff": 7.56,
+      "tabs inactive #4b5563 on #ffffff": 7.56
+    }
+  }
+}
