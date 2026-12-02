@@ -168,7 +168,7 @@ Ringkas: **17/17** uji logika inti lolos; **90/90** asersi UI lolos (HP 360×740
 
 ## 9. Repositori & deploy key
 
-Repositori: `git@github.com:faizqurthubi/vidprompt.git`
+Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`)
 
 Deploy key (SSH ed25519, khusus repositori ini) dibuat di luar repositori; **kunci privat tidak pernah dibagikan lewat chat**. Tambahkan kunci publik di GitHub → *Settings → Deploy keys → Add deploy key* (centang *Allow write access* bila dipakai untuk push), lalu:
 
