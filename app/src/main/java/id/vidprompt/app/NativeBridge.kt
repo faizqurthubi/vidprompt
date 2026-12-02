@@ -1,0 +1,45 @@
+package id.vidprompt.app
+
+import android.webkit.JavascriptInterface
+
+/**
+ * Bridge JavaScript ↔ Kotlin. Hanya dipasang pada WebView yang memuat aset aplikasi
+ * (origin appassets.androidplatform.net); request ke origin lain diblokir di MainActivity.
+ * Semua method dibatasi pada fungsi yang memang dibutuhkan UI:
+ * penyimpanan lokal, clipboard, ekspor/impor file lewat pemilih Android, info aplikasi,
+ * dan flag tombol Kembali.
+ */
+class NativeBridge(private val activity: MainActivity) {
+
+    /** Menyimpan seluruh data aplikasi (JSON) ke storage pribadi. Mengembalikan "ok" atau pesan kesalahan. */
+    @JavascriptInterface
+    fun saveData(json: String): String = activity.saveData(json)
+
+    /** Membaca data tersimpan (JSON) atau "" jika belum ada. */
+    @JavascriptInterface
+    fun loadData(): String = activity.loadData()
+
+    /** Menyimpan salinan data yang rusak agar tidak hilang sebelum aplikasi memulai ulang. */
+    @JavascriptInterface
+    fun saveCorrupt(raw: String) = activity.saveCorrupt(raw)
+
+    /** Menyalin teks ke clipboard sistem. */
+    @JavascriptInterface
+    fun copyText(text: String): Boolean = activity.copyText(text)
+
+    /** Membuka pemilih file Android (SAF) untuk menyimpan `content` sebagai file `name`. */
+    @JavascriptInterface
+    fun exportFile(name: String, mime: String, content: String) = activity.exportFile(name, mime, content)
+
+    /** Membuka pemilih file Android (SAF) untuk membaca file; hasil dikirim ke window.__vpNative.onImportResult. */
+    @JavascriptInterface
+    fun importFile(mimes: String) = activity.importFile(mimes)
+
+    /** Info aplikasi (packageName, versionName, versionCode) sebagai JSON. */
+    @JavascriptInterface
+    fun getAppInfo(): String = activity.appInfo()
+
+    /** Memberi tahu Kotlin apakah ada modal/drawer yang harus ditutup oleh tombol Kembali. */
+    @JavascriptInterface
+    fun setBackFlag(flag: Boolean) = activity.setBackFlag(flag)
+}

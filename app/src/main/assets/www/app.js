@@ -1,0 +1,1072 @@
+/* ============================================================================
+ * VidPrompt — app.js
+ * Antarmuka (Bahasa Indonesia, mobile-first). Semua data pengguna dirender
+ * lewat esc() — tidak ada innerHTML dengan data mentah.
+ * ==========================================================================*/
+(function () {
+  'use strict';
+  var VP = window.VP;
+  var native = window.VidPromptNative || null; // bridge Kotlin (hanya ada di APK)
+  var STORAGE_KEY = 'vidprompt.data.v1';
+  var data = null;
+  var appInfo = null;
+  var lastSave = { ok: null, at: null, msg: '' };
+  var saveTimer = null;
+  var pendingImportCb = null;
+  var ui = { page: 'generator', drawer: false, result: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
+
+  /* ------------------------------------------------------------ helpers */
+  function esc(s) {
+    return VP.str(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso; }
+  }
+  function fmtTime(iso) {
+    try { return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; }
+  }
+  function activeProject() { return VP.getActiveProject(data); }
+  function touch(p) { p.updatedAt = VP.nowIso(); }
+  function toast(msg, type, ms) {
+    var root = $('#toast-root'); if (!root) return;
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || 'ok');
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(function () { el.classList.add('hide'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 350); }, ms || 3500);
+  }
+  function appVersion() { return appInfo ? appInfo.versionName : '1.0.0 (web preview)'; }
+  function appPackage() { return appInfo ? appInfo.packageName : 'id.vidprompt.app'; }
+  function onlineText() { return navigator.onLine ? 'Online' : 'Offline'; }
+  function updateOnline() {
+    var el = $('#onlineStatus'); if (el) el.textContent = onlineText() + ' — fungsi utama bekerja tanpa internet';
+    var dot = $('#connDot'); if (dot) { dot.className = 'dot ' + (navigator.onLine ? 'on' : 'off'); dot.title = onlineText(); }
+  }
+  function updateSaveStatus(ok, msg) {
+    lastSave = { ok: ok, at: VP.nowIso(), msg: msg || '' };
+    var el = $('#saveStatus'); if (el) el.textContent = lastSaveText();
+    var el2 = $('#saveStatusInline'); if (el2) el2.textContent = lastSaveText();
+  }
+  function lastSaveText() {
+    if (lastSave.ok === null) return 'Belum ada perubahan sejak dibuka';
+    return lastSave.ok ? ('Tersimpan ' + fmtTime(lastSave.at)) : ('GAGAL MENYIMPAN: ' + lastSave.msg);
+  }
+
+  /* --------------------------------------------------------- persistence */
+  function persist() {
+    data.savedAt = VP.nowIso();
+    var json = JSON.stringify(data);
+    var ok = false, msg = '';
+    if (native && native.saveData) {
+      try { var r = native.saveData(json); ok = (r === 'ok'); msg = ok ? '' : String(r); } catch (e) { msg = String(e); }
+    } else {
+      try { localStorage.setItem(STORAGE_KEY, json); ok = true; } catch (e) { msg = (e && e.message) ? e.message : String(e); }
+    }
+    updateSaveStatus(ok, msg);
+    if (!ok) toast('Gagal menyimpan data (' + msg + '). Jangan tutup aplikasi sebelum penyimpanan berhasil.', 'error', 8000);
+    return ok;
+  }
+  function schedulePersist() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTimer = null; persist(); }, 300);
+  }
+  function load() {
+    var raw = '';
+    try { raw = (native && native.loadData) ? String(native.loadData() || '') : String(localStorage.getItem(STORAGE_KEY) || ''); } catch (e) { raw = ''; }
+    if (!raw) { data = VP.normalizeData(null); persist(); return; }
+    var parsed = null;
+    try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+    if (!parsed || !Array.isArray(parsed.projects)) {
+      var stamp = VP.nowIso().replace(/[:.]/g, '-');
+      try { localStorage.setItem(STORAGE_KEY + '.corrupt.' + stamp, raw); } catch (e2) { /* abaikan */ }
+      if (native && native.saveCorrupt) { try { native.saveCorrupt(raw); } catch (e2) { /* abaikan */ } }
+      data = VP.normalizeData(null); persist();
+      toast('Data lokal tidak terbaca (rusak). Salinan data lama disimpan sebagai vidprompt-corrupt-' + stamp + '. Aplikasi dimulai dengan data contoh.', 'error', 10000);
+      return;
+    }
+    data = VP.normalizeData(parsed);
+  }
+
+  /* ------------------------------------------------------------- modals */
+  function openModal(opts) {
+    var root = $('#modal-root');
+    var m = { id: VP.uid('modal'), opts: opts };
+    ui.modals.push(m);
+    var layer = document.createElement('div');
+    layer.className = 'modal-layer';
+    layer.id = m.id;
+    layer.innerHTML = '<div class="scrim" data-action="modal-scrim"></div>' +
+      '<div class="modal ' + (opts.size || 'md') + '" role="dialog" aria-modal="true" aria-labelledby="' + m.id + '-title">' +
+      '<div class="modal-head"><h3 id="' + m.id + '-title">' + esc(opts.title) + '</h3><button class="icon-btn" data-action="modal-close" aria-label="Tutup">✕</button></div>' +
+      '<div class="modal-body">' + opts.body + '</div>' +
+      (opts.footer ? '<div class="modal-foot">' + opts.footer + '</div>' : '') + '</div>';
+    root.appendChild(layer);
+    document.body.classList.add('modal-open');
+    if (opts.onMount) opts.onMount(layer);
+    updateBackFlag();
+    return m;
+  }
+  function closeTopModal() {
+    var m = ui.modals.pop();
+    if (!m) return false;
+    var layer = document.getElementById(m.id);
+    if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+    if (m.opts.onClose) m.opts.onClose();
+    if (!ui.modals.length) document.body.classList.remove('modal-open');
+    updateBackFlag();
+    return true;
+  }
+  function confirmDialog(opts) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin(v) { if (!done) { done = true; resolve(v); } }
+      openModal({
+        title: opts.title || 'Konfirmasi',
+        body: '<p>' + esc(opts.message) + '</p>' + (opts.detail ? '<p class="muted small">' + esc(opts.detail) + '</p>' : ''),
+        footer: '<button class="btn" data-x="cancel">' + esc(opts.cancelLabel || 'Batal') + '</button><button class="btn ' + (opts.danger ? 'danger' : 'primary') + '" data-x="ok">' + esc(opts.confirmLabel || 'Lanjutkan') + '</button>',
+        onMount: function (el) {
+          el.querySelector('[data-x="ok"]').addEventListener('click', function () { fin(true); closeTopModal(); });
+          el.querySelector('[data-x="cancel"]').addEventListener('click', function () { fin(false); closeTopModal(); });
+        },
+        onClose: function () { fin(false); }
+      });
+    });
+  }
+  function updateBackFlag() {
+    var flag = ui.drawer || ui.modals.length > 0;
+    if (native && native.setBackFlag) { try { native.setBackFlag(flag); } catch (e) { /* abaikan */ } }
+  }
+  window.VPApp = {
+    handleBack: function () {
+      if (ui.modals.length) { closeTopModal(); return true; }
+      if (ui.drawer) { ui.drawer = false; syncDrawer(); return true; }
+      return false;
+    }
+  };
+
+  /* --------------------------------------------------------------- shell */
+  function syncDrawer() {
+    document.body.classList.toggle('drawer-open', !!ui.drawer);
+    updateBackFlag();
+  }
+  function renderSidebar() {
+    $('#projectList').innerHTML = data.projects.map(function (p) {
+      var active = p.id === data.activeProjectId;
+      return '<li><button class="proj-item' + (active ? ' active' : '') + '" data-action="switch-project" data-id="' + esc(p.id) + '" aria-current="' + (active ? 'true' : 'false') + '">' +
+        '<span class="proj-name">' + esc(p.name) + '</span>' +
+        '<span class="proj-meta">' + esc(p.code) + ' · ' + p.products.length + ' produk' + (p.isSample ? ' · DATA CONTOH' : '') + '</span>' +
+        '</button></li>';
+    }).join('');
+    var ss = $('#saveStatus'); if (ss) { ss.textContent = lastSaveText(); ss.className = 'save-status ' + (lastSave.ok === false ? 'bad' : ''); }
+  }
+  function renderTopbar(p) {
+    $('#projectName').textContent = p.name;
+    $('#projectCode').textContent = p.code;
+    var banner = $('#sampleBanner');
+    banner.hidden = !p.isSample;
+    $all('.tabs [data-nav], .side-link[data-nav]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-nav') === ui.page); });
+  }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function render() {
+    var p = activeProject();
+    renderSidebar();
+    renderTopbar(p);
+    $('#page').innerHTML = renderPage(p);
+    updateOnline();
+    updateBackFlag();
+  }
+  function renderPage(p) {
+    switch (ui.page) {
+      case 'character': return pageCharacter(p);
+      case 'products': return pageProducts(p);
+      case 'templates': return pageTemplates(p);
+      case 'history': return pageHistory(p);
+      case 'backup': return pageBackup(p);
+      default: return pageGenerator(p);
+    }
+  }
+  function navigate(page) {
+    ui.page = page;
+    ui.drawer = false;
+    syncDrawer();
+    render();
+    window.scrollTo(0, 0);
+    var main = $('.main'); if (main && main.scrollTo) main.scrollTo(0, 0);
+  }
+
+  /* ------------------------------------------------------------ generator */
+  function statusLine(ok, text, navTo) {
+    return '<li class="' + (ok ? 'ok' : 'bad') + '"><span class="tick">' + (ok ? '✓' : '✗') + '</span><span>' + esc(text) +
+      (navTo ? ' <button class="link" data-nav="' + navTo + '">Buka</button>' : '') + '</span></li>';
+  }
+  function genStatusHtml(check) {
+    var items = [];
+    var cs = check.character;
+    items.push(statusLine(cs.locked && cs.complete, !cs.locked ? 'Character Bible belum dikunci' : (cs.complete ? 'Character Bible lengkap dan terkunci' : 'Character Bible terkunci tetapi belum lengkap: ' + cs.missing.join(', ')), 'character'));
+    if (check.product) {
+      var ps = VP.productStatus(null, check.product, check.template);
+      items.push(statusLine(ps.complete, ps.complete ? 'BAHAN produk lengkap' : 'BAHAN produk belum lengkap: ' + ps.missing.map(function (m) { return m.label; }).join(', '), 'products'));
+    } else items.push(statusLine(false, 'Belum ada produk aktif', 'products'));
+    if (check.template) {
+      items.push(statusLine(check.missingInputs.length === 0, check.missingInputs.length === 0 ? 'Input template lengkap' : 'Input template belum diisi: ' + check.missingInputs.join(', '), null));
+    }
+    return '<ul class="checklist">' + items.join('') + '</ul>';
+  }
+  function bahanStatusHtml(p, product, template) {
+    if (!product) return '<div class="status warn"><b>Belum ada produk aktif.</b> Tambahkan produk terlebih dahulu.</div>';
+    var st = VP.productStatus(p, product, template);
+    if (st.complete) return '<div class="status ok"><b>BAHAN lengkap</b> untuk template “' + esc(st.templateName || '-') + '”.</div>';
+    return '<div class="status warn"><b>BAHAN belum lengkap</b> untuk template “' + esc(st.templateName) + '”. Field yang kurang:<ul class="missing-list">' +
+      st.missing.map(function (m) { return '<li>' + esc(m.label) + ' — ' + esc(m.reason) + '</li>'; }).join('') + '</ul>' +
+      '<button class="btn small" data-action="product-edit" data-id="' + esc(product.id) + '">Lengkapi BAHAN</button></div>';
+  }
+  function resultHtml(r) {
+    if (!r) return '<div class="placeholder"><h3>Hasil prompt</h3><p class="muted">Lengkapi langkah di samping, lalu tekan <b>Buat Prompt</b>. Hasilnya satu prompt lengkap di dalam fenced block; metadata ditampilkan di luar blok. Hasil otomatis tersimpan ke Riwayat.</p></div>';
+    return '<div class="meta-row"><span class="pill">Project: ' + esc(r.meta.projectCode) + '</span><span class="pill">Produk: ' + esc(r.meta.productName) + '</span><span class="pill">Template: ' + esc(r.meta.templateName) + '</span>' + (r.isDemo ? '<span class="pill demo">DATA CONTOH</span>' : '') + '</div>' +
+      '<pre class="prompt" id="promptPre">' + esc(r.fenced) + '</pre>' +
+      '<div class="row-actions"><button class="btn primary" data-action="copy-full">Copy Prompt</button><button class="btn" data-action="copy-content">Salin Isi Saja</button></div>' +
+      '<p class="muted small"><b>Copy Prompt</b> = metadata + fenced block lengkap. <b>Salin Isi Saja</b> = isi prompt tanpa metadata dan tanpa tanda fence. Hasil tidak dapat diedit agar Character Bible dan BAHAN wajib tidak terhapus. Sudah tersimpan di Riwayat.</p>';
+  }
+  function pageGenerator(p) {
+    var product = VP.getActiveProduct(p), template = VP.getActiveTemplate(p);
+    var check = VP.canGenerate(p);
+    var inputs = template ? VP.getInputs(p, template) : {};
+    var step = 1;
+    var html = '<div class="gen-grid"><section class="card">';
+    html += '<h2 class="step">' + (step++) + ' · Produk aktif</h2>';
+    html += '<label class="field"><span>Produk</span><select data-gen-product' + (p.products.length ? '' : ' disabled') + '>';
+    if (!p.products.length) html += '<option value="">Belum ada produk</option>';
+    p.products.forEach(function (pr) { html += '<option value="' + esc(pr.id) + '"' + (product && pr.id === product.id ? ' selected' : '') + '>' + esc(pr.name) + '</option>'; });
+    html += '</select></label>';
+    html += '<div class="row-actions"><button class="btn small" data-action="product-new">+ Produk</button><button class="btn small ghost" data-nav="products">Kelola Product Bank</button></div>';
+    html += bahanStatusHtml(p, product, template);
+    html += '<h2 class="step">' + (step++) + ' · Template</h2>';
+    html += '<label class="field"><span>Template</span><select data-gen-template' + (p.templates.length ? '' : ' disabled') + '>';
+    if (!p.templates.length) html += '<option value="">Belum ada template</option>';
+    p.templates.forEach(function (t) { html += '<option value="' + esc(t.id) + '"' + (template && t.id === template.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; });
+    html += '</select></label>';
+    if (template) html += '<p class="muted small">' + esc(template.description) + '</p>';
+    html += '<div class="row-actions"><button class="btn small ghost" data-nav="templates">Kelola Prompt Bank</button></div>';
+    if (template && template.extraInputs.length) {
+      html += '<h2 class="step">' + (step++) + ' · Input tambahan</h2>';
+      template.extraInputs.forEach(function (i) {
+        var missing = i.required && VP.isBlank(inputs[i.id]);
+        html += '<label class="field' + (missing ? ' missing' : '') + '" data-field-for="' + esc(i.id) + '"><span>' + esc(i.label) + (i.required ? ' <b class="req">wajib</b>' : ' <i class="opt">(opsional)</i>') + '</span>' +
+          '<textarea rows="3" data-input="' + esc(i.id) + '" placeholder="' + esc(i.placeholder) + '">' + esc(inputs[i.id] || '') + '</textarea></label>';
+      });
+    }
+    html += '<h2 class="step">' + (step++) + ' · Periksa & buat</h2><div id="genStatus">' + genStatusHtml(check) + '</div>';
+    html += '<button id="btnGenerate" class="btn primary big" data-action="generate"' + (check.ok ? '' : ' disabled') + '>Buat Prompt</button>';
+    html += '<p class="muted small">Character Bible terkunci dan BAHAN produk disisipkan otomatis ke setiap prompt baru. Mengganti produk hanya mengubah variabel produk — character tidak berubah.</p>';
+    html += '</section>';
+    html += '<section class="card result-card" id="resultCard">' + resultHtml(ui.result) + '</section></div>';
+    return html;
+  }
+  function refreshGenStatus() {
+    var p = activeProject();
+    var check = VP.canGenerate(p);
+    var box = $('#genStatus'); if (box) box.innerHTML = genStatusHtml(check);
+    var btn = $('#btnGenerate'); if (btn) btn.disabled = !check.ok;
+    var template = VP.getActiveTemplate(p);
+    if (template) template.extraInputs.forEach(function (i) {
+      var lab = $('[data-field-for="' + i.id + '"]');
+      if (lab) lab.classList.toggle('missing', !!(i.required && VP.isBlank(VP.getInputs(p, template)[i.id])));
+    });
+    var bs = $('#bahanInline'); // tidak dipakai; status BAHAN diperbarui saat render
+  }
+  function generate() {
+    var p = activeProject();
+    var check = VP.canGenerate(p);
+    if (!check.ok) {
+      toast('Prompt belum bisa dibuat: ' + check.reasons.map(function (r) { return r.text; }).join(' · '), 'error', 7000);
+      refreshGenStatus();
+      return;
+    }
+    var r = VP.buildPrompt(p);
+    p.history.unshift(VP.historyEntry(r, p));
+    touch(p);
+    ui.result = r;
+    persist();
+    render();
+    var card = $('#resultCard');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('Prompt dibuat dan disimpan ke riwayat project ini.');
+  }
+
+  /* -------------------------------------------------------------- copy */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyToClipboard(text) {
+    if (native && native.copyText) {
+      return new Promise(function (resolve) {
+        try { resolve(native.copyText(text) === true); } catch (e) { resolve(false); }
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return new Promise(function (resolve) { resolve(legacyCopy(text)); });
+  }
+  function selectPre(pre) {
+    if (!pre || !window.getSelection) return;
+    var sel = window.getSelection(), range = document.createRange();
+    range.selectNodeContents(pre); sel.removeAllRanges(); sel.addRange(range);
+  }
+  function copyResult(r, kind) {
+    if (!r) return;
+    var text = kind === 'full' ? VP.copyFull(r) : VP.copyContent(r);
+    copyToClipboard(text).then(function (ok) {
+      if (ok) toast(kind === 'full' ? 'Copy Prompt: metadata + fenced block disalin.' : 'Salin Isi Saja: isi prompt disalin (tanpa metadata & fence).');
+      else { toast('Gagal menyalin otomatis. Teks pada blok prompt sudah dipilih — salin manual (tekan lama → Salin).', 'error', 7000); selectPre($('#promptPre') || $('#historyPre')); }
+    });
+  }
+
+  /* ----------------------------------------------------------- character */
+  function pageCharacter(p) {
+    var c = p.character;
+    var cs = VP.characterStatus(p);
+    var editing = ui.charEditing || !c.locked;
+    if (editing && !ui.charDraft) ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+    var html = '<section class="card">';
+    html += '<div class="card-head"><h2>Character Bible</h2><span class="pill ' + (c.locked ? 'ok' : 'warn') + '">' + (c.locked ? '🔒 Terkunci' : '🔓 ' + (editing ? 'Terbuka — sedang diedit' : 'Belum dikunci')) + '</span></div>';
+    html += '<p class="muted">Prompt baru hanya dapat dibuat jika Character Bible <b>lengkap</b> dan <b>terkunci</b>. Character yang terkunci otomatis masuk ke setiap prompt baru dan tidak dapat dihapus dari hasil prompt. Mengubah character hanya memengaruhi prompt baru — riwayat lama adalah snapshot. Jangan mengarang identitas atau informasi pribadi.</p>';
+    if (!cs.complete) html += '<div class="status warn">Field yang belum diisi: ' + cs.missing.map(esc).join(', ') + '. Field yang tidak relevan dapat diisi secara eksplisit dengan “Tidak berlaku”.</div>';
+    html += '<div class="char-form">';
+    VP.CHAR_FIELDS.forEach(function (f, idx) {
+      var v = editing ? (ui.charDraft[f.key] || '') : (c.fields[f.key] || '');
+      html += '<label class="field' + (VP.isBlank(v) ? ' missing' : '') + '" data-char-field="' + f.key + '"><span>' + (idx + 1) + '. ' + esc(f.label) + '</span>';
+      if (editing) {
+        html += '<textarea rows="2" data-char="' + f.key + '">' + esc(v) + '</textarea>';
+        html += '<div class="chips"><button type="button" class="chip" data-action="char-marker" data-key="' + f.key + '" data-marker="Tidak berlaku">Tidak berlaku</button><button type="button" class="chip" data-action="char-marker" data-key="' + f.key + '" data-marker="Belum diketahui">Belum diketahui</button></div>';
+        if (f.hint) html += '<small class="hint">' + esc(f.hint) + '</small>';
+      } else {
+        html += '<div class="ro">' + esc(v) + (VP.isMarker(v) ? ' <span class="tag">jangan ditebak</span>' : '') + '</div>';
+      }
+      html += '</label>';
+    });
+    html += '</div>';
+    if (!editing) {
+      html += '<div class="row-actions sticky"><span class="lock-label">🔒 Terkunci — field tidak dapat diedit</span><button class="btn primary big" data-action="char-unlock">Buka Kunci</button></div>';
+    } else {
+      html += '<div class="row-actions sticky"><button class="btn primary big" data-action="char-save">' + (c.locked ? 'Simpan dan Kunci Lagi' : 'Simpan dan Kunci') + '</button><button class="btn big" data-action="char-cancel">Batal</button></div>';
+      if (!c.locked) html += '<p class="muted small">Alur project baru: isi seluruh field (atau tulis “Tidak berlaku” untuk yang tidak relevan), lalu kunci untuk mulai membuat prompt.</p>';
+      else html += '<p class="muted small">Perubahan dicatat di log di bawah hanya jika ada field yang berubah. Prompt baru setelah ini akan memakai character yang baru; riwayat lama tidak berubah.</p>';
+    }
+    html += '</section>';
+    html += '<section class="card"><h3>Log perubahan character</h3>';
+    if (!c.log.length) html += '<p class="muted">Belum ada catatan. Catatan dibuat hanya saat perubahan disimpan.</p>';
+    else html += '<ul class="log">' + c.log.slice().reverse().map(function (e) { return '<li><time>' + esc(fmtDate(e.at)) + '</time><span>' + esc(e.text) + '</span></li>'; }).join('') + '</ul>';
+    html += '</section>';
+    return html;
+  }
+  function charUnlock() {
+    confirmDialog({
+      title: 'Buka kunci Character Bible?',
+      message: 'Mengubah character akan mengubah semua prompt baru di project ini. Lanjutkan?',
+      confirmLabel: 'Ya, buka kunci', cancelLabel: 'Batal'
+    }).then(function (ok) {
+      if (!ok) return;
+      var p = activeProject();
+      ui.charEditing = true;
+      ui.charDraft = JSON.parse(JSON.stringify(p.character.fields));
+      render();
+      toast('Character dibuka. Simpan dan kunci lagi setelah selesai.');
+    });
+  }
+  function charSave() {
+    var p = activeProject(), c = p.character;
+    var res = VP.saveCharacter(p, ui.charDraft);
+    if (!res.ok) { toast('Character belum lengkap: ' + res.missing.join(', ') + '. Isi field atau tulis “Tidak berlaku”.', 'error', 8000); return; }
+    ui.charEditing = false; ui.charDraft = null;
+    touch(p); persist(); render();
+    if (res.logAdded) toast(res.changed.length ? 'Character tersimpan, dicatat di log, dan dikunci lagi.' : 'Character dikunci dan dicatat di log.');
+    else toast('Tidak ada perubahan field. Character tetap terkunci (tanpa catatan baru).');
+  }
+  function charCancel() {
+    ui.charEditing = false; ui.charDraft = null;
+    render();
+    toast('Perubahan character dibatalkan.');
+  }
+
+  /* ------------------------------------------------------------- products */
+  function pageProducts(p) {
+    var template = VP.getActiveTemplate(p);
+    var html = '<section class="card"><div class="card-head"><h2>Product Bank</h2><div class="row-actions"><button class="btn primary" data-action="product-new">+ Tambah Produk</button><button class="btn" data-action="product-csv">Impor CSV</button></div></div>';
+    html += '<p class="muted">Produk aktif dipakai pada generator (dropdown di bagian atas). Status <b>BAHAN</b> dihitung otomatis dari validasi terhadap template aktif (“' + esc(template ? template.name : '-') + '”). Field kosong = belum lengkap bila dibutuhkan template. Untuk pengalaman, kekurangan, alternatif, atau link yang tidak tersedia, nyatakan “Belum diketahui” / “Tidak berlaku” — prompt akan melarang AI menebaknya. Jangan mengarang pengalaman, kekurangan, manfaat, harga, atau link.</p>';
+    if (!p.products.length) html += '<div class="placeholder"><p>Belum ada produk. Tambahkan satu per satu atau impor CSV.</p></div>';
+    else html += '<ul class="cards">' + p.products.map(function (pr) {
+      var st = VP.productStatus(p, pr, template), active = pr.id === p.activeProductId;
+      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(pr.name) + '</b>' + (active ? ' <span class="pill ok">Aktif</span>' : '') + '<div class="muted small">' + esc(pr.category || 'Kategori belum diisi') + '</div></div>' +
+        '<span class="pill ' + (st.complete ? 'ok' : 'warn') + '">BAHAN ' + (st.complete ? 'lengkap' : 'belum lengkap') + '</span></div>' +
+        (st.complete ? '' : '<ul class="missing-list small">' + st.missing.map(function (m) { return '<li>' + esc(m.label) + ' — ' + esc(m.reason) + '</li>'; }).join('') + '</ul>') +
+        '<div class="muted small">Foto referensi: ' + (pr.referencePhoto ? '📷 ' + esc(pr.referencePhoto.name) : 'tidak ada') + ' · Link: ' + ((pr.link && !VP.isMarker(pr.link)) ? 'tersedia' : 'belum ada') + '</div>' +
+        '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="product-activate" data-id="' + esc(pr.id) + '">Jadikan aktif</button>') +
+        '<button class="btn small" data-action="product-edit" data-id="' + esc(pr.id) + '">Ubah</button><button class="btn small danger ghost" data-action="product-delete" data-id="' + esc(pr.id) + '">Hapus</button></div></li>';
+    }).join('') + '</ul>';
+    html += '</section>';
+    html += '<section class="card"><h3>Catatan foto referensi</h3><p class="muted small">Foto yang dipilih dikompresi dan disimpan di dalam data aplikasi (ikut dalam backup JSON). Aplikasi tidak mengunggah foto ke layanan mana pun. Saat memakai prompt di layanan AI tujuan, foto referensi perlu diunggah ulang secara manual ke layanan tersebut — prompt hanya menyebut bahwa foto referensi tersedia.</p></section>';
+    return html;
+  }
+  function productFormHtml(draft) {
+    return '<div class="form">' + VP.PRODUCT_FIELDS.map(function (f) {
+      var s = '<label class="field"><span>' + esc(f.label) + (f.soft ? '' : ' <b class="req">wajib</b>') + '</span><textarea rows="2" data-pf="' + f.key + '">' + esc(draft[f.key]) + '</textarea>';
+      if (f.soft) s += '<div class="chips"><button type="button" class="chip" data-action="pf-marker" data-key="' + f.key + '" data-marker="Belum diketahui">Belum diketahui</button><button type="button" class="chip" data-action="pf-marker" data-key="' + f.key + '" data-marker="Tidak berlaku">Tidak berlaku</button></div>';
+      if (f.hint) s += '<small class="hint">' + esc(f.hint) + '</small>';
+      return s + '</label>';
+    }).join('') +
+      '<div class="field"><span>Foto referensi produk (opsional)</span><div class="photo-row">' +
+      (draft.referencePhoto ? '<img class="photo-preview" id="photoPreview" src="' + esc(draft.referencePhoto.dataUrl) + '" alt="Foto referensi">' : '<img class="photo-preview hidden" id="photoPreview" alt="">') +
+      '<div class="photo-controls"><input type="file" id="productPhoto" accept="image/*"><div class="chips"><button type="button" class="chip" data-action="pf-photo-remove">Hapus foto</button></div>' +
+      '<small class="hint">Foto dikompresi (maks. 640 px) dan disimpan lokal di data aplikasi. Saat memakai prompt di layanan AI tujuan, unggah foto secara manual ke layanan tersebut.</small></div></div></div>' +
+      '<div id="bahanLive"></div></div>';
+  }
+  function readProductForm(el) {
+    var attrs = {};
+    VP.PRODUCT_FIELDS.forEach(function (f) { var t = el.querySelector('[data-pf="' + f.key + '"]'); attrs[f.key] = t ? t.value : ''; });
+    return attrs;
+  }
+  function updateBahanLive(el) {
+    var box = el.querySelector('#bahanLive'); if (!box) return;
+    var p = activeProject();
+    var tpl = VP.getActiveTemplate(p);
+    var prod = VP.createProduct(readProductForm(el));
+    var missing = VP.productMissingFields(prod, tpl);
+    box.innerHTML = missing.length
+      ? '<div class="status warn small"><b>BAHAN belum lengkap</b> untuk template aktif' + (tpl ? ' “' + esc(tpl.name) + '”' : '') + ':<ul class="missing-list">' + missing.map(function (m) { return '<li>' + esc(m.label) + ' — ' + esc(m.reason) + '</li>'; }).join('') + '</ul></div>'
+      : '<div class="status ok small"><b>BAHAN lengkap</b> untuk template aktif.</div>';
+  }
+  function openProductEditor(productId) {
+    var p = activeProject();
+    var product = productId ? VP.getProduct(p, productId) : null;
+    var draft = product ? JSON.parse(JSON.stringify(product)) : VP.createProduct();
+    var isNew = !product;
+    openModal({
+      title: isNew ? 'Tambah produk' : 'Ubah produk',
+      size: 'lg',
+      body: productFormHtml(draft),
+      footer: '<button class="btn" data-action="modal-close">Batal</button><button class="btn primary" data-action="pf-save">' + (isNew ? 'Simpan produk' : 'Simpan perubahan') + '</button>',
+      onMount: function (el) {
+        el.__draft = draft;
+        var file = el.querySelector('#productPhoto');
+        file.addEventListener('change', function () { handlePhoto(file, draft, el); });
+        el.addEventListener('input', function () { updateBahanLive(el); });
+        updateBahanLive(el);
+      }
+    });
+  }
+  function handlePhoto(input, draft, el) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('File yang dipilih bukan gambar.', 'error'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var max = 640, w = img.width, h = img.height, scale = Math.min(1, max / Math.max(w, h, 1));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var dataUrl = c.toDataURL('image/jpeg', 0.82);
+          if (dataUrl.length > 3 * 1024 * 1024) { toast('Foto terlalu besar setelah kompresi. Pilih foto lain.', 'error'); return; }
+          draft.referencePhoto = { name: f.name.slice(0, 200), dataUrl: dataUrl };
+          var pv = el.querySelector('#photoPreview'); pv.src = dataUrl; pv.classList.remove('hidden');
+          toast('Foto referensi siap disimpan bersama produk.');
+        } catch (e) { toast('Gagal memproses foto: ' + e.message, 'error'); }
+      };
+      img.onerror = function () { toast('Gambar tidak bisa dibaca.', 'error'); };
+      img.src = String(reader.result);
+    };
+    reader.onerror = function () { toast('Gagal membaca file.', 'error'); };
+    reader.readAsDataURL(f);
+  }
+  function productSave(el) {
+    var p = activeProject();
+    var attrs = readProductForm(el);
+    attrs.referencePhoto = el.__draft.referencePhoto;
+    if (!VP.trim(attrs.name)) { toast('Nama produk wajib diisi.', 'error'); return; }
+    if (VP.trim(attrs.link) && !VP.isMarker(attrs.link) && !VP.isValidLink(attrs.link)) { toast('Link tidak valid: harus diawali http:// atau https:// (validasi format saja, halaman tidak diperiksa).', 'error', 6000); return; }
+    var existing = el.__draft.id ? VP.getProduct(p, el.__draft.id) : null;
+    if (existing) {
+      VP.PRODUCT_FIELDS.forEach(function (f) { existing[f.key] = VP.sanitizeText(attrs[f.key]); });
+      existing.referencePhoto = attrs.referencePhoto;
+      existing.updatedAt = VP.nowIso();
+      toast('Produk diperbarui.');
+    } else {
+      var prod = VP.createProduct(attrs);
+      p.products.push(prod);
+      if (!p.activeProductId) p.activeProductId = prod.id;
+      toast('Produk ditambahkan ke Product Bank.');
+    }
+    touch(p); persist(); closeTopModal(); render();
+  }
+  function productDelete(id) {
+    var p = activeProject();
+    var prod = VP.getProduct(p, id); if (!prod) return;
+    confirmDialog({ title: 'Hapus produk?', message: 'Hapus produk “' + prod.name + '” dari Product Bank?', detail: 'Riwayat prompt lama tidak berubah (snapshot).', confirmLabel: 'Hapus produk', danger: true }).then(function (ok) {
+      if (!ok) return;
+      p.products = p.products.filter(function (x) { return x.id !== id; });
+      if (p.activeProductId === id) p.activeProductId = p.products[0] ? p.products[0].id : null;
+      touch(p); persist(); render();
+      toast('Produk dihapus.');
+    });
+  }
+
+  /* ------------------------------------------------------------------ CSV */
+  function openCsvImport() {
+    openModal({
+      title: 'Impor produk dari CSV',
+      size: 'lg',
+      body: '<p class="muted small">Kolom: <code>nama, link, kategori, masalah, pengalaman, kekurangan, alternatif, visual, konsistensi</code> (nama kolom Inggris juga diterima). Data dengan koma dan tanda kutip didukung (CSV standar; pemisah <code>,</code> <code>;</code> tab atau <code>|</code> terdeteksi otomatis). Baris tidak valid dilewati dan dilaporkan; produk lama tidak dihapus.</p>' +
+        '<div class="row-actions"><label class="btn small file-btn">Pilih file CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label><button class="btn small" data-action="csv-example">Unduh contoh CSV</button></div>' +
+        '<label class="field"><span>Atau tempel isi CSV</span><textarea id="csvText" rows="6" placeholder="nama,link,kategori,masalah,pengalaman,kekurangan,alternatif,visual,konsistensi"></textarea></label>' +
+        '<div class="row-actions"><button class="btn primary" data-action="csv-preview">Pratinjau</button></div><div id="csvPreview"></div>',
+      footer: '<button class="btn" data-action="modal-close">Tutup</button><button class="btn primary" data-action="csv-save" id="csvSave" disabled>Simpan produk valid</button>',
+      onMount: function (el) {
+        var file = el.querySelector('#csvFile');
+        file.addEventListener('change', function () {
+          var f = file.files && file.files[0]; if (!f) return;
+          readFileAsText(f).then(function (txt) { el.querySelector('#csvText').value = txt; csvPreview(el); }, function (e) { toast('Gagal membaca file: ' + e, 'error'); });
+        });
+      }
+    });
+  }
+  function csvPreview(el) {
+    var text = el.querySelector('#csvText').value;
+    if (!VP.trim(text)) { toast('Tempel isi CSV atau pilih file terlebih dahulu.', 'error'); return; }
+    var res = VP.csvToProducts(text);
+    el.__csv = res;
+    var html = '';
+    if (res.errors.length) html += '<div class="status bad"><b>CSV tidak bisa dibaca:</b><ul class="missing-list">' + res.errors.map(function (e) { return '<li>Baris ' + e.line + ': ' + esc(e.message) + '</li>'; }).join('') + '</ul></div>';
+    if (res.header.length) {
+      html += '<p class="small">Pemisah terdeteksi: <code>' + (res.delimiter === '\t' ? 'tab' : esc(res.delimiter)) + '</code> · Kolom dikenali: ' + Object.keys(res.colMap).map(esc).join(', ') + (res.unknownColumns.length ? ' · Kolom diabaikan: ' + res.unknownColumns.map(esc).join(', ') : '') + '</p>';
+      html += '<p class="small"><b>' + res.validCount + ' baris valid</b>, ' + res.invalidCount + ' baris bermasalah (tidak akan disimpan).</p>';
+      html += '<div class="table-wrap"><table class="tbl"><thead><tr><th>Baris</th><th>Nama</th><th>Kategori</th><th>Status</th></tr></thead><tbody>' + res.rows.map(function (r) {
+        return '<tr class="' + (r.errors.length ? 'bad' : 'ok') + '"><td>' + r.line + '</td><td>' + esc(r.product.name || '(kosong)') + '</td><td>' + esc(r.product.category) + '</td><td>' + (r.errors.length ? r.errors.map(esc).join('; ') : '✓ valid') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    }
+    el.querySelector('#csvPreview').innerHTML = html;
+    el.querySelector('#csvSave').disabled = !(res.validCount > 0);
+  }
+  function csvSave(el) {
+    var res = el.__csv;
+    if (!res || !res.validCount) { toast('Tidak ada baris valid untuk disimpan.', 'error'); return; }
+    var p = activeProject();
+    res.rows.filter(function (r) { return !r.errors.length; }).forEach(function (r) { p.products.push(r.product); });
+    if (!p.activeProductId && p.products.length) p.activeProductId = p.products[0].id;
+    touch(p); persist(); closeTopModal(); render();
+    toast(res.validCount + ' produk ditambahkan; produk lama tidak dihapus.' + (res.invalidCount ? ' ' + res.invalidCount + ' baris tidak valid dilewati.' : ''));
+  }
+
+  /* ------------------------------------------------------------ templates */
+  function pageTemplates(p) {
+    var softLabel = function (k) { var f = VP.PRODUCT_FIELDS.filter(function (x) { return x.key === k; })[0]; return f ? f.label : k; };
+    var html = '<section class="card"><div class="card-head"><h2>Prompt Bank</h2><div class="row-actions"><button class="btn primary" data-action="template-new">+ Template</button><button class="btn" data-action="template-restore">Pulihkan bawaan</button></div></div>';
+    html += '<p class="muted">Template adalah <b>instruksi untuk AI lain</b> — bukan video atau konten yang sudah jadi. <b>Character Bible</b> dan <b>BAHAN produk</b> selalu disisipkan otomatis sebagai bagian wajib, terpisah dari instruksi template yang bisa Anda edit; mengubah template tidak dapat menghapus keduanya. Jika informasi kurang, AI diminta bertanya atau menandai informasi yang belum tersedia — bukan menebak.</p>';
+    if (!p.templates.length) html += '<div class="placeholder"><p>Belum ada template. Tambahkan template atau pulihkan template bawaan.</p></div>';
+    html += '<ul class="cards">' + p.templates.map(function (t) {
+      var active = t.id === p.activeTemplateId;
+      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(t.name) + '</b>' + (active ? ' <span class="pill ok">Aktif</span>' : '') + (t.builtIn ? ' <span class="pill">Bawaan</span>' : '') + '<div class="muted small">' + esc(t.description || 'Tanpa deskripsi') + '</div></div></div>' +
+        '<div class="kv small"><div><span>Input tambahan:</span> ' + (t.extraInputs.length ? t.extraInputs.map(function (i) { return esc(i.label) + (i.required ? ' (wajib)' : ''); }).join(', ') : 'tidak ada') + '</div>' +
+        '<div><span>BAHAN opsional yang dibutuhkan:</span> ' + (t.requiredSoft.length ? t.requiredSoft.map(function (k) { return esc(softLabel(k)); }).join(', ') : 'tidak ada') + '</div></div>' +
+        '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="template-activate" data-id="' + esc(t.id) + '">Pakai</button>') +
+        '<button class="btn small" data-action="template-edit" data-id="' + esc(t.id) + '">Ubah</button><button class="btn small" data-action="template-duplicate" data-id="' + esc(t.id) + '">Duplikat</button><button class="btn small danger ghost" data-action="template-delete" data-id="' + esc(t.id) + '">Hapus</button></div></li>';
+    }).join('') + '</ul></section>';
+    html += '<section class="card"><h3>Variabel yang didukung</h3><p class="muted small">Tulis di instruksi template. Nilai kosong ditampilkan “(belum diisi)”; variabel yang tidak dikenal dibiarkan apa adanya.</p><ul class="vars">' +
+      '<li><code>{{input.&lt;id&gt;}}</code> — nilai input tambahan (id = label yang disederhanakan)</li>' +
+      '<li><code>{{produk.nama}}</code>, <code>{{produk.kategori}}</code>, <code>{{produk.visual}}</code>, <code>{{produk.konsistensi}}</code>, … — field BAHAN produk aktif</li>' +
+      '<li><code>{{character.name}}</code>, <code>{{character.appearance}}</code>, … — field Character Bible terkunci</li>' +
+      '<li><code>{{project.nama}}</code>, <code>{{project.kode}}</code> — nama & kode project</li></ul></section>';
+    return html;
+  }
+  function templateVariablesHtml(d) {
+    var vars = d.extraInputs.map(function (i) { return '{{input.' + i.id + '}}'; });
+    vars = vars.concat(['{{produk.nama}}', '{{produk.kategori}}', '{{produk.visual}}', '{{produk.konsistensi}}', '{{character.name}}', '{{character.appearance}}', '{{project.nama}}', '{{project.kode}}']);
+    return vars.map(function (v) { return '<button type="button" class="chip mono" data-action="tpl-var" data-var="' + esc(v) + '">' + esc(v) + '</button>'; }).join('');
+  }
+  function renderTplInputs(el) {
+    var d = el.__tplDraft;
+    var box = el.querySelector('#tplInputs'); if (!box) return;
+    box.innerHTML = d.extraInputs.length ? d.extraInputs.map(function (i, idx) {
+      return '<div class="input-row" data-idx="' + idx + '"><input class="ti-label" data-ti="label" placeholder="Label input, mis. Storyboard" value="' + esc(i.label) + '"><input data-ti="placeholder" placeholder="Placeholder (opsional)" value="' + esc(i.placeholder) + '"><label class="check"><input type="checkbox" data-ti="required"' + (i.required ? ' checked' : '') + '> wajib</label><button type="button" class="icon-btn" data-action="tpl-input-remove" data-idx="' + idx + '" aria-label="Hapus input">🗑</button></div>';
+    }).join('') : '<p class="muted small">Belum ada input tambahan.</p>';
+    var vars = el.querySelector('#tplVars'); if (vars) vars.innerHTML = templateVariablesHtml(d);
+  }
+  function syncTplInputs(el) {
+    var d = el.__tplDraft;
+    var rows = $all('.input-row', el);
+    d.extraInputs = rows.map(function (row) {
+      var label = row.querySelector('[data-ti="label"]').value;
+      return { id: VP.slug(label), label: label, placeholder: row.querySelector('[data-ti="placeholder"]').value, required: row.querySelector('[data-ti="required"]').checked };
+    });
+  }
+  function openTemplateEditor(templateId) {
+    var p = activeProject();
+    var t = templateId ? VP.getTemplate(p, templateId) : null;
+    var draft = t ? JSON.parse(JSON.stringify(t)) : VP.createTemplate({ name: 'Template baru', description: '', instructions: 'Buat … berdasarkan data pengguna di bawah.\n- Muat: …\n- Jangan menambah fakta yang tidak ada di BAHAN.\n- Jika informasi kurang, tanyakan atau tandai sebagai belum tersedia.', extraInputs: [] });
+    var body = '<div class="form">' +
+      '<label class="field"><span>Nama template <b class="req">wajib</b></span><input id="tplName" value="' + esc(draft.name) + '"></label>' +
+      '<label class="field"><span>Deskripsi singkat</span><input id="tplDesc" value="' + esc(draft.description) + '"></label>' +
+      '<label class="field"><span>Instruksi untuk AI</span><textarea id="tplInstr" rows="10">' + esc(draft.instructions) + '</textarea><small class="hint">Character Bible dan BAHAN produk disisipkan otomatis sebagai bagian wajib — tidak bisa dihapus dari instruksi.</small></label>' +
+      '<div class="field"><span>Variabel yang didukung (klik untuk menyisipkan ke instruksi)</span><div class="chips" id="tplVars">' + templateVariablesHtml(draft) + '</div></div>' +
+      '<fieldset class="field"><legend>BAHAN opsional yang dibutuhkan template ini</legend>' + VP.PRODUCT_FIELDS.filter(function (f) { return f.soft; }).map(function (f) {
+        return '<label class="check"><input type="checkbox" data-tpl-soft="' + f.key + '"' + (draft.requiredSoft.indexOf(f.key) !== -1 ? ' checked' : '') + '> ' + esc(f.label) + '</label>';
+      }).join('') + '<small class="hint">Nama, kategori, detail visual, dan detail konsisten selalu wajib. Field opsional yang dicentang harus diisi (atau ditandai “Belum diketahui”/“Tidak berlaku”) sebelum prompt bisa dibuat.</small></fieldset>' +
+      '<div class="field"><span>Input tambahan (storyboard, adegan, dll.)</span><div id="tplInputs"></div><button type="button" class="btn small" data-action="tpl-input-add">+ Tambah input</button></div></div>';
+    openModal({
+      title: t ? 'Ubah template' : 'Template baru',
+      size: 'lg',
+      body: body,
+      footer: '<button class="btn" data-action="modal-close">Batal</button><button class="btn primary" data-action="tpl-save">' + (t ? 'Simpan perubahan' : 'Tambah template') + '</button>',
+      onMount: function (el) {
+        el.__tplDraft = draft;
+        el.__tplNew = !t;
+        renderTplInputs(el);
+        el.addEventListener('input', function (e) { if (e.target.matches('[data-ti="label"]')) { syncTplInputs(el); var vars = el.querySelector('#tplVars'); if (vars) vars.innerHTML = templateVariablesHtml(el.__tplDraft); } });
+      }
+    });
+  }
+  function templateSave(el) {
+    var p = activeProject();
+    syncTplInputs(el);
+    var d = el.__tplDraft;
+    d.name = VP.trim(el.querySelector('#tplName').value);
+    d.description = el.querySelector('#tplDesc').value;
+    d.instructions = el.querySelector('#tplInstr').value;
+    d.requiredSoft = $all('[data-tpl-soft]:checked', el).map(function (c) { return c.getAttribute('data-tpl-soft'); });
+    if (!d.name) { toast('Nama template wajib diisi.', 'error'); return; }
+    // id input unik
+    var seen = {};
+    d.extraInputs.forEach(function (i) { var base = VP.slug(i.label), id = base, n = 2; while (seen[id]) { id = base + '_' + (n++); } seen[id] = true; i.id = id; });
+    d.extraInputs = d.extraInputs.filter(function (i) { return VP.trim(i.label); });
+    var existing = (!el.__tplNew) ? VP.getTemplate(p, d.id) : null;
+    if (existing) {
+      Object.keys(d).forEach(function (k) { existing[k] = d[k]; });
+      existing.updatedAt = VP.nowIso();
+      toast('Template diperbarui. Bagian wajib tetap disisipkan otomatis.');
+    } else {
+      d.id = VP.uid('tpl'); d.builtIn = false; d.createdAt = VP.nowIso(); d.updatedAt = d.createdAt;
+      p.templates.push(VP.createTemplate(d));
+      if (!p.activeTemplateId) p.activeTemplateId = p.templates[p.templates.length - 1].id;
+      toast('Template ditambahkan.');
+    }
+    touch(p); persist(); closeTopModal(); render();
+  }
+  function templateDuplicate(id) {
+    var p = activeProject();
+    var t = VP.getTemplate(p, id); if (!t) return;
+    var copy = JSON.parse(JSON.stringify(t));
+    copy.id = VP.uid('tpl'); copy.name = t.name + ' (salinan)'; copy.builtIn = false; copy.createdAt = VP.nowIso(); copy.updatedAt = copy.createdAt;
+    p.templates.push(copy);
+    touch(p); persist(); render();
+    toast('Template diduplikat.');
+  }
+  function templateDelete(id) {
+    var p = activeProject();
+    var t = VP.getTemplate(p, id); if (!t) return;
+    if (p.templates.length <= 1) { toast('Minimal harus ada satu template. Tambahkan template lain dulu.', 'error'); return; }
+    confirmDialog({ title: 'Hapus template?', message: 'Hapus template “' + t.name + '”?', detail: 'Riwayat prompt lama tidak berubah (snapshot).', confirmLabel: 'Hapus template', danger: true }).then(function (ok) {
+      if (!ok) return;
+      p.templates = p.templates.filter(function (x) { return x.id !== id; });
+      if (p.activeTemplateId === id) p.activeTemplateId = p.templates[0].id;
+      touch(p); persist(); render();
+      toast('Template dihapus.');
+    });
+  }
+  function templateRestore() {
+    var p = activeProject();
+    var added = 0;
+    VP.defaultTemplates().forEach(function (d) {
+      if (!p.templates.some(function (t) { return t.key === d.key; })) { p.templates.push(d); added++; }
+    });
+    if (!added) { toast('Semua template bawaan sudah ada.'); return; }
+    touch(p); persist(); render();
+    toast(added + ' template bawaan dipulihkan.');
+  }
+
+  /* ------------------------------------------------------------- history */
+  function pageHistory(p) {
+    var html = '<section class="card"><h2>Riwayat prompt</h2><p class="muted">Setiap prompt yang berhasil dibuat otomatis tersimpan di project ini sebagai <b>snapshot</b>: tanggal & waktu, nama produk, nama template, isi prompt lengkap, dan penanda DATA CONTOH bila memakai data demonstrasi. Riwayat lama tidak berubah ketika character, produk, atau template diedit.</p>';
+    if (!p.history.length) html += '<div class="placeholder"><p>Belum ada riwayat. Buat prompt dari menu Generator.</p></div>';
+    else html += '<ul class="cards">' + p.history.map(function (h) {
+      return '<li class="item-card"><div class="item-head"><div><b>' + esc(h.productName) + '</b> <span class="muted">· ' + esc(h.templateName) + '</span><div class="muted small">' + esc(fmtDate(h.at)) + ' · ' + esc(h.projectCode) + '</div></div>' + (h.isDemo ? '<span class="pill demo">DATA CONTOH</span>' : '') + '</div>' +
+        '<div class="row-actions"><button class="btn small primary" data-action="history-open" data-id="' + esc(h.id) + '">Buka</button><button class="btn small" data-action="history-copy" data-id="' + esc(h.id) + '">Salin isi</button><button class="btn small danger ghost" data-action="history-delete" data-id="' + esc(h.id) + '">Hapus</button></div></li>';
+    }).join('') + '</ul>';
+    html += '</section>';
+    return html;
+  }
+  function findHistory(p, id) { for (var i = 0; i < p.history.length; i++) if (p.history[i].id === id) return p.history[i]; return null; }
+  function historyOpen(id) {
+    var p = activeProject();
+    var h = findHistory(p, id); if (!h) return;
+    var r = VP.resultFromHistory(h);
+    openModal({
+      title: 'Riwayat prompt',
+      size: 'lg',
+      body: '<div class="meta-row"><span class="pill">Project: ' + esc(r.meta.projectCode) + '</span><span class="pill">Produk: ' + esc(r.meta.productName) + '</span><span class="pill">Template: ' + esc(r.meta.templateName) + '</span><span class="pill">' + esc(fmtDate(h.at)) + '</span>' + (h.isDemo ? '<span class="pill demo">DATA CONTOH</span>' : '') + '</div>' +
+        '<pre class="prompt" id="historyPre">' + esc(r.fenced) + '</pre>',
+      footer: '<button class="btn" data-action="modal-close">Tutup</button><button class="btn" data-action="history-copy-open">Salin Isi Saja</button><button class="btn primary" data-action="history-copy-full">Copy Prompt</button>',
+      onMount: function (el) { el.__result = r; }
+    });
+  }
+  function historyDelete(id) {
+    var p = activeProject();
+    var h = findHistory(p, id); if (!h) return;
+    confirmDialog({ title: 'Hapus riwayat?', message: 'Hapus entri riwayat (“' + h.productName + '” · ' + h.templateName + ')?', confirmLabel: 'Hapus', danger: true }).then(function (ok) {
+      if (!ok) return;
+      p.history = p.history.filter(function (x) { return x.id !== id; });
+      touch(p); persist(); render();
+      toast('Entri riwayat dihapus.');
+    });
+  }
+
+  /* -------------------------------------------------------------- backup */
+  function pageBackup(p) {
+    var html = '<section class="card"><h2>Backup & pemulihan</h2><p class="muted">Backup berupa file JSON berversi (format <code>' + esc(VP.BACKUP_FORMAT) + '</code> v' + VP.FORMAT_VERSION + '). Foto referensi <b>ikut disertakan</b> di dalam file (tersimpan sebagai data base64). File divalidasi sebelum diimpor; file rusak atau struktur tidak valid ditolak tanpa menghapus data lama. ' + (native ? 'Pemilih file Android dipakai untuk impor dan ekspor.' : 'Pada pratinjau web, ekspor berupa unduhan dan impor memakai pemilih file browser.') + '</p>';
+    html += '<div class="backup-grid">';
+    html += '<div class="box"><h3>Project aktif</h3><p class="muted small">' + esc(p.name) + ' (' + esc(p.code) + ')</p><div class="row-actions"><button class="btn primary" data-action="backup-export" data-kind="project">Export project ini</button><button class="btn" data-action="backup-import" data-kind="project">Import ke project…</button></div></div>';
+    html += '<div class="box"><h3>Semua project (' + data.projects.length + ')</h3><div class="row-actions"><button class="btn primary" data-action="backup-export" data-kind="all">Export semua project</button><button class="btn" data-action="backup-import" data-kind="all">Import semua project…</button></div></div>';
+    html += '</div></section>';
+    html += '<section class="card"><h3>Penyimpanan</h3><ul class="kv">' +
+      '<li><span>Lokasi data</span> ' + (native ? 'file lokal di storage pribadi aplikasi (tidak dibagikan ke aplikasi lain)' : 'localStorage browser (pratinjau web)') + '</li>' +
+      '<li><span>Status simpan</span> <span id="saveStatusInline">' + esc(lastSaveText()) + '</span></li>' +
+      '<li><span>Sinkronisasi cloud</span> Tidak ada — belum diimplementasikan. Lakukan backup manual ke file secara berkala.</li>' +
+      '<li><span>Koneksi</span> <span id="onlineStatus">' + esc(onlineText()) + ' — fungsi utama bekerja tanpa internet</span></li>' +
+      '</ul><div class="row-actions"><button class="btn" data-action="backup-sample">Tambah data contoh (Celana Jogger)</button></div></section>';
+    html += '<section class="card"><h3>Integrasi AI (mis. Gemini)</h3><div class="status warn"><b>Belum diimplementasikan — rencana pengembangan.</b> Tidak ada tombol kirim data, dan tidak ada data/foto yang dikirim ke layanan mana pun. Struktur data sudah dipisahkan dari UI sehingga integrasi dapat ditambahkan kemudian tanpa mengubah struktur utama. Prompt tetap bisa disalin manual ke layanan AI pilihan Anda.</div></section>';
+    html += '<section class="card"><h3>Tentang</h3><ul class="kv"><li><span>Aplikasi</span> VidPrompt ' + esc(appVersion()) + '</li><li><span>Package ID</span> ' + esc(appPackage()) + '</li><li><span>Platform</span> ' + (native ? 'Android (WebView)' : 'Pratinjau web') + '</li></ul></section>';
+    return html;
+  }
+  function readFileAsText(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result)); };
+      r.onerror = function () { reject('file tidak terbaca'); };
+      r.readAsText(file, 'utf-8');
+    });
+  }
+  function exportTextFile(name, mime, content) {
+    if (native && native.exportFile) { native.exportFile(name, mime, content); return; }
+    try {
+      var blob = new Blob([content], { type: mime + ';charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast('File diunduh: ' + name);
+    } catch (e) { toast('Gagal membuat file: ' + e.message, 'error'); }
+  }
+  function pickFile(cb) {
+    if (native && native.importFile) {
+      pendingImportCb = cb;
+      native.importFile('application/json,text/plain,text/csv');
+      return;
+    }
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,.csv,.txt,application/json,text/plain,text/csv';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      readFileAsText(f).then(function (txt) { cb(f.name, txt); }, function (e) { toast('Gagal membaca file: ' + e, 'error'); });
+    });
+    inp.click();
+  }
+  window.__vpNative = {
+    onExportResult: function (ok, msg) { toast(ok ? 'File backup disimpan lewat pemilih file Android.' : 'Gagal menyimpan file: ' + msg, ok ? 'ok' : 'error', 6000); },
+    onImportResult: function (name, content, error) {
+      var cb = pendingImportCb; pendingImportCb = null;
+      if (!cb) return;
+      if (error) { toast('Gagal membaca file: ' + error, 'error'); return; }
+      cb(name, content);
+    }
+  };
+  function exportBackup(kind) {
+    var p = activeProject();
+    var backup = VP.createBackup(data, kind, p.id);
+    var stamp = VP.nowIso().slice(0, 10);
+    var safeCode = p.code.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'project';
+    var name = kind === 'all' ? 'vidprompt-semua-project-' + stamp + '.json' : 'vidprompt-' + safeCode + '-' + stamp + '.json';
+    exportTextFile(name, 'application/json', JSON.stringify(backup, null, 2));
+  }
+  function startBackupImport(kind) {
+    pickFile(function (name, text) {
+      var obj;
+      try { obj = JSON.parse(text); } catch (e) { toast('File bukan JSON yang valid (' + e.message + '). Data lama tidak diubah.', 'error', 7000); return; }
+      var v = VP.validateBackup(obj);
+      if (!v.ok) {
+        openModal({ title: 'Backup ditolak', body: '<p>File <b>' + esc(name) + '</b> tidak valid dan <b>tidak diimpor</b>. Data lama tidak diubah.</p><ul class="missing-list">' + v.errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>', footer: '<button class="btn primary" data-action="modal-close">Tutup</button>' });
+        return;
+      }
+      if (kind === 'project' && obj.kind !== 'project') { toast('File ini backup “semua project”. Gunakan tombol “Import semua project…”.', 'error', 6000); return; }
+      if (kind === 'all' && obj.kind !== 'all') { toast('File ini backup satu project. Gunakan tombol “Import ke project…”.', 'error', 6000); return; }
+      openBackupImportModal(name, obj, kind);
+    });
+  }
+  function openBackupImportModal(name, obj, kind) {
+    var summary = VP.backupSummary(obj);
+    var targets;
+    if (kind === 'project') {
+      targets = '<label class="check"><input type="radio" name="impMode" value="copy" checked> Buat salinan baru (project baru ditambahkan, data lama tetap)</label>' +
+        '<label class="check">Ganti data project yang dituju: <select id="impTarget">' + data.projects.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === data.activeProjectId ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.code) + ')</option>'; }).join('') + '</select> <input type="radio" name="impMode" value="replace"></label>';
+    } else {
+      targets = '<label class="check"><input type="radio" name="impMode" value="copy" checked> Tambahkan semua sebagai salinan baru (data lama tetap)</label>' +
+        '<label class="check"><input type="radio" name="impMode" value="replace"> <b>Ganti SEMUA data</b> — ' + data.projects.length + ' project saat ini akan dihapus dan diganti isi backup</label>';
+    }
+    var body = '<p class="muted small">File: <b>' + esc(name) + '</b> · Jenis: ' + (obj.kind === 'all' ? 'semua project' : 'satu project') + ' · Versi format: ' + esc(obj.version) + ' · Diekspor: ' + esc(fmtDate(obj.exportedAt)) + ' · Foto referensi: ' + (summary.includesReferencePhotos ? 'ikut disertakan' : 'tidak') + '</p>' +
+      '<ul class="missing-list">' + summary.projects.map(function (s) { return '<li><b>' + esc(s.name) + '</b> (' + esc(s.code) + ')' + (s.isSample ? ' — DATA CONTOH' : '') + ': ' + s.products + ' produk, ' + s.templates + ' template, ' + s.history + ' riwayat, character ' + (s.characterLocked ? 'terkunci' : 'belum dikunci') + '</li>'; }).join('') + '</ul>' +
+      '<fieldset class="field"><legend>Cara impor</legend>' + targets + '</fieldset>';
+    openModal({
+      title: 'Ringkasan backup — pilih cara impor',
+      body: body,
+      footer: '<button class="btn" data-action="modal-close">Batal</button><button class="btn primary" data-action="backup-do-import">Import</button>',
+      onMount: function (el) { el.__backup = obj; el.__kind = kind; }
+    });
+  }
+  function doBackupImport(el) {
+    var obj = el.__backup, kind = el.__kind;
+    var modeEl = el.querySelector('input[name="impMode"]:checked');
+    var mode = modeEl ? modeEl.value : 'copy';
+    var targetSel = el.querySelector('#impTarget');
+    var targetId = targetSel ? targetSel.value : data.activeProjectId;
+    function run() {
+      try {
+        var res = VP.applyBackup(data, obj, { mode: mode, targetProjectId: targetId });
+        ui.result = null; ui.charEditing = false; ui.charDraft = null;
+        persist(); closeTopModal(); render();
+        toast(mode === 'replace' ? 'Data diganti: ' + res.replaced + ' project.' : 'Import selesai: ' + res.added + ' project ditambahkan.');
+      } catch (e) { toast('Import gagal: ' + e.message + ' Data lama tidak diubah.', 'error', 7000); }
+    }
+    if (mode === 'replace') {
+      var target = VP.getProject(data, targetId);
+      var msg = kind === 'all'
+        ? 'SEMUA data (' + data.projects.length + ' project) akan diganti dengan isi backup ini. Tindakan ini tidak bisa dibatalkan. Export backup dulu jika ragu. Lanjutkan?'
+        : 'Project “' + (target ? target.name : targetId) + '” akan diganti seluruhnya dengan isi backup (character, produk, template, riwayat). Lanjutkan?';
+      confirmDialog({ title: 'Konfirmasi penggantian data', message: msg, confirmLabel: 'Ya, ganti data', danger: true }).then(function (ok) { if (ok) run(); });
+    } else run();
+  }
+  function addSample() {
+    var s = VP.createSampleProject();
+    data.projects.push(s);
+    data.activeProjectId = s.id;
+    persist(); render();
+    toast('Project contoh ditambahkan (DATA CONTOH — periksa dan sesuaikan).');
+  }
+
+  /* ------------------------------------------------------------- projects */
+  function openNewProject() {
+    var code = VP.suggestCode(data);
+    openModal({
+      title: 'Project baru',
+      body: '<div class="form"><label class="field"><span>Nama project <b class="req">wajib</b></span><input id="npName" placeholder="mis. Video Produk Toko X" autocomplete="off"></label><label class="field"><span>Kode project</span><input id="npCode" value="' + esc(code) + '"></label><p class="muted small">Project baru memiliki Character Bible kosong (belum terkunci), Product Bank kosong, lima template bawaan, dan riwayat kosong. Setelah dibuat, Anda akan diarahkan mengisi Character Bible.</p></div>',
+      footer: '<button class="btn" data-action="modal-close">Batal</button><button class="btn primary" data-action="np-create">Buat project</button>',
+      onMount: function (el) { var i = el.querySelector('#npName'); setTimeout(function () { i.focus(); }, 50); }
+    });
+  }
+  function createProjectFromModal(el) {
+    var name = VP.trim(el.querySelector('#npName').value), code = VP.trim(el.querySelector('#npCode').value) || VP.suggestCode(data);
+    if (!name) { toast('Nama project wajib diisi.', 'error'); return; }
+    if (data.projects.some(function (p) { return p.code === code; })) code = VP.suggestCode(data);
+    var p = VP.createProject({ name: name, code: code });
+    data.projects.push(p);
+    data.activeProjectId = p.id;
+    ui.page = 'character'; ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    persist(); closeTopModal(); render();
+    toast('Project “' + name + '” dibuat. Isi Character Bible lalu tekan “Simpan dan Kunci”.');
+  }
+  function openProjectSettings() {
+    var p = activeProject();
+    openModal({
+      title: 'Pengaturan project',
+      body: '<div class="form"><label class="field"><span>Nama project</span><input id="pjName" value="' + esc(p.name) + '"></label><label class="field"><span>Kode project</span><input id="pjCode" value="' + esc(p.code) + '"></label>' +
+        (p.isSample ? '<div class="status warn">Project ini berisi <b>DATA CONTOH</b> — periksa dan sesuaikan sebelum digunakan. Anda dapat mengubah atau menghapusnya.</div>' : '') +
+        '<ul class="kv small"><li><span>Produk</span> ' + p.products.length + '</li><li><span>Template</span> ' + p.templates.length + '</li><li><span>Riwayat</span> ' + p.history.length + '</li><li><span>ID project</span> <code>' + esc(p.id) + '</code></li></ul></div>',
+      footer: '<button class="btn danger ghost" data-action="pj-delete">Hapus project…</button><button class="btn" data-action="pj-duplicate">Duplikat</button><button class="btn primary" data-action="pj-save">Simpan</button>'
+    });
+  }
+  function projectSave(el) {
+    var p = activeProject();
+    var name = VP.trim(el.querySelector('#pjName').value), code = VP.trim(el.querySelector('#pjCode').value);
+    if (!name) { toast('Nama project wajib diisi.', 'error'); return; }
+    if (!code) { toast('Kode project wajib diisi.', 'error'); return; }
+    p.name = name; p.code = code; touch(p); persist(); closeTopModal(); render();
+    toast('Nama dan kode project disimpan.');
+  }
+  function projectDuplicate() {
+    var p = activeProject();
+    var copy = VP.duplicateProject(p, data);
+    data.projects.push(copy);
+    data.activeProjectId = copy.id;
+    ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    persist(); closeTopModal(); render();
+    toast('Project diduplikat sebagai “' + copy.name + '” (ID baru, riwayat tidak disalin).');
+  }
+  function projectDelete() {
+    var p = activeProject();
+    closeTopModal();
+    confirmDialog({
+      title: 'Hapus project?',
+      message: 'Hapus project “' + p.name + '” (' + p.code + ')?',
+      detail: 'Semua data project ini (character, produk, template, riwayat) akan dihapus dari aplikasi. Buat backup terlebih dahulu jika masih diperlukan (menu Backup & Pengaturan).',
+      confirmLabel: 'Hapus project', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      VP.deleteProject(data, p.id);
+      ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.page = 'generator';
+      persist(); render();
+      toast('Project “' + p.name + '” dihapus.');
+    });
+  }
+  function switchProject(id) {
+    if (!VP.getProject(data, id)) return;
+    data.activeProjectId = id;
+    ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.page = 'generator';
+    persist(); render();
+    syncDrawer();
+  }
+
+  /* -------------------------------------------------------------- events */
+  var actions = {
+    'open-drawer': function () { ui.drawer = true; syncDrawer(); },
+    'close-drawer': function () { ui.drawer = false; syncDrawer(); },
+    'switch-project': function (id) { switchProject(id); },
+    'new-project': function () { ui.drawer = false; syncDrawer(); openNewProject(); },
+    'project-settings': function () { openProjectSettings(); },
+    'np-create': function (id, btn) { createProjectFromModal(btn.closest('.modal-layer')); },
+    'pj-save': function (id, btn) { projectSave(btn.closest('.modal-layer')); },
+    'pj-duplicate': function () { projectDuplicate(); },
+    'pj-delete': function () { projectDelete(); },
+    'modal-close': function () { closeTopModal(); },
+    'modal-scrim': function () { closeTopModal(); },
+    'generate': function () { generate(); },
+    'copy-full': function () { copyResult(ui.result, 'full'); },
+    'copy-content': function () { copyResult(ui.result, 'content'); },
+    'char-unlock': function () { charUnlock(); },
+    'char-save': function () { charSave(); },
+    'char-cancel': function () { charCancel(); },
+    'char-marker': function (id, btn) {
+      var key = btn.getAttribute('data-key');
+      var ta = document.querySelector('[data-char="' + key + '"]');
+      if (!ta) return;
+      ta.value = btn.getAttribute('data-marker');
+      ui.charDraft[key] = ta.value;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    'product-new': function () { openProductEditor(null); },
+    'product-edit': function (id) { openProductEditor(id); },
+    'product-activate': function (id) { var p = activeProject(); p.activeProductId = id; touch(p); persist(); render(); toast('Produk aktif diganti. Character Bible tidak berubah.'); },
+    'product-delete': function (id) { productDelete(id); },
+    'product-csv': function () { openCsvImport(); },
+    'pf-marker': function (id, btn) {
+      var ta = btn.closest('.field').querySelector('[data-pf]');
+      if (ta) { ta.value = btn.getAttribute('data-marker'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    },
+    'pf-photo-remove': function (id, btn) {
+      var el = btn.closest('.modal-layer');
+      el.__draft.referencePhoto = null;
+      var pv = el.querySelector('#photoPreview'); pv.classList.add('hidden'); pv.removeAttribute('src');
+      var f = el.querySelector('#productPhoto'); if (f) f.value = '';
+    },
+    'pf-save': function (id, btn) { productSave(btn.closest('.modal-layer')); },
+    'csv-example': function () { exportTextFile('vidprompt-contoh-produk.csv', 'text/csv', VP.csvExample()); },
+    'csv-preview': function (id, btn) { csvPreview(btn.closest('.modal-layer')); },
+    'csv-save': function (id, btn) { csvSave(btn.closest('.modal-layer')); },
+    'template-new': function () { openTemplateEditor(null); },
+    'template-edit': function (id) { openTemplateEditor(id); },
+    'template-activate': function (id) { var p = activeProject(); p.activeTemplateId = id; touch(p); persist(); render(); toast('Template aktif diganti.'); },
+    'template-duplicate': function (id) { templateDuplicate(id); },
+    'template-delete': function (id) { templateDelete(id); },
+    'template-restore': function () { templateRestore(); },
+    'tpl-input-add': function (id, btn) { var el = btn.closest('.modal-layer'); syncTplInputs(el); el.__tplDraft.extraInputs.push({ id: '', label: '', placeholder: '', required: true }); renderTplInputs(el); },
+    'tpl-input-remove': function (id, btn) { var el = btn.closest('.modal-layer'); syncTplInputs(el); el.__tplDraft.extraInputs.splice(parseInt(btn.getAttribute('data-idx'), 10), 1); renderTplInputs(el); },
+    'tpl-var': function (id, btn) {
+      var el = btn.closest('.modal-layer');
+      var ta = el.querySelector('#tplInstr');
+      var v = btn.getAttribute('data-var');
+      var start = ta.selectionStart === null ? ta.value.length : ta.selectionStart, end = ta.selectionEnd === null ? ta.value.length : ta.selectionEnd;
+      ta.value = ta.value.slice(0, start) + v + ta.value.slice(end);
+      ta.focus(); ta.selectionStart = ta.selectionEnd = start + v.length;
+    },
+    'tpl-save': function (id, btn) { templateSave(btn.closest('.modal-layer')); },
+    'history-open': function (id) { historyOpen(id); },
+    'history-copy': function (id) { var p = activeProject(); var h = findHistory(p, id); if (h) copyResult(VP.resultFromHistory(h), 'content'); },
+    'history-copy-open': function (id, btn) { var el = btn.closest('.modal-layer'); if (el.__result) copyResult(el.__result, 'content'); },
+    'history-copy-full': function (id, btn) { var el = btn.closest('.modal-layer'); if (el.__result) copyResult(el.__result, 'full'); },
+    'history-delete': function (id) { historyDelete(id); },
+    'backup-export': function (id, btn) { exportBackup(btn.getAttribute('data-kind')); },
+    'backup-import': function (id, btn) { startBackupImport(btn.getAttribute('data-kind')); },
+    'backup-do-import': function (id, btn) { doBackupImport(btn.closest('.modal-layer')); },
+    'backup-sample': function () { addSample(); }
+  };
+
+  document.addEventListener('click', function (e) {
+    var nav = e.target.closest('[data-nav]');
+    if (nav) { e.preventDefault(); navigate(nav.getAttribute('data-nav')); return; }
+    var btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    var action = btn.getAttribute('data-action');
+    var fn = actions[action];
+    if (!fn) return;
+    e.preventDefault();
+    try { fn(btn.getAttribute('data-id'), btn, e); } catch (err) { toast('Terjadi kesalahan: ' + (err && err.message ? err.message : err), 'error', 7000); if (window.console) console.error(err); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.matches('[data-gen-product]')) {
+      if (!t.value) return;
+      var p = activeProject();
+      if (!VP.getProduct(p, t.value)) return;
+      p.activeProductId = t.value; touch(p); persist(); render();
+      toast('Produk aktif diganti. Character Bible tidak berubah.');
+    } else if (t.matches('[data-gen-template]')) {
+      if (!t.value) return;
+      var p2 = activeProject();
+      if (!VP.getTemplate(p2, t.value)) return;
+      p2.activeTemplateId = t.value; touch(p2); persist(); render();
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.matches('[data-input]')) {
+      var p = activeProject();
+      var tpl = VP.getActiveTemplate(p);
+      if (!tpl) return;
+      if (!p.drafts[tpl.id]) p.drafts[tpl.id] = {};
+      p.drafts[tpl.id][t.getAttribute('data-input')] = t.value;
+      touch(p); schedulePersist(); refreshGenStatus();
+    } else if (t.matches('[data-char]')) {
+      if (!ui.charDraft) ui.charDraft = {};
+      ui.charDraft[t.getAttribute('data-char')] = t.value;
+      var lab = t.closest('.field'); if (lab) lab.classList.toggle('missing', VP.isBlank(t.value));
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && ui.modals.length) closeTopModal();
+  });
+  document.addEventListener('submit', function (e) { e.preventDefault(); });
+  window.addEventListener('online', updateOnline);
+  window.addEventListener('offline', updateOnline);
+  window.addEventListener('pagehide', function () { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; persist(); } });
+
+  function init() {
+    if (native && native.getAppInfo) { try { appInfo = JSON.parse(native.getAppInfo()); } catch (e) { appInfo = null; } }
+    load();
+    render();
+    updateOnline();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // untuk pengujian otomatis
+  window.__vidprompt = { getData: function () { return data; }, getUi: function () { return ui; }, setData: function (d) { data = d; ui.result = null; ui.charEditing = false; ui.charDraft = null; render(); } };
+}());

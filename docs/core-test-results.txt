@@ -1,0 +1,95 @@
+TAP version 13
+# Subtest: 1. Data dua project tidak tercampur
+ok 1 - 1. Data dua project tidak tercampur
+  ---
+  duration_ms: 6.138642
+  ...
+# Subtest: 1b. Duplikat project: ID baru, data mandiri, riwayat tidak disalin
+ok 2 - 1b. Duplikat project: ID baru, data mandiri, riwayat tidak disalin
+  ---
+  duration_ms: 2.07559
+  ...
+# Subtest: 2. Tambah, duplikat, ganti nama, dan hapus project
+ok 3 - 2. Tambah, duplikat, ganti nama, dan hapus project
+  ---
+  duration_ms: 1.92956
+  ...
+# Subtest: 3. Character terkunci, validasi, penyimpanan, dan log
+ok 4 - 3. Character terkunci, validasi, penyimpanan, dan log
+  ---
+  duration_ms: 2.000908
+  ...
+# Subtest: 4. Pergantian produk tidak mengubah character
+ok 5 - 4. Pergantian produk tidak mengubah character
+  ---
+  duration_ms: 0.582628
+  ...
+# Subtest: 5. BAHAN yang diperlukan tetapi kosong memblokir prompt
+ok 6 - 5. BAHAN yang diperlukan tetapi kosong memblokir prompt
+  ---
+  duration_ms: 1.324393
+  ...
+# Subtest: 5b. Field opsional yang dibutuhkan template (pengalaman/kekurangan/alternatif/link) memblokir jika kosong
+ok 7 - 5b. Field opsional yang dibutuhkan template (pengalaman/kekurangan/alternatif/link) memblokir jika kosong
+  ---
+  duration_ms: 0.563464
+  ...
+# Subtest: 6. Prompt selalu memuat character terkunci dan produk yang benar
+ok 8 - 6. Prompt selalu memuat character terkunci dan produk yang benar
+  ---
+  duration_ms: 0.455062
+  ...
+# Subtest: 7. Template tidak dapat menghilangkan bagian wajib
+ok 9 - 7. Template tidak dapat menghilangkan bagian wajib
+  ---
+  duration_ms: 0.857093
+  ...
+# Subtest: 8. Template storyboard & video meminta input tambahan yang diperlukan
+ok 10 - 8. Template storyboard & video meminta input tambahan yang diperlukan
+  ---
+  duration_ms: 1.209097
+  ...
+# Subtest: 9. Copy Prompt vs Salin Isi Saja
+ok 11 - 9. Copy Prompt vs Salin Isi Saja
+  ---
+  duration_ms: 0.752261
+  ...
+# Subtest: 10. Riwayat menyimpan snapshot dan tidak berubah saat data diedit
+ok 12 - 10. Riwayat menyimpan snapshot dan tidak berubah saat data diedit
+  ---
+  duration_ms: 0.691718
+  ...
+# Subtest: 11a. CSV: kutip, koma, pemisah, baris tidak valid
+ok 13 - 11a. CSV: kutip, koma, pemisah, baris tidak valid
+  ---
+  duration_ms: 2.080875
+  ...
+# Subtest: 11b. Backup: export/validasi/impor satu project (salinan & ganti) dan semua project
+ok 14 - 11b. Backup: export/validasi/impor satu project (salinan & ganti) dan semua project
+  ---
+  duration_ms: 3.123692
+  ...
+# Subtest: 12. Data bertahan setelah diserialisasi & dimuat ulang (simulasi tutup/buka aplikasi)
+ok 15 - 12. Data bertahan setelah diserialisasi & dimuat ulang (simulasi tutup/buka aplikasi)
+  ---
+  duration_ms: 2.004938
+  ...
+# Subtest: 13. Project contoh Celana Jogger: detail sesuai, field tak dikenal ditandai, tidak ada link/klaim karangan
+ok 16 - 13. Project contoh Celana Jogger: detail sesuai, field tak dikenal ditandai, tidak ada link/klaim karangan
+  ---
+  duration_ms: 1.016709
+  ...
+# Subtest: 14. Sanitasi data impor, variabel template, dan penanda
+ok 17 - 14. Sanitasi data impor, variabel template, dan penanda
+  ---
+  duration_ms: 1.022217
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119.062749

@@ -1,0 +1,367 @@
+{
+  "ranAt": "2026-12-02T10:47:59.568Z",
+  "passed": 90,
+  "failed": 0,
+  "results": [
+    {
+      "name": "A1a nama project contoh tampil",
+      "status": "PASS"
+    },
+    {
+      "name": "A1b banner DATA CONTOH tampil",
+      "status": "PASS"
+    },
+    {
+      "name": "A1c sidebar di luar layar (drawer) pada HP",
+      "status": "PASS"
+    },
+    {
+      "name": "A1d tombol menu tampil",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 generator: scrollWidth 360 <= innerWidth 360",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 character: scrollWidth 360 <= innerWidth 360",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 products: scrollWidth 360 <= innerWidth 360",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 templates: scrollWidth 360 <= innerWidth 360",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 history: scrollWidth 360 <= innerWidth 360",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 backup: scrollWidth 360 <= innerWidth 360",
+      "status": "PASS"
+    },
+    {
+      "name": "A3a body.drawer-open",
+      "status": "PASS"
+    },
+    {
+      "name": "A3b sidebar terlihat",
+      "status": "PASS"
+    },
+    {
+      "name": "A3c drawer tertutup setelah scrim",
+      "status": "PASS"
+    },
+    {
+      "name": "A4a tombol Buat Prompt aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "A4b hasil dalam fenced block ```text",
+      "status": "PASS"
+    },
+    {
+      "name": "A4c memuat CHARACTER BIBLE & BAHAN PRODUK",
+      "status": "PASS"
+    },
+    {
+      "name": "A4d metadata di luar blok: kode project, produk, template",
+      "status": "PASS"
+    },
+    {
+      "name": "A4e riwayat bertambah (1 entri, isDemo=true)",
+      "status": "PASS"
+    },
+    {
+      "name": "A4f tetap tanpa overflow setelah hasil prompt",
+      "status": "PASS"
+    },
+    {
+      "name": "A5a Copy Prompt: metadata + fenced block",
+      "status": "PASS"
+    },
+    {
+      "name": "A5b Salin Isi Saja: tanpa metadata & fence",
+      "status": "PASS"
+    },
+    {
+      "name": "A6a label Terkunci & tombol Buka Kunci",
+      "status": "PASS"
+    },
+    {
+      "name": "A6b field tidak dapat diedit (read-only)",
+      "status": "PASS"
+    },
+    {
+      "name": "A6c teks konfirmasi persis",
+      "status": "PASS"
+    },
+    {
+      "name": "A6d batal: tetap terkunci, tanpa catatan",
+      "status": "PASS"
+    },
+    {
+      "name": "A6e field dapat diedit + tombol Simpan dan Kunci Lagi & Batal",
+      "status": "PASS"
+    },
+    {
+      "name": "A6f simpan tanpa perubahan: terkunci lagi, log tidak bertambah",
+      "status": "PASS"
+    },
+    {
+      "name": "A6g perubahan tersimpan & terkunci",
+      "status": "PASS"
+    },
+    {
+      "name": "A6h log bertambah 1 dan menyebut field",
+      "status": "PASS"
+    },
+    {
+      "name": "A6i log memuat tanggal & waktu",
+      "status": "PASS"
+    },
+    {
+      "name": "A6j field kosong ditolak (tetap mode edit, toast error)",
+      "status": "PASS"
+    },
+    {
+      "name": "A7a Buat Prompt dinonaktifkan tanpa storyboard",
+      "status": "PASS"
+    },
+    {
+      "name": "A7b status menunjukkan input kurang: Storyboard",
+      "status": "PASS"
+    },
+    {
+      "name": "A7c setelah storyboard diisi, tombol aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "A7d prompt memuat storyboard pengguna & referensi foto \"tidak tersedia\"",
+      "status": "PASS"
+    },
+    {
+      "name": "A8a produk ditambahkan (2 produk)",
+      "status": "PASS"
+    },
+    {
+      "name": "A8b produk aktif berganti, character tidak berubah",
+      "status": "PASS"
+    },
+    {
+      "name": "A8c peringatan BAHAN belum lengkap + tombol Lengkapi BAHAN",
+      "status": "PASS"
+    },
+    {
+      "name": "A8d Buat Prompt dinonaktifkan",
+      "status": "PASS"
+    },
+    {
+      "name": "A8e editor produk terbuka untuk produk aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "A8f setelah dilengkapi, Buat Prompt aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "A9 link tanpa http(s) ditolak (modal masih terbuka, toast error)",
+      "status": "PASS"
+    },
+    {
+      "name": "A10a pratinjau: 1 valid, 2 bermasalah",
+      "status": "PASS"
+    },
+    {
+      "name": "A10b kesalahan per baris ditampilkan",
+      "status": "PASS"
+    },
+    {
+      "name": "A10c hanya baris valid tersimpan; produk lama tetap (3 produk)",
+      "status": "PASS"
+    },
+    {
+      "name": "A11a template tanpa instruksi tetap bisa dipakai",
+      "status": "PASS"
+    },
+    {
+      "name": "A11b prompt tetap memuat CHARACTER BIBLE, BAHAN, dan ATURAN KEJUJURAN",
+      "status": "PASS"
+    },
+    {
+      "name": "A11c template terakhir tidak bisa dihapus (tanpa dialog hapus, jumlah tetap)",
+      "status": "PASS"
+    },
+    {
+      "name": "A12a riwayat menampilkan produk, template, waktu, badge DATA CONTOH",
+      "status": "PASS"
+    },
+    {
+      "name": "A12b snapshot riwayat persis seperti saat dibuat (tidak berubah setelah character/produk diedit)",
+      "status": "PASS"
+    },
+    {
+      "name": "A12c riwayat bisa disalin kembali (Copy Prompt)",
+      "status": "PASS"
+    },
+    {
+      "name": "A13a project baru aktif, 5 template bawaan, character belum dikunci",
+      "status": "PASS"
+    },
+    {
+      "name": "A13b diarahkan ke halaman Character dalam mode isi",
+      "status": "PASS"
+    },
+    {
+      "name": "A13c data project lama tidak tercampur (produk 0 vs 3)",
+      "status": "PASS"
+    },
+    {
+      "name": "A13d duplikat dibuat (3 project) dan aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "A13e nama & kode tersimpan",
+      "status": "PASS"
+    },
+    {
+      "name": "A13f konfirmasi hapus menyebut nama project & pengingat backup",
+      "status": "PASS"
+    },
+    {
+      "name": "A13g batal: project tetap ada",
+      "status": "PASS"
+    },
+    {
+      "name": "A13h setelah setuju: project terhapus (2 tersisa)",
+      "status": "PASS"
+    },
+    {
+      "name": "A14a halaman backup menyatakan foto ikut & tidak ada sinkronisasi cloud",
+      "status": "PASS"
+    },
+    {
+      "name": "A14b status integrasi AI: belum diimplementasikan",
+      "status": "PASS"
+    },
+    {
+      "name": "A14c file export valid: format, versi, 2 project",
+      "status": "PASS"
+    },
+    {
+      "name": "A14d nama file .json",
+      "status": "PASS"
+    },
+    {
+      "name": "A14e ringkasan backup ditampilkan sebelum impor (nama project & jumlah)",
+      "status": "PASS"
+    },
+    {
+      "name": "A14f impor salinan: 4 project, tanpa konfirmasi tambahan",
+      "status": "PASS"
+    },
+    {
+      "name": "A14g struktur tidak valid ditolak tanpa menghapus data",
+      "status": "PASS"
+    },
+    {
+      "name": "A15a jumlah project, riwayat, dan character tetap",
+      "status": "PASS"
+    },
+    {
+      "name": "A16 tidak ada error JS di konsol (HP)",
+      "status": "PASS"
+    },
+    {
+      "name": "B1a sidebar terlihat di kiri",
+      "status": "PASS"
+    },
+    {
+      "name": "B1b satu project aktif ditandai",
+      "status": "PASS"
+    },
+    {
+      "name": "B1c tombol menu disembunyikan di desktop",
+      "status": "PASS"
+    },
+    {
+      "name": "B2 generator: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "B2 character: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "B2 products: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "B2 templates: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "B2 history: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "B2 backup: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "B3a grid dua kolom",
+      "status": "PASS"
+    },
+    {
+      "name": "B3b blok prompt muat di dalam layar",
+      "status": "PASS"
+    },
+    {
+      "name": "B4a konfirmasi tambahan untuk mengganti data project",
+      "status": "PASS"
+    },
+    {
+      "name": "B4b data diganti, jumlah project tetap",
+      "status": "PASS"
+    },
+    {
+      "name": "B5 tidak ada error JS di konsol (desktop)",
+      "status": "PASS"
+    },
+    {
+      "name": "C1a tombol menu tampil (sidebar jadi drawer)",
+      "status": "PASS"
+    },
+    {
+      "name": "C1 generator: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "C1 character: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "C1 products: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "C1 templates: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "C1 history: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "C1 backup: tanpa overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "C2 tidak ada error JS di konsol (tablet)",
+      "status": "PASS"
+    }
+  ]
+}

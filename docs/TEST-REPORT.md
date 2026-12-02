@@ -1,0 +1,69 @@
+# VidPrompt — Laporan Pengujian (v1.0.0)
+
+Tanggal uji: 2 Des 2026 (Asia/Jakarta) · Lingkungan: sandbox Linux (Debian 13, JDK 21, Android SDK 34, build-tools 34.0.0, Node 20, Chromium headless 1.49.1 via Playwright).
+
+> **Penting:** aplikasi **belum dijalankan di HP atau emulator Android sungguhan**. Lapisan yang diuji: (1) logika inti `core.js` di Node, (2) antarmuka `index.html + app.js + styles.css` di Chromium headless pada tiga ukuran layar (UI yang **sama persis** dengan yang dibundel di APK), (3) artefak APK (signature, badging, alignment, isi assets).
+
+## A. Cara menjalankan ulang
+
+```bash
+node --test tests/core.test.js                  # 17 uji logika inti → docs/core-test-results.txt
+node tests/ui/ui.test.cjs                       # 90 asersi UI (butuh playwright + chromium) → docs/ui-test-results.json
+# verifikasi APK
+$ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose --print-certs dist/VidPrompt-1.0.0-release.apk
+$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging dist/VidPrompt-1.0.0-release.apk
+```
+
+## B. Hasil ringkas
+
+| Suite | Jumlah | Lulus | Gagal | Bukti |
+|---|---|---|---|---|
+| Logika inti (`tests/core.test.js`) | 17 | **17** | 0 | `docs/core-test-results.txt` |
+| UI HP 360×740 (`tests/ui/ui.test.cjs` bagian A) | 61 | **61** | 0 | `docs/ui-test-results.json` |
+| UI desktop 1280×800 (bagian B) | 14 | **14** | 0 | idem |
+| UI tablet 820×1180 (bagian C) | 15 | **15** | 0 | idem |
+| Error JS di konsol (ketiga ukuran) | 3 | **3** (0 error) | 0 | idem (`A16`, `B5`, `C2`) |
+
+## C. Ceklis terhadap daftar uji di spesifikasi
+
+| # | Uji yang diminta | Bagaimana diuji | Hasil | ID bukti |
+|---|---|---|---|---|
+| 1 | Data dua project tidak tercampur | Core: ubah character/produk project A, cek project B tidak berubah; riwayat tidak bocor. UI: buat project baru → 0 produk vs 3 produk di project lama | ✅ | `1.`, `1b.` · `A13a`, `A13c` |
+| 2 | Tambah, duplikat, ganti nama, hapus project | Core: `createProject`, `duplicateProject` (ID baru, riwayat tidak disalin, perubahan salinan tidak mengubah asal), `deleteProject` (selalu ≥1 project). UI: dialog baru → duplikat → rename+kode → hapus dengan konfirmasi (batal & setuju) | ✅ | `2.`, `1b.` · `A13a`–`A13h` |
+| 3 | Character terkunci, konfirmasi, pembatalan, penyimpanan, log | UI: 🔒 Terkunci + tombol Buka Kunci; field read-only; teks konfirmasi persis; **Batal** → tetap terkunci & log tetap; setuju → 13 field dapat diedit + “Simpan dan Kunci Lagi”/“Batal”; simpan tanpa perubahan → **tanpa** catatan; ubah 1 field → log +1 menyebut field & tanggal; field kosong ditolak. Core: `saveCharacter`, `characterStatus` | ✅ | `3.` · `A6a`–`A6j` |
+| 4 | Pergantian produk tidak mengubah character | Core: JSON character identik sebelum/sesudah ganti produk; prompt memuat produk baru. UI: ganti dropdown produk → `character.fields.name` tetap | ✅ | `4.` · `A8b` |
+| 5 | BAHAN yang diperlukan tetapi kosong memblokir prompt | Core: template A butuh “masalah” → kosong = `BAHAN_INCOMPLETE`; penanda “Belum diketahui” diterima & prompt melarang menebak; field wajib tidak boleh penanda; link tidak valid. UI: produk baru tanpa visual → peringatan, daftar field kurang, tombol **Lengkapi BAHAN** membuka editor produk; tombol Buat Prompt nonaktif → aktif setelah dilengkapi; link tanpa http(s) ditolak | ✅ | `5.`, `5b.` · `A8c`–`A8f`, `A9` |
+| 6 | Prompt selalu memuat character terkunci & produk yang benar | Core: header `## CHARACTER BIBLE (WAJIB, TERKUNCI`, `## BAHAN PRODUK — <produk aktif>`, produk lain tidak muncul di BAHAN. UI: hasil berisi keduanya + metadata (kode project, produk, template) di luar fenced block | ✅ | `6.` · `A4c`, `A4d` |
+| 7 | Template tidak dapat menghilangkan bagian wajib | Core & UI: template baru dengan instruksi kosong → prompt tetap memuat CHARACTER BIBLE, BAHAN PRODUK, INPUT TAMBAHAN, ATURAN KEJUJURAN | ✅ | `7.` · `A11b` |
+| 8 | Template storyboard & video meminta input tambahan | Core: B/C/D tanpa storyboard → `INPUT_MISSING`; E tanpa gaya/adegan → diblokir; prompt B tanpa input tidak memuat adegan contoh (tidak mengarang). UI: pilih “Prompt Video Bagian 1” → tombol nonaktif + status “Input template belum diisi: Storyboard” → aktif setelah diisi | ✅ | `8.` · `A7a`–`A7d` |
+| 9 | Kedua tombol copy menghasilkan teks sesuai fungsi | UI (clipboard nyata Chromium): **Copy Prompt** = `Project: … (KODE)\nProduk: …\nTemplate: …` + ```` ```text ```` block; **Salin Isi Saja** = tanpa metadata & tanpa fence. Core: `copyFull`/`copyContent`. Fallback `execCommand` & pesan gagal + seleksi teks disediakan di `app.js` | ✅ | `9.` · `A5a`, `A5b`, `A12c` |
+| 10 | Riwayat menyimpan snapshot, dapat dibuka & disalin kembali | Core: entri riwayat identik setelah character/produk/template diubah. UI: kartu riwayat (produk, template, waktu, badge DATA CONTOH) → buka → isi persis snapshot → Copy Prompt dari riwayat | ✅ | `10.` · `A12a`–`A12c` |
+| 11 | CSV valid & tidak valid; backup satu & semua project | CSV: kutip+koma, pemisah `;`, baris link salah & nama kosong dilaporkan, kolom `nama` hilang ditolak, baris baru dalam kutip. UI: pratinjau 1 valid/2 bermasalah → hanya valid tersimpan, produk lama tetap. Backup: format/versi/kind, validasi struktur salah ditolak, impor salinan & ganti (project tunggal & semua), konfirmasi tambahan untuk mengganti semua. UI: unduhan JSON valid, impor salinan (+1 project), file rusak → “Backup ditolak”, ganti project → konfirmasi tambahan | ✅ | `11a.`, `11b.` · `A10a`–`A10c`, `A14c`–`A14g`, `B4a`, `B4b` |
+| 12 | Fungsi utama tanpa internet & ketahanan data setelah dibuka kembali | Core tanpa `fetch`/XHR/WebSocket; manifest **tanpa izin INTERNET**. UI: `page.reload()` → jumlah project, riwayat, character, produk tetap. APK: penympanan ke `filesDir/vidprompt-data.json` (tulis atomik) — **belum diuji di perangkat** | ✅ (web) / ⚠ perangkat | `12.` · `A15a`; `aapt2 dump permissions` |
+| 13 | API diimplementasikan: persetujuan, kegagalan, kredensial | **Tidak berlaku** — integrasi Gemini **belum diimplementasikan**; UI menampilkan status “Belum diimplementasikan — rencana pengembangan”, tidak ada tombol kirim data | n/a | `A14b` |
+| 14 | Layout HP & tablet/desktop, tanpa overflow horizontal | UI: `documentElement.scrollWidth <= innerWidth` di 6 halaman × 3 viewport (360, 820, 1280) = 18 pemeriksaan; HP: sidebar jadi drawer (☰), scrim menutup; desktop: sidebar kiri, project aktif ditandai, tombol ☰ disembunyikan, generator 2 kolom | ✅ | `A1c`, `A2 *`, `A3 *`, `B1 *`, `B2 *`, `B3 *`, `C1 *` |
+| 15 | Package ID, versionCode, ikon launcher, tanda tangan APK | `aapt2 dump badging`: `id.vidprompt.app`, versionCode 1, versionName 1.0.0, minSdk 26, targetSdk 34, label `VidPrompt`, ikon adaptif `res/BW.xml` (bukan ikon bawaan). `apksigner verify`: **v2 OK**, signer `CN=VidPrompt`, SHA-256 `40c7dc75…03f72`. `zipalign -c 4`: OK. Isi `assets/www/*.js|css` di APK identik (md5) dengan source | ✅ | bagian D |
+
+## D. Bukti verifikasi APK (dist/VidPrompt-1.0.0-release.apk)
+
+```
+package: name='id.vidprompt.app' versionCode='1' versionName='1.0.0' compileSdkVersion='34'
+sdkVersion:'26'  targetSdkVersion:'34'
+application-label:'VidPrompt'
+application-icon-65534:'res/BW.xml'          ← adaptive icon (drawable vector sendiri)
+launchable-activity: name='id.vidprompt.app.MainActivity'
+uses-permission: name='id.vidprompt.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'   ← satu-satunya izin (internal androidx); TIDAK ada android.permission.INTERNET
+apksigner verify: Verifies · v2 scheme: true · Signer #1 certificate DN: CN=VidPrompt, OU=Mobile, O=VidPrompt, L=Jakarta, ST=Jakarta, C=ID
+SHA-256 APK: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43
+```
+
+## E. Belum diuji pada perangkat Android nyata
+
+1. **Instalasi & peluncuran APK di HP** (termasuk prompt “instal dari sumber tidak dikenal”, tampilan ikon launcher di launcher nyata, ikon tema monochrome).
+2. **WebView Android versi berbeda** (Chrome/WebView lama di Android 8–10 vs terbaru): perilaku `WebViewAssetLoader`, `navigator.clipboard`, `execCommand('copy')`, soft keyboard `adjustResize`, dan `onShowFileChooser` untuk foto referensi.
+3. **Bridge Kotlin**: simpan data ke `filesDir`, clipboard sistem, ekspor/impor lewat pemilih file (SAF) pada berbagai file manager, tombol **Kembali** (menutup modal/drawer vs keluar aplikasi), rotasi layar (`configChanges`).
+4. **Persistensi setelah aplikasi ditutup/dibuka** di perangkat (hanya disimulasikan lewat `reload` di browser + uji serialisasi di Node).
+5. **Performa & ukuran**: data besar (ratusan produk/riwayat, foto referensi) di perangkat kelas bawah.
+6. **Emulator** tidak tersedia di lingkungan build (tanpa KVM); tidak ada tangkapan layar dari perangkat.
+
+Rekomendasi uji manual 15 menit di HP: pasang APK → buka → project contoh tampil dengan banner DATA CONTOH → **Buat Prompt** → **Copy Prompt** → tempel ke aplikasi catatan → **Character → Buka Kunci → Batal** → **Backup & Pengaturan → Export semua project** → pilih folder Download → tutup aplikasi → buka lagi → data tetap → **Import semua project** dari file tadi → pilih *salinan baru*.

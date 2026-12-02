@@ -1,0 +1,28 @@
+# Gradle / build
+.gradle/
+build/
+app/build/
+local.properties
+.kotlin/
+
+# Kunci penandatanganan — JANGAN di-commit
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pepk
+*.pk8
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Secrets
+google-services.json
+.env
+
+# uji UI
+tests/ui/node_modules/
+tests/ui/package-lock.json
