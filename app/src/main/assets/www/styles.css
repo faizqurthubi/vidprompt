@@ -394,6 +394,10 @@ body.drawer-open { overflow: hidden; }
 .toast.error { border-left-color: var(--stempel); } .toast.error .icon { color: var(--stempel); }
 .toast.hide { opacity: 0; }
 
+/* Halaman awal: hanya tombol +Project baru, berdiri sendiri di tengah */
+.halaman-awal { min-height: 55vh; display: flex; align-items: center; justify-content: center; }
+.halaman-awal .btn { width: auto; min-width: 220px; }
+
 /* ------------------------------------------------------- lencana, marker, bubble, cselect */
 /* Lencana nomor langkah (pola .question-number Tuckii): warna bergilir, angka font aksen. */
 .step .num-badge { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-right: 10px; border: 2px solid var(--tinta); border-radius: 50%; font-family: var(--font-aksen); font-size: 28px; font-weight: 700; letter-spacing: 0; line-height: 1; padding-right: 3px; color: var(--tinta); vertical-align: -10px; }

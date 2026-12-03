@@ -82,8 +82,11 @@ const NL = String.fromCharCode(10);
     await sleep(60);
   }
   async function siapkanContoh(page) {
-    // perilaku baru: pertama buka adalah layar kosong; data contoh di-seed secara sadar untuk pengujian
-    if (await page.isVisible('#page [data-action="backup-sample"]')) { await page.click('#page [data-action="backup-sample"]'); await sleep(350); }
+    // aplikasi selalu membuka halaman awal; project dibuka dari sidebar
+    if (await page.isVisible('#page [data-action="new-project"]')) {
+      await page.evaluate(() => document.querySelector('#projectList .proj-item').click());
+      await sleep(450);
+    }
   }
   const ROUTES = ['generator', 'products', 'characters', 'templates', 'history', 'backup'];
 
@@ -92,12 +95,16 @@ const NL = String.fromCharCode(10);
 == A. Layout & alur di layar HP (360×740) ==');
   {
     const { ctx, page } = await newPage({ width: 360, height: 740 });
-    await step('A1 Muat awal: layar kosong dulu (tanpa project), data contoh bersifat pilihan', async () => {
-      ok('A1a0 layar kosong: judul VidPrompt, tanpa tab, tombol Project baru & data contoh',
+    await step('A1 Muat awal: halaman awal +Project baru; project contoh tetap di sidebar', async () => {
+      ok('A1a0 halaman awal: judul VidPrompt, tanpa tab, tanpa gerigi, hanya tombol Project baru',
         (await page.textContent('#pageTitle')) === 'VidPrompt' && (await page.locator('#tabBar button').count()) === 0 &&
-        (await page.locator('#moreBtn').isVisible()) === false && await page.isVisible('#page [data-action="new-project"]') && await page.isVisible('#page [data-action="backup-sample"]'));
-      await page.click('[data-action="backup-sample"]'); await sleep(400);
-      ok('A1a nama project contoh tampil', (await page.textContent('#pageTitle')) === 'Contoh Video Produk');
+        (await page.locator('#moreBtn').isVisible()) === false && await page.isVisible('#page [data-action="new-project"]') &&
+        (await page.locator('#page [data-action="backup-sample"]').count()) === 0);
+      await page.click('[data-action="open-drawer"]'); await sleep(350);
+      ok('A1a0b project contoh tidak disembunyikan: terdaftar di sidebar',
+        (await page.locator('#projectList .proj-item').count()) >= 1 && /Contoh Video Produk/.test(await page.textContent('#projectList')));
+      await page.click('#projectList .proj-item'); await sleep(450);
+      ok('A1a nama project contoh tampil setelah dibuka dari sidebar', (await page.textContent('#pageTitle')) === 'Contoh Video Produk');
       ok('A1b banner DATA CONTOH tampil', await page.isVisible('#sampleBanner'));
       const sidebarBox = await page.locator('#sidebar').boundingBox();
       ok('A1c sidebar di luar layar (drawer) pada HP', sidebarBox && sidebarBox.x + sidebarBox.width <= 1);

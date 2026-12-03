@@ -17,7 +17,7 @@
   var saveTimer = null;
   var pendingImportCb = null;
   var migrationReport = null; // ringkasan migrasi v1 -> v2; ditampilkan sekali setelah aplikasi dibuka
-  var ui = { page: 'generator', bankTab: 'products', charId: null, drawer: false, result: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
+  var ui = { page: 'mulai', bankTab: 'products', charId: null, drawer: false, result: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
 
   /* ------------------------------------------------------------ helpers */
   function esc(s) {
@@ -293,12 +293,16 @@
   }
   function pageKosong() {
     return '<div class="placeholder"><p>Belum ada project. Buat project baru untuk mulai menyusun prompt.</p>' +
-      '<div class="row-actions"><button class="btn primary big" data-action="new-project">' + icon('plus') + 'Project baru</button>' +
-      '<button class="btn" data-action="backup-sample">' + icon('package-plus') + 'Tambah data contoh</button></div></div>';
+      '<div class="row-actions"><button class="btn primary big" data-action="new-project">' + icon('plus') + 'Project baru</button></div></div>';
+  }
+  // Halaman awal: selalu muncul setiap aplikasi dibuka dari keadaan tertutup.
+  // Isi hanya "+ Project baru"; project yang sudah ada (termasuk contoh) dibuka lewat sidebar.
+  function pageMulai() {
+    return '<div class="halaman-awal"><button class="btn primary big" data-action="new-project">' + icon('plus') + 'Project baru</button></div>';
   }
   function renderTopbar(p) {
     // Shell kontekstual: layar project (Generator/Riwayat) vs layar global (Bank/Backup).
-    if (!p) { // belum ada project: layar kosong, tanpa chrome project
+    if (!p || ui.page === 'mulai') { // halaman awal: tanpa chrome project, judul aplikasi
       $('#pageTitle').textContent = 'VidPrompt';
       $('#pageTitle').removeAttribute('title');
       $('#projectCode').hidden = true;
@@ -344,7 +348,7 @@
         var on = ui.bankTab === t[0];
         return '<button class="' + (on ? 'active' : '') + '" data-action="bank-tab" data-id="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + icon(t[2]) + t[1] + ' (' + counts[t[0]] + ')</button>';
       }).join('');
-    } else if (ui.page === 'backup') {
+    } else if (ui.page === 'backup' || ui.page === 'mulai') {
       nav.hidden = true;
       nav.innerHTML = '';
     } else {
@@ -359,7 +363,7 @@
     var p = activeProject();
     renderSidebar();
     renderTopbar(p);
-    $('#page').innerHTML = p ? renderPage(p) : pageKosong();
+    $('#page').innerHTML = ui.page === 'mulai' ? pageMulai() : (p ? renderPage(p) : pageKosong());
     updateOnline();
     updateBackFlag();
   }
@@ -378,7 +382,7 @@
     else if (page === 'templates') { ui.bankTab = 'templates'; page = 'bank'; }
     if (ui.page !== page) { ui.charEditing = false; ui.charDraft = null; }
     ui.page = page;
-    if (page === 'generator' || page === 'history') ui.lastProjectPage = page;
+    if (page === 'generator' || page === 'history' || page === 'mulai') ui.lastProjectPage = page;
     ui.drawer = false;
     syncDrawer();
     render();

@@ -1,14 +1,18 @@
 {
-  "ranAt": "2026-12-03T09:54:08.125Z",
-  "passed": 148,
+  "ranAt": "2026-12-03T10:05:39.466Z",
+  "passed": 149,
   "failed": 0,
   "results": [
     {
-      "name": "A1a0 layar kosong: judul VidPrompt, tanpa tab, tombol Project baru & data contoh",
+      "name": "A1a0 halaman awal: judul VidPrompt, tanpa tab, tanpa gerigi, hanya tombol Project baru",
       "status": "PASS"
     },
     {
-      "name": "A1a nama project contoh tampil",
+      "name": "A1a0b project contoh tidak disembunyikan: terdaftar di sidebar",
+      "status": "PASS"
+    },
+    {
+      "name": "A1a nama project contoh tampil setelah dibuka dari sidebar",
       "status": "PASS"
     },
     {

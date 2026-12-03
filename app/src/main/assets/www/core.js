@@ -377,13 +377,7 @@
   function normalizeData(raw) {
     var r = (raw && typeof raw === 'object') ? raw : null;
     if (isLegacyData(r)) return migrateData(r).data;
-    if (!r || !Array.isArray(r.projects) || !r.projects.length) {
-      // pertama dibuat: benar-benar kosong (tanpa project) -> aplikasi membuka layar kosong
-      var kosong = createEmptyData();
-      kosong.projects = [];
-      kosong.activeProjectId = null;
-      return kosong;
-    }
+    if (!r || !Array.isArray(r.projects) || !r.projects.length) return createSampleData();
     var d = {
       formatVersion: FORMAT_VERSION,
       schema: 'vidprompt-data',

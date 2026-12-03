@@ -68,8 +68,8 @@ const UNLABELED_FN = `function () {
     await page.goto(BASE + '/index.html', { waitUntil: 'load' });
     await page.waitForSelector('#pageTitle');
     // perilaku baru: pertama buka = layar kosong; seed data contoh untuk pengujian fokus & aksesibilitas
-    await page.click('#page [data-action="backup-sample"]');
-    await page.waitForSelector('#projectList li');
+    await page.evaluate(() => document.querySelector('#projectList .proj-item').click());
+    await page.waitForSelector('#genStatus');
     return { ctx, page };
   }
   /* Navigasi v1.1.0: tab atas = generator|history; sidebar = bank|backup; bagian bank = products|characters|templates. */
