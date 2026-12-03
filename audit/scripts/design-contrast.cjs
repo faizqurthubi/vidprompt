@@ -24,53 +24,59 @@ const stamp = new Date().toISOString().slice(0, 10);
 const outFile = path.join(OUT_DIR, `design-contrast-${MODE}-${stamp}.json`);
 const PORT = 8770;
 
-/* Token DESIGN.md (frontmatter docs/DESIGN.md) */
+/* Token DESIGN.md v2 (Drive): palet mengikuti Tuckii, nilai diukur dari CSS aslinya */
 const DESIGN = {
-  canvas: '#F6F4EF', surface: '#FFFFFF', ink: '#14181F', 'ink-muted': '#5B6270', line: '#E3DFD6',
-  accent: '#0F5C5A', 'accent-hover': '#0B4745', 'on-accent': '#FFFFFF', night: '#0E1A1C', 'on-night': '#F6F4EF',
-  success: '#1E7B4F', warning: '#9A5B00', danger: '#B3261E',
+  kertas: '#FFFBF1', putih: '#FFFFFF', tinta: '#161714', 'tinta-lembut': '#4A4840', redup: '#5A584F',
+  kuning: '#FFD166', stempel: '#C8203F', sukses: '#06D6A0', 'sukses-teks': '#046B4B', peringatan: '#7A5A00', garis: '#D3CEC1',
+  gelap: '#161714', 'di-atas-gelap': '#F5F2EA', 'redup-gelap': '#A39E93',
+  'kat-1': '#FF5C8A', 'kat-2': '#00C9A7', 'kat-3': '#F5C518', 'kat-4': '#B07FFF', 'kat-5': '#4A90E2', 'pastel-kuning': '#FFF1C2',
 };
 const VARS = {
-  canvas: '--canvas', surface: '--surface', ink: '--ink', 'ink-muted': '--ink-muted', line: '--line',
-  accent: '--accent', 'accent-hover': '--accent-hover', 'on-accent': '--on-accent', night: '--night', 'on-night': '--on-night',
-  success: '--success', warning: '--warning', danger: '--danger',
+  kertas: '--kertas', putih: '--putih', tinta: '--tinta', 'tinta-lembut': '--tinta-lembut', redup: '--redup',
+  kuning: '--kuning', stempel: '--stempel', sukses: '--sukses', 'sukses-teks': '--sukses-teks', peringatan: '--peringatan', garis: '--garis',
+  gelap: '--gelap', 'di-atas-gelap': '--di-atas-gelap', 'redup-gelap': '--redup-gelap',
+  'kat-1': '--kat-1', 'kat-2': '--kat-2', 'kat-3': '--kat-3', 'kat-4': '--kat-4', 'kat-5': '--kat-5', 'pastel-kuning': '--pastel-kuning',
 };
 
-/* Pasangan yang diuji: [fg, bg, ambang, peran, wajib?] */
+/* Pasangan yang diuji: [fg, bg, peran] */
 const TEXT_PAIRS = [
-  ['ink', 'surface', 'teks isi pada kartu'],
-  ['ink', 'canvas', 'teks isi / blok prompt pada canvas'],
-  ['ink-muted', 'surface', 'teks pendukung pada kartu'],
-  ['ink-muted', 'canvas', 'teks pendukung pada canvas'],
-  ['on-accent', 'accent', 'tombol primary / tab aktif'],
-  ['on-accent', 'accent-hover', 'tombol primary saat hover'],
-  ['accent', 'surface', 'teks ghost & link pada kartu'],
-  ['accent', 'canvas', 'teks ghost & link pada canvas'],
-  ['success', 'surface', 'teks status sukses'],
-  ['warning', 'surface', 'teks status peringatan'],
-  ['danger', 'surface', 'teks status bahaya'],
-  ['success', 'canvas', 'teks status sukses pada canvas'],
-  ['warning', 'canvas', 'teks status peringatan pada canvas'],
-  ['danger', 'canvas', 'teks status bahaya pada canvas'],
-  ['on-night', 'night', 'teks pada blok night (sidebar)'],
-  ['on-night@0.70', 'night', 'teks pendukung pada blok night (sidebar, diturunkan 30%)'],
-  ['surface', 'night', 'item aktif sidebar (kartu putih di atas night)'],
+  ['tinta', 'putih', 'teks isi pada kartu'],
+  ['tinta', 'kertas', 'teks isi pada kertas'],
+  ['tinta-lembut', 'kertas', 'subjudul pada kertas'],
+  ['redup', 'putih', 'teks pendukung pada kartu'],
+  ['redup', 'kertas', 'teks pendukung pada kertas'],
+  ['tinta', 'kuning', 'teks pada tombol primary (kuning)'],
+  ['putih', 'tinta', 'teks pada tombol solid kuat'],
+  ['putih', 'stempel', 'teks pada tombol destructive'],
+  ['stempel', 'putih', 'teks bahaya pada kartu'],
+  ['stempel', 'kertas', 'teks bahaya pada kertas'],
+  ['peringatan', 'putih', 'teks peringatan pada kartu'],
+  ['peringatan', 'kertas', 'teks peringatan pada kertas'],
+  ['sukses-teks', 'putih', 'teks sukses pada kartu'],
+  ['sukses-teks', 'kertas', 'teks sukses pada kertas'],
+  ['tinta', 'kat-1', 'teks lencana nomor 1 (merah muda)'],
+  ['tinta', 'kat-2', 'teks lencana nomor 2 (cyan)'],
+  ['tinta', 'kat-3', 'teks lencana nomor 3 (kuning terang)'],
+  ['tinta', 'kat-4', 'teks lencana nomor 4 (ungu)'],
+  ['tinta', 'kat-5', 'teks lencana nomor 5 (biru)'],
+  ['tinta', 'pastel-kuning', 'teks pada gelembung pastel'],
+  ['di-atas-gelap', 'gelap', 'teks pada blok gelap (sidebar)'],
+  ['di-atas-gelap@0.70', 'gelap', 'teks pendukung pada blok gelap (diturunkan 30%)'],
+  ['redup-gelap', 'gelap', 'teks meta pada blok gelap'],
+  ['putih', 'gelap', 'item aktif sidebar (kartu putih di atas gelap)'],
 ];
 const BOUNDARY_PAIRS = [
-  ['ink-muted', 'surface', 'batas input (1px ink-muted)'],
-  ['ink-muted', 'canvas', 'batas input pada canvas'],
-  ['accent', 'surface', 'ring fokus 2px / indikator tab aktif pada kartu'],
-  ['accent', 'canvas', 'ring fokus 2px pada canvas'],
-  ['on-night', 'night', 'ring fokus di dalam blok night'],
-  ['success', 'surface', 'batas status sukses'],
-  ['warning', 'surface', 'batas status peringatan'],
-  ['danger', 'surface', 'batas status bahaya'],
-  ['surface', 'night', 'item aktif sidebar vs night'],
-  ['accent', 'surface', 'batas tombol secondary saat hover (ink)'],
-  ['line', 'surface', 'garis 1px (pembatas dekoratif, tidak wajib)'],
-  ['line', 'canvas', 'garis 1px pada canvas (pembatas dekoratif, tidak wajib)'],
-  ['on-night@0.16', 'night', 'garis 1px di dalam night (dekoratif, tidak wajib)'],
-  ['accent', 'night', 'aksi accent di atas night (diharapkan TIDAK dipakai: informasi)'],
+  ['redup', 'putih', 'batas input (1px redup)'],
+  ['redup', 'kertas', 'batas input pada kertas'],
+  ['tinta', 'putih', 'batas tegas 2px tombol/kontrol pada kartu'],
+  ['tinta', 'kertas', 'batas tegas 2px pada kertas'],
+  ['di-atas-gelap', 'gelap', 'ring fokus di dalam blok gelap'],
+  ['sukses-teks', 'putih', 'batas status sukses'],
+  ['peringatan', 'putih', 'batas status peringatan'],
+  ['stempel', 'putih', 'batas status bahaya'],
+  ['putih', 'gelap', 'item aktif sidebar vs gelap'],
+  ['garis', 'putih', 'garis tenang 1px (pembatas dekoratif, tidak wajib)'],
+  ['garis', 'kertas', 'garis tenang 1px pada kertas (dekoratif, tidak wajib)'],
 ];
 
 const FN = `(function (A) {
@@ -87,7 +93,7 @@ const FN = `(function (A) {
   function lum(c) { return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b); }
   function ratio(a, b) { var l1 = lum(a), l2 = lum(b); var hi = Math.max(l1, l2), lo = Math.min(l1, l2); return (hi + 0.05) / (lo + 0.05); }
   function blend(fg, bg, a) { return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) }; }
-  function resolve(tok, T) { var m = tok.match(/^(\\S+)@([0-9.]+)$/); if (m) return blend(parse(T[m[1]]), parse(T[tok === m[1] ? 'canvas' : (m[1] === 'on-night' ? 'night' : 'surface')]), parseFloat(m[2])); return parse(T[tok]); }
+  function resolve(tok, T) { var m = tok.match(/^(\\S+)@([0-9.]+)$/); if (m) return blend(parse(T[m[1]]), parse(T[tok === m[1] ? 'kertas' : (m[1] === 'di-atas-gelap' ? 'gelap' : 'putih')]), parseFloat(m[2])); return parse(T[tok]); }
   var T = {};
   if (mode === 'app') {
     var cs = getComputedStyle(document.documentElement);
