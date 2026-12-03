@@ -71,7 +71,12 @@ const UNLABELED_FN = `function () {
   }
   /* Navigasi v1.1.0: tab atas = generator|history; sidebar = bank|backup; bagian bank = products|characters|templates. */
   async function goNav(page, nav) {
-    if (nav === 'generator' || nav === 'history') await page.evaluate((n) => document.querySelector('.tabs [data-nav="' + n + '"]').click(), nav);
+    if (nav === 'generator' || nav === 'history') {
+      // model navigasi baru: bila tab project tak ada (di layar global), tekan tombol kembali dulu
+      const ada = await page.evaluate((n) => !!document.querySelector('.tabs [data-nav="' + n + '"]'), nav);
+      if (!ada) { await page.evaluate(() => document.querySelector('#backBtn').click()); await sleep(120); }
+      await page.evaluate((n) => document.querySelector('.tabs [data-nav="' + n + '"]').click(), nav);
+    }
     else if (nav === 'bank' || nav === 'backup') await page.evaluate((n) => document.querySelector('.side-link[data-nav="' + n + '"]').click(), nav);
     else { await page.evaluate(() => document.querySelector('.side-link[data-nav="bank"]').click()); await sleep(60); await page.evaluate((t) => document.querySelector('.bank-tabs [data-id="' + t + '"]').click(), nav); }
     await sleep(80);
@@ -98,7 +103,7 @@ const UNLABELED_FN = `function () {
       await page.keyboard.press('Escape');
       await sleep(80);
       ok('01d Escape menutup modal', (await page.locator('.modal-layer').count()) === 0);
-      ok('01e fokus kembali ke tombol pembuka (Atur)', (await activeDesc(page)) === 'button[project-settings]', await activeDesc(page));
+      ok('01e fokus kembali ke tombol pembuka (Atur, #moreBtn)', (await activeDesc(page)) === 'button#moreBtn[project-settings]', await activeDesc(page));
       ok('01f inert dilepas setelah tutup', !(await page.evaluate(() => document.querySelector('.app').hasAttribute('inert'))));
       ok('01g tidak ada modal tambahan', before === 1);
     });
@@ -172,7 +177,7 @@ const UNLABELED_FN = `function () {
       ok('06c body bukan scroll container (overflow visible)', await page.evaluate(() => getComputedStyle(document.body).overflowX === 'visible' && getComputedStyle(document.body).overflowY === 'visible'));
     });
     await step('T-07/T-08 Hasil generate & semantik halaman', async () => {
-      ok('08a tepat satu H1 = nama project', await page.evaluate(() => document.querySelectorAll('h1').length === 1 && document.querySelector('h1').id === 'projectName'));
+      ok('08a tepat satu H1 = nama project', await page.evaluate(() => document.querySelectorAll('h1').length === 1 && document.querySelector('h1').id === 'pageTitle'));
       ok('08b tab aktif punya aria-current="page", lainnya tidak', await page.evaluate(() => { const tabs = Array.from(document.querySelectorAll('.tabs [data-nav]')); return tabs.filter(t => t.classList.contains('active')).every(t => t.getAttribute('aria-current') === 'page') && tabs.filter(t => !t.classList.contains('active')).every(t => !t.hasAttribute('aria-current')) && tabs.filter(t => t.classList.contains('active')).length === 1; }));
       await page.click('.tabs [data-nav="backup"]').catch(() => {});
       await page.evaluate(() => { const l = document.querySelector('.side-link[data-nav="backup"]'); l.click(); }); await sleep(100);
@@ -203,9 +208,9 @@ const UNLABELED_FN = `function () {
       const original = await page.inputValue('#pjName');
       await page.fill('#pjName', 'Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria');
       await page.click('[data-action="pj-save"]'); await sleep(150);
-      ok('18a title atribut memuat nama lengkap', (await page.getAttribute('#projectName', 'title')) === 'Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria');
-      ok('18b nama ditampilkan maksimal 2 baris (bukan elipsis 1 baris)', await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#projectName')); return cs.webkitLineClamp === '2' || cs.overflowWrap === 'anywhere'; }));
-      ok('18c nama lengkap tetap ada di DOM untuk screen reader', (await page.textContent('#projectName')) === 'Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria');
+      ok('18a title atribut memuat nama lengkap', (await page.getAttribute('#pageTitle', 'title')) === 'Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria');
+      ok('18b nama ditampilkan maksimal 2 baris (bukan elipsis 1 baris)', await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#pageTitle')); return cs.webkitLineClamp === '2' || cs.overflowWrap === 'anywhere'; }));
+      ok('18c nama lengkap tetap ada di DOM untuk screen reader', (await page.textContent('#pageTitle')) === 'Project Video Produk Shopee Toko Baho Edisi Ramadhan 2026 Celana Jogger Pria');
       await page.click('[data-action="project-settings"]'); await page.waitForSelector('#pjName'); await page.fill('#pjName', original); await page.click('[data-action="pj-save"]'); await sleep(100);
     });
     await ctx.close();

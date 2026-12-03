@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-03T08:02:42.377Z",
+  "ranAt": "2026-12-03T08:42:14.188Z",
   "passed": 60,
   "failed": 0,
   "results": [
@@ -24,7 +24,7 @@
       "status": "PASS"
     },
     {
-      "name": "01e fokus kembali ke tombol pembuka (Atur)",
+      "name": "01e fokus kembali ke tombol pembuka (Atur, #moreBtn)",
       "status": "PASS"
     },
     {

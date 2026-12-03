@@ -292,16 +292,52 @@
     var ss = $('#saveStatus'); if (ss) { ss.textContent = lastSaveText(); ss.className = 'save-status ' + (lastSave.ok === false ? 'bad' : ''); }
   }
   function renderTopbar(p) {
-    $('#projectName').textContent = p.name;
-    $('#projectCode').textContent = p.code;
-    var banner = $('#sampleBanner');
-    banner.hidden = !p.isSample;
-    $all('.tabs [data-nav], .side-link[data-nav]').forEach(function (b) {
+    // Shell kontekstual: layar project (Generator/Riwayat) vs layar global (Bank/Backup).
+    var global = ui.page === 'bank' || ui.page === 'backup';
+    var judul = $('#pageTitle'), kode = $('#projectCode'), banner = $('#sampleBanner');
+    if (global) {
+      judul.textContent = ui.page === 'bank' ? 'Bank' : 'Backup & Pengaturan';
+      judul.removeAttribute('title');
+      kode.hidden = true;
+      banner.hidden = true; // banner data contoh milik konteks project
+    } else {
+      judul.textContent = p.name;
+      judul.title = p.name; // nama lengkap tetap bisa dilihat saat terpotong
+      kode.hidden = false;
+      kode.textContent = p.code;
+      banner.hidden = !p.isSample;
+    }
+    $('#backBtn').hidden = !global;   // kembali ke layar project terakhir
+    $('#moreBtn').hidden = global;    // pengaturan project hanya di layar project
+    renderTabs();
+    $all('.side-link[data-nav]').forEach(function (b) {
       var on = b.getAttribute('data-nav') === ui.page;
       b.classList.toggle('active', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    var pn = $('#projectName'); if (pn) pn.title = p.name; // nama lengkap tetap bisa dilihat saat terpotong
+  }
+  function renderTabs() {
+    var nav = $('#tabBar');
+    if (ui.page === 'bank') {
+      var tabs = [['products', 'Produk', 'package'], ['characters', 'Character', 'user'], ['templates', 'Template', 'layout-template']];
+      var counts = { products: data.library.products.length, characters: data.library.characters.length, templates: data.library.templates.length };
+      nav.hidden = false;
+      nav.className = 'tabs bank-tabs';
+      nav.setAttribute('aria-label', 'Bagian bank');
+      nav.innerHTML = tabs.map(function (t) {
+        var on = ui.bankTab === t[0];
+        return '<button class="' + (on ? 'active' : '') + '" data-action="bank-tab" data-id="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + icon(t[2]) + t[1] + ' (' + counts[t[0]] + ')</button>';
+      }).join('');
+    } else if (ui.page === 'backup') {
+      nav.hidden = true;
+      nav.innerHTML = '';
+    } else {
+      nav.hidden = false;
+      nav.className = 'tabs';
+      nav.setAttribute('aria-label', 'Bagian project');
+      nav.innerHTML = '<button data-nav="generator"' + (ui.page === 'generator' ? ' class="active" aria-current="page"' : '') + '>' + icon('image-sparkles') + 'Generator</button>' +
+        '<button data-nav="history"' + (ui.page === 'history' ? ' class="active" aria-current="page"' : '') + '>' + icon('history') + 'Riwayat</button>';
+    }
   }
   function render() {
     var p = activeProject();
@@ -326,6 +362,7 @@
     else if (page === 'templates') { ui.bankTab = 'templates'; page = 'bank'; }
     if (ui.page !== page) { ui.charEditing = false; ui.charDraft = null; }
     ui.page = page;
+    if (page === 'generator' || page === 'history') ui.lastProjectPage = page;
     ui.drawer = false;
     syncDrawer();
     render();
@@ -559,14 +596,9 @@
 
   /* ---------------------------------------------------------------- bank */
   function pageBank(p) {
-    var tabs = [['products', 'Produk', 'package'], ['characters', 'Character', 'user'], ['templates', 'Template', 'layout-template']];
     var counts = { products: data.library.products.length, characters: data.library.characters.length, templates: data.library.templates.length };
     var html = '<section class="card"><div class="card-head"><h2>Bank universal</h2><span class="pill">' + (counts.products + counts.characters + counts.templates) + ' entitas</span></div>';
     html += '<p class="muted">Character, produk, dan template dipakai bersama semua project. Entitas yang masih dipakai project lain tidak bisa dihapus.</p>';
-    html += '<div class="tabs bank-tabs" aria-label="Bagian bank">' + tabs.map(function (t) {
-      var on = ui.bankTab === t[0];
-      return '<button class="' + (on ? 'active' : '') + '" data-action="bank-tab" data-id="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + icon(t[2]) + t[1] + ' (' + counts[t[0]] + ')</button>';
-    }).join('') + '</div>';
     html += '</section>';
     if (ui.bankTab === 'characters') html += bankCharactersHtml(p);
     else if (ui.bankTab === 'templates') html += bankTemplatesHtml(p);
@@ -1260,6 +1292,7 @@
     'np-create': function (id, btn) { createProjectFromModal(btn.closest('.modal-layer')); },
     'pj-save': function (id, btn) { projectSave(btn.closest('.modal-layer')); },
     'pj-duplicate': function () { projectDuplicate(); },
+    'back-project': function () { navigate(ui.lastProjectPage || 'generator'); },
     'pj-delete': function () { projectDelete(); },
     'modal-close': function () { closeTopModal(); },
     'modal-scrim': function () { closeTopModal(); },
