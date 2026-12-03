@@ -4,7 +4,7 @@
 - **Sumber kritik:** `HANDOFF-AI.md` (Drive, folder privat VidPrompt, 2026-12-02) → 18 temuan + 6 kritik utama + 11 aturan kerja + DoD + 4 pertanyaan.
 - **Bukti:** `audit/anti-slop/audit-001-2026-12-02.md` (sebelum), `audit/anti-slop/audit-001-after-2026-12-02.md` (sebelum/sesudah), data mentah `audit/raw/baseline-2026-12-02.json` & `audit/raw/after-2026-12-02.json`, screenshot `audit/screenshots/{before,after}/`.
 - **Bukti putaran 3:** `audit/anti-slop/audit-002-design-2026-12-02.md`; data mentah `audit/raw/{design-contrast-design,design-contrast-app,fonts-fetch,fonts-verify,elevateos-extract}-2026-12-02.json`, `audit/raw/after-2026-12-02.json` (diperbarui), screenshot `audit/screenshots/after/` (diperbarui); `docs/DESIGN.md` = salinan `DESIGN.md` pemilik (Drive, draft-v1).
-- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**, dan **putaran 6: redesign Tuckii (RD-01…16, token v2 + font Sora/Caveat, 3 Des 2026)**, dan **rilis v1.2.0 (versionCode 7, 3 Des 2026)**.
+- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**, dan **putaran 6: redesign Tuckii (RD-01…16, token v2 + font Sora/Caveat, 3 Des 2026)**, dan **rilis v1.2.0 (versionCode 7, 3 Des 2026)**. **Putaran 7: sidebar panel terang + chip label referensi (RD-17/18, 3 Des 2026)**. **Putaran 8: ikon launcher logo baru (ICON-07, 3 Des 2026)**. **Putaran 9: perbaikan kunci gulir modal + lencana nomor (RD-19/20, 3 Des 2026)**. **Putaran 10: seluruh ikon Lucide diganti with-icons-brutal (RD-21, 3 Des 2026)**, **putaran 11: umpan balik pemilik (RD-22 tab stroke hitam + tombol hapus ikon, RD-23 ceklis brutal, 3 Des 2026)**, dan **rilis v1.2.1 (versionCode 8, 3 Des 2026)**.
 
 ## Legenda status
 
@@ -31,7 +31,7 @@ Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)*
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
 | TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
 | DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
-| RD — redesign Tuckii (putaran 6) | 16 | 13 | 1 | 1 | 1 |
+| RD — redesign Tuckii (putaran 6-12) | 24 | 21 | 1 | 1 | 1 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -286,6 +286,14 @@ Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPOR
 - ⏳ **RD-14** Mode gelap: token gelap Tuckii sudah ada di `:root` (`--gelap`, `--di-atas-gelap`, dst.). Keputusan pemilik 3 Des 2026: dikerjakan putaran berikutnya, setelah v1.2.0 masuk main.
 - ✅ **RD-15** Keputusan pemilik 3 Des 2026: JetBrains Mono **dipertahankan** khusus blok prompt. Subset file Caveat tidak jadi: file resmi dipertahankan karena subsetting melanggar nama terdaftar lisensi OFL.
 - 📝 **RD-16** Uji di perangkat Android nyata (WebView) untuk dropdown buatan, checkbox custom, dan metrik teks Sora. Belum tersedia perangkatnya di putaran ini.
+- ✅ **RD-17** Sidebar dirombak ke bahasa baru (putaran 7, umpan balik pemilik "sidebar masih pake yang lama"): panel terang `putih` bertepi tinta 2px, logo kuning bertepi keras, item aktif = kartu bertepi tinta + bayangan tekan, status simpan pakai titik sukses. Blok gelap dihapus dari tema terang.
+- ✅ **RD-19** Perbaikan: gulir latar ikut berjalan saat modal/drawer terbuka. Akar masalah: `overflow-x:hidden` di `<html>` membuat kunci `overflow:hidden` di body tidak mengunci viewport. Perbaikan: kunci ganda (`html` + `body` dengan `position:fixed` dan posisi gulir disimpan-dipulihkan), diuji Playwright untuk modal dan drawer.
+- ✅ **RD-20** Perbaikan: nomor lencana langkah terlalu ke kanan dan kecil. Diperbesar (lingkaran 42px, angka 28px font Caveat) dan dikompensasi bearing tulisan tangan agar optis center.
+- ✅ **RD-23** Umpan balik pemilik: ikon ceklis memakai neo-brutalism juga. Centang teks di dropdown buatan diganti ikon check paket; centang checkbox custom memakai ikon brutal yang sama (latar kuning saat tercentang).
+- ✅ **RD-22** Umpan balik pemilik (3 Des 2026): tab Generator/Riwayat dan sub-tab Bank diseragamkan memakai stroke hitam 2px (tanpa bayangan, sesuai permintaan "stroke hitam saja"); tombol hapus project menjadi ikon saja di kiri bawah modal (nama aksesibel `aria-label` dan dialog konfirmasi tetap ada).
+- ✅ **RD-21** Semua ikon Lucide diganti dengan paket **with-icons-brutal** (MIT, 1000 ikon, zip 2 MB milik pemilik; jalur EPS 250 MB tidak diperlukan lagi). 35 ikon dipilih (lihat `analisis/INVENTARIS-IKON.md`), dibuat `icons.js` baru, 8 SVG inline di `index.html` ikut diganti, 4 entri mati dibuang. Substitusi nama: `x` menjadi `x-circle`, `info` menjadi `info-circle`, `lock-open` memakai `unlock` (varian gembok jadi 2 ikon). Lisensi MIT disertakan di `www/licenses/with-icons-brutal.txt`, jejak kredit Lucide dibersihkan. Verifikasi: core 28/28, UI 147/147, a11y 60/60, screenshot `analisis/screenshots/vidprompt-ikon-brutal/`.
+- ✅ **ICON-07** Logo baru pemilik (`logo_icon_vidprompt_baru.eps`, CorelDRAW X7) dijadikan ikon launcher (3 Des 2026): konversi vektor serupa ICON-06 (IoU **99,64%**), latar limau `#B8FB00` sebagai `ic_launcher_background`, karakter warna asli sebagai foreground zona aman, plus `ic_launcher_monochrome`. Logo sidebar dan favicon web ikut memakai karakter baru. Bukti: `audit/icons/logo-baru-2026-12-03/`.
+- ✅ **RD-18** Chip status dan indikator mengikuti label referensi pemilik (gambar kartu panduan Tuckii): kapital 11px/800/0,06em, border 2px tinta, radius 6px, latar `chip-hijau`/`chip-kuning`/`chip-pink` (nilai `.guide-label` Tuckii). Aturan D6c test disesuaikan: teks isi tetap >= 13 px, label chip dijaga >= 11 px (aturan label DESIGN.md v2).
 
 Perubahan yang menyentuh test: asersi yang memegang token/font lama (D2d, D4, D4b, D6, D8, A14a, A14a2, A17e) diperbarui ke nilai v2; interaksi `selectOption` diganti klik dropdown buatan. Inti verifikasi tetap sama, hanya nilai acuannya yang mengikuti keputusan desain baru.
 

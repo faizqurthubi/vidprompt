@@ -69,6 +69,9 @@ Selain palet inti, Tuckii memakai set warna kedua untuk lencana nomor, titik kat
 | pastel pink | `#ffdce7` | latar gelembung kutipan |
 | pastel ungu | `#e6deff` | latar gelembung kutipan |
 | pastel hijau | `#d8f1de` | latar gelembung kutipan |
+| label kuning | `#ffe88d` | label chip (`.guide-label`) |
+| label hijau | `#c7e7cf` | label chip (`.guide-label`) |
+| label pink | `#ffc3d4` | label chip (`.guide-label`) |
 
 Aturan pemakaian di vidprompt:
 
@@ -102,7 +105,7 @@ Aturan hierarki yang terukur dari Tuckii (disesuaikan untuk layar aplikasi):
 | isi | 16px | 400 | normal | line-height 1,55 |
 | isi penekanan | 16px | 500-600 | normal | label form, tombol |
 | caption | 12-13px | 500 | normal | meta yang benar-benar perlu |
-| label kapital | 10-11px | 700 | 0,08em | uppercase, maksimal 2 kata |
+| label kapital | 11px (tag kecil 10px) | 800 | 0,06em | uppercase, untuk chip status dan indikator |
 | catatan tangan | 20-24px | 700 | normal | font Caveat |
 
 Aturan pemakaian font:
@@ -137,9 +140,9 @@ Radius ikut Tuckii persis. Semua sudut membulat, tidak ada sudut siku sama sekal
 | tombol toko, kartu kecil | 14px | `.store-button`, `.pile-card` di mobile |
 | kartu umum | 16px | `.pile-card`, `.faq-item`, `.faq-panel` di mobile |
 | kartu besar | 20px di mobile, 22px di desktop | `.step-card` |
-| chip dan status | 999px | pil status |
+| label chip dan tag | 6px | `.guide-label` Tuckii |
 
-Aturannya satu: radius bertambah mengikuti ukuran elemen, dari 10px untuk kontrol sampai 22px untuk kartu besar. Jangan membuat sudut 0px ala neo-brutalism klasik, dan jangan memakai angka di luar tabel ini.
+Aturannya satu: radius bertambah mengikuti ukuran elemen, dari 6px untuk label chip, 10px untuk kontrol, sampai 22px untuk kartu besar. Jangan membuat sudut 0px ala neo-brutalism klasik, dan jangan memakai angka di luar tabel ini.
 
 ## Hierarki: elemen mana yang boleh gaya tegas
 
@@ -151,6 +154,8 @@ Boleh memakai border 2px tinta plus bayangan keras:
 4. Status peringatan dan bahaya yang menuntut tindakan.
 
 Semua yang lain tetap tenang. Uji cepatnya: dalam satu layar, elemen konten bergaya tegas maksimal 4. Tombol ikon kecil dan baris aksi mengikuti bahasa tombol dan tidak dihitung.
+
+Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau tautan yang aktif memakai gaya kartu bertepi tinta plus bayangan tekan. Pada tema terang tidak ada blok gelap sama sekali; pasangan warna gelap hanya menunggu mode gelap.
 
 ## Tombol (palet baru)
 
@@ -189,6 +194,16 @@ Semua yang lain tetap tenang. Uji cepatnya: dalam satu layar, elemen konten berg
 - Ikon Lucide yang sudah ada, stroke 2px, 18px di tombol dan 20px mandiri.
 - Tidak ada animasi masuk saat scroll. Gerak hanya untuk umpan balik tekan, buka-tutup panel, dan toast.
 - Yang tidak diambil dari Tuckii: maskot, stiker miring, ilustrasi, foto, teks, dan logo. Karakter aplikasi datang dari tipografi Sora yang tebal, kontras tinta-kertas-kuning, dan ketegasan garis.
+- Logo dan ikon launcher memakai aset logo milik pemilik (`logo_icon_vidprompt_baru.eps`). Warna asetnya (limau `#B8FB00`, pink `#FD8CC2`, rose `#FB7497`) hanya untuk ikon, favicon, dan logo. Jangan dipakai sebagai warna antarmuka.
+
+## Label chip (status dan indikator)
+
+Gaya ini mengikuti label pada kartu panduan Tuckii, sesuai gambar referensi pemilik (3 Des 2026).
+
+- Bentuk: padding 3px 9px, border 2px `tinta`, radius 6px, teks kapital 11px bobot 800 letter-spacing 0,06em.
+- Latar bergantung makna: `chip-hijau` untuk status baik, `chip-kuning` untuk peringatan dan data contoh, `chip-pink` untuk informasi netral. Teks selalu `tinta`.
+- Chip hanya untuk label pendek. Bila isinya lebih dari 3 kata, pertimbangkan memindahkannya ke teks biasa.
+- `.tag` kecil di form memakai gaya yang sama dengan padding 2px 7px dan font 10px.
 
 ## Highlighter
 

@@ -195,7 +195,7 @@ const UNLABELED_FN = `function () {
       const pri = await ring('#btnGenerate'); ok('09b tombol utama: ring solid >= 2px dengan offset (terpisah dari tombol), >= 3:1 terhadap latar', pri.focused && pri.style === 'solid' && pri.width >= 2 && pri.vsWhite >= 3 && pri.vsParentBg >= 3, JSON.stringify(pri));
       const small = await ring('[data-action="product-new"]'); ok('09c tombol kecil: ring sama dengan tombol lain', small.focused && small.style === 'solid' && small.color === pri.color, JSON.stringify(small));
       await page.click('[data-action="open-drawer"]'); await sleep(300);
-      const side = await ring('.side-link[data-nav="backup"]'); ok('09d kontrol sidebar (latar night): ring on-night (#F6F4EF, token DESIGN.md) >= 3:1 terhadap latar sidebar', side.focused && side.style === 'solid' && side.width >= 2 && side.vsParentBg >= 3 && side.color === 'rgb(245, 242, 234)', JSON.stringify(side));
+      const side = await ring('.side-link[data-nav="backup"]'); ok('09d kontrol sidebar: ring tinta >= 3:1 terhadap latar sidebar terang', side.focused && side.style === 'solid' && side.width >= 2 && side.vsParentBg >= 3 && side.color === 'rgb(22, 23, 20)', JSON.stringify(side));
       await page.keyboard.press('Escape'); await sleep(300);
     });
     await step('T-18 Nama project panjang', async () => {

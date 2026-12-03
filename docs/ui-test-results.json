@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-03T04:10:16.279Z",
-  "passed": 146,
+  "ranAt": "2026-12-03T06:56:44.463Z",
+  "passed": 147,
   "failed": 0,
   "results": [
     {
@@ -536,7 +536,11 @@
       "status": "PASS"
     },
     {
-      "name": "D6c tidak ada teks < 13 px",
+      "name": "D6c tidak ada teks isi < 13 px (label chip memakai aturan label 10-11 px)",
+      "status": "PASS"
+    },
+    {
+      "name": "D6d label chip minimal 11 px",
       "status": "PASS"
     },
     {
@@ -552,11 +556,11 @@
       "status": "PASS"
     },
     {
-      "name": "D8 hanya sidebar yang berlatar night",
+      "name": "D8 sidebar putih dengan tepi tinta 2px",
       "status": "PASS"
     },
     {
-      "name": "D8b toast berlatar surface (bukan night)",
+      "name": "D8b toast berlatar putih (bukan blok gelap)",
       "status": "PASS"
     },
     {
