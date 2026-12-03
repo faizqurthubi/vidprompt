@@ -66,6 +66,9 @@ const UNLABELED_FN = `function () {
     page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     await page.addInitScript(() => { var orig = Element.prototype.scrollIntoView; window.__scrollBehaviors = []; Element.prototype.scrollIntoView = function (o) { window.__scrollBehaviors.push(o && o.behavior ? o.behavior : 'auto'); return orig.call(this, o); }; });
     await page.goto(BASE + '/index.html', { waitUntil: 'load' });
+    await page.waitForSelector('#pageTitle');
+    // perilaku baru: pertama buka = layar kosong; seed data contoh untuk pengujian fokus & aksesibilitas
+    await page.click('#page [data-action="backup-sample"]');
     await page.waitForSelector('#projectList li');
     return { ctx, page };
   }

@@ -291,8 +291,24 @@
     }).join('');
     var ss = $('#saveStatus'); if (ss) { ss.textContent = lastSaveText(); ss.className = 'save-status ' + (lastSave.ok === false ? 'bad' : ''); }
   }
+  function pageKosong() {
+    return '<div class="placeholder"><p>Belum ada project. Buat project baru untuk mulai menyusun prompt.</p>' +
+      '<div class="row-actions"><button class="btn primary big" data-action="new-project">' + icon('plus') + 'Project baru</button>' +
+      '<button class="btn" data-action="backup-sample">' + icon('package-plus') + 'Tambah data contoh</button></div></div>';
+  }
   function renderTopbar(p) {
     // Shell kontekstual: layar project (Generator/Riwayat) vs layar global (Bank/Backup).
+    if (!p) { // belum ada project: layar kosong, tanpa chrome project
+      $('#pageTitle').textContent = 'VidPrompt';
+      $('#pageTitle').removeAttribute('title');
+      $('#projectCode').hidden = true;
+      $('#sampleBanner').hidden = true;
+      $('#backBtn').hidden = true;
+      $('#moreBtn').hidden = true;
+      $('#tabBar').hidden = true;
+      $all('.side-link[data-nav]').forEach(function (b) { b.classList.remove('active'); b.removeAttribute('aria-current'); });
+      return;
+    }
     var global = ui.page === 'bank' || ui.page === 'backup';
     var judul = $('#pageTitle'), kode = $('#projectCode'), banner = $('#sampleBanner');
     if (global) {
@@ -343,7 +359,7 @@
     var p = activeProject();
     renderSidebar();
     renderTopbar(p);
-    $('#page').innerHTML = renderPage(p);
+    $('#page').innerHTML = p ? renderPage(p) : pageKosong();
     updateOnline();
     updateBackFlag();
   }
@@ -357,7 +373,7 @@
   }
   function navigate(page) {
     // navigasi lama (tab Character/Produk/Template) kini mengarah ke halaman Bank
-    if (page === 'character') { ui.bankTab = 'characters'; ui.charId = activeProject().characterId; page = 'bank'; }
+    if (page === 'character') { ui.bankTab = 'characters'; var ap = activeProject(); ui.charId = ap ? ap.characterId : null; page = 'bank'; }
     else if (page === 'products') { ui.bankTab = 'products'; page = 'bank'; }
     else if (page === 'templates') { ui.bankTab = 'templates'; page = 'bank'; }
     if (ui.page !== page) { ui.charEditing = false; ui.charDraft = null; }
@@ -373,22 +389,33 @@
   /* Tangani keyboard layar sentuh: keyboard mengambang di atas halaman, jadi lapisan modal
      harus diangkat setinggi keyboard. Ukuran diambil dari visualViewport lalu dipasang sebagai
      --keyboard-inset; CSS memakainya untuk modal dan toast. */
-  function perbaruiInsetKeyboard() {
+  function perbaruiViewportVisual() {
     var vv = window.visualViewport;
     if (!vv) return;
-    var tinggi = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-    document.documentElement.style.setProperty('--keyboard-inset', tinggi + 'px');
+    var top = Math.max(0, Math.round(vv.offsetTop));
+    var tinggi = Math.max(0, Math.round(vv.height));
+    var st = document.documentElement.style;
+    // lapisan modal diikat langsung ke viewport visual: otomatis tepat di atas keyboard,
+    // berapa pun tinggi keyboard sebenarnya dan apa pun perilaku browser
+    st.setProperty('--vv-top', top + 'px');
+    st.setProperty('--vv-height', tinggi + 'px');
+    st.setProperty('--keyboard-inset', Math.max(0, Math.round(window.innerHeight - tinggi - top)) + 'px');
   }
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', perbaruiInsetKeyboard);
-    window.visualViewport.addEventListener('scroll', perbaruiInsetKeyboard);
-    perbaruiInsetKeyboard();
+    window.visualViewport.addEventListener('resize', perbaruiViewportVisual);
+    window.visualViewport.addEventListener('scroll', perbaruiViewportVisual);
+    perbaruiViewportVisual();
   }
+  // ketuk di mana saja di luar kotak input menutup keyboard
+  document.addEventListener('pointerdown', function (e) {
+    var a = document.activeElement;
+    if (a && a.matches && a.matches('input, textarea') && !(e.target.closest && e.target.closest('input, textarea, label'))) a.blur();
+  });
   // bantu input yang sedang diedit tetap terlihat setelah keyboard terbuka
   document.addEventListener('focusin', function (e) {
     if (!e.target.matches || !e.target.matches('.modal input, .modal textarea')) return;
     setTimeout(function () {
-      try { e.target.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (_) {}
+      try { e.target.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } catch (_) {}
     }, 250);
   });
 
@@ -1226,6 +1253,7 @@
   }
   function addSample() {
     var sp = VP.addSampleData(data);
+    if (sp && sp.id) { data.activeProjectId = sp.id; ui.page = 'generator'; }
     ui.result = null; ui.charEditing = false; ui.charDraft = null;
     persist(); render();
     toast('Data contoh ditambahkan: 1 produk dan 1 character ke bank, serta project contoh “' + sp.name + '” (DATA CONTOH: periksa dan sesuaikan).');

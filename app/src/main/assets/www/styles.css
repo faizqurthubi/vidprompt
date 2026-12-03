@@ -72,6 +72,7 @@
   --sidebar-w: 288px;
 }
 * { box-sizing: border-box; }
+*, *::before, *::after { -webkit-tap-highlight-color: transparent; } /* hilangkan kilat biru saat disentuh; umpan balik lewat animasi tekan */
 html { -webkit-text-size-adjust: 100%; }
 /* overflow-x hanya di <html> (diteruskan ke viewport). Jangan diberi juga ke <body>:
    body akan menjadi scroll container sendiri dan position: sticky berhenti bekerja (temuan 06). */
@@ -361,15 +362,16 @@ input[type=file] { max-width: 100%; font-size: 14px; min-height: 44px; padding: 
 .tbl tr.bad td:last-child { color: var(--stempel); font-weight: 500; }
 
 /* --------------------------------------------------------------- modals */
-.modal-layer { position: fixed; inset: 0 0 var(--keyboard-inset, 0px) 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.modal-layer { position: fixed; left: 0; right: 0; top: var(--vv-top, 0); height: var(--vv-height, 100%); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
 .modal-layer .scrim { display: block; position: absolute; inset: 0; background: var(--scrim); }
 .modal {
-  position: relative; background: var(--putih); color: var(--tinta); width: 100%; max-width: 100%; max-height: 92%;
-  display: flex; flex-direction: column; border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: var(--shadow-hover);
+  position: relative; background: var(--putih); color: var(--tinta); width: calc(100% - 16px); max-width: 100%; max-height: 92%;
+  margin: 0 8px max(12px, env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; border-radius: var(--radius-card); box-shadow: var(--shadow-hover);
 }
 @media (min-width: 640px) {
   .modal-layer { align-items: center; padding: 24px; }
-  .modal { border-radius: var(--radius-card); max-width: 560px; max-height: 90dvh; }
+  .modal { border-radius: var(--radius-card); max-width: 560px; max-height: 90dvh; margin: 0; width: 100%; }
   .modal.lg { max-width: 860px; }
 }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-bottom: 1px solid var(--garis); }

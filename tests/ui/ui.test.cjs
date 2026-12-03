@@ -57,7 +57,7 @@ const NL = String.fromCharCode(10);
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     await page.goto(BASE + '/index.html', { waitUntil: 'load' });
-    await page.waitForSelector('#projectList li');
+    await page.waitForSelector('#pageTitle');
     return { ctx, page };
   }
   const data = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.__vidprompt.getData())));
@@ -81,6 +81,10 @@ const NL = String.fromCharCode(10);
     }
     await sleep(60);
   }
+  async function siapkanContoh(page) {
+    // perilaku baru: pertama buka adalah layar kosong; data contoh di-seed secara sadar untuk pengujian
+    if (await page.isVisible('#page [data-action="backup-sample"]')) { await page.click('#page [data-action="backup-sample"]'); await sleep(350); }
+  }
   const ROUTES = ['generator', 'products', 'characters', 'templates', 'history', 'backup'];
 
   /* =========================================== A. HP (360×740) ============ */
@@ -88,7 +92,11 @@ const NL = String.fromCharCode(10);
 == A. Layout & alur di layar HP (360×740) ==');
   {
     const { ctx, page } = await newPage({ width: 360, height: 740 });
-    await step('A1 Muat awal: project contoh, banner DATA CONTOH, sidebar tersembunyi', async () => {
+    await step('A1 Muat awal: layar kosong dulu (tanpa project), data contoh bersifat pilihan', async () => {
+      ok('A1a0 layar kosong: judul VidPrompt, tanpa tab, tombol Project baru & data contoh',
+        (await page.textContent('#pageTitle')) === 'VidPrompt' && (await page.locator('#tabBar button').count()) === 0 &&
+        (await page.locator('#moreBtn').isVisible()) === false && await page.isVisible('#page [data-action="new-project"]') && await page.isVisible('#page [data-action="backup-sample"]'));
+      await page.click('[data-action="backup-sample"]'); await sleep(400);
       ok('A1a nama project contoh tampil', (await page.textContent('#pageTitle')) === 'Contoh Video Produk');
       ok('A1b banner DATA CONTOH tampil', await page.isVisible('#sampleBanner'));
       const sidebarBox = await page.locator('#sidebar').boundingBox();
@@ -396,6 +404,7 @@ const NL = String.fromCharCode(10);
 == A\'. Migrasi data lama (skema v1) ke bank universal ==');
   {
     const { ctx, page } = await newPage({ width: 1280, height: 900 });
+    await siapkanContoh(page);
     await step('A17 Data v1 di storage dimigrasikan otomatis: ringkasan sekali, bank terisi, salinan data lama disimpan', async () => {
       await page.evaluate(() => {
         const VP = window.VP;
@@ -441,6 +450,7 @@ const NL = String.fromCharCode(10);
 == B. Layout desktop/tablet (1280×800) ==');
   {
     const { ctx, page } = await newPage({ width: 1280, height: 800 });
+    await siapkanContoh(page);
     await step('B1 Sidebar kiri tampil berisi daftar project; project aktif jelas', async () => {
       const sb = await page.locator('#sidebar').boundingBox();
       ok('B1a sidebar terlihat di kiri', sb && sb.x === 0 && sb.width >= 240);
@@ -490,6 +500,7 @@ const NL = String.fromCharCode(10);
 == C. Layout tablet (820×1180) ==');
   {
     const { ctx, page } = await newPage({ width: 820, height: 1180 });
+    await siapkanContoh(page);
     await step('C1 Tablet: drawer via tombol menu, tanpa overflow', async () => {
       ok('C1a tombol menu tampil (sidebar jadi drawer)', await page.isVisible('[data-action="open-drawer"]'));
       for (const nav of ROUTES) {
@@ -508,6 +519,7 @@ const NL = String.fromCharCode(10);
 == D. Aturan DESIGN.md: satu primary per layar, tanpa pil aksi, font bundel, token, tile ==');
   {
     const { ctx, page } = await newPage({ width: 1440, height: 900 });
+    await siapkanContoh(page);
     await step('D1 Maksimal satu tombol primary per layar (termasuk sidebar)', async () => {
       for (const nav of ROUTES) {
         await goNav(page, nav);
