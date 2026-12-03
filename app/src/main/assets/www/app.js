@@ -407,10 +407,12 @@
     perbaruiViewportVisual();
   }
   // ketuk di mana saja di luar kotak input menutup keyboard
+  var pointerMulaiDiModal = false;
   document.addEventListener('pointerdown', function (e) {
+    pointerMulaiDiModal = !!(e.target.closest && e.target.closest('.modal'));
     var a = document.activeElement;
     if (a && a.matches && a.matches('input, textarea') && !(e.target.closest && e.target.closest('input, textarea, label'))) a.blur();
-  });
+  }, true);
   // bantu input yang sedang diedit tetap terlihat setelah keyboard terbuka
   document.addEventListener('focusin', function (e) {
     if (!e.target.matches || !e.target.matches('.modal input, .modal textarea')) return;
@@ -1345,7 +1347,10 @@
     'back-project': function () { navigate(ui.lastProjectPage || 'generator'); },
     'pj-delete': function () { projectDelete(); },
     'modal-close': function () { closeTopModal(); },
-    'modal-scrim': function () { closeTopModal(); },
+    'modal-scrim': function () {
+      if (pointerMulaiDiModal) { pointerMulaiDiModal = false; return; } // ketukan di dalam modal: hanya menutup keyboard
+      closeTopModal();
+    },
     'generate': function () { generate(); },
     'copy-full': function () { copyResult(ui.result, 'full'); },
     'copy-content': function () { copyResult(ui.result, 'content'); },
