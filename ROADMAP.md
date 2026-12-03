@@ -31,7 +31,7 @@ Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)*
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
 | TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
 | DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
-| RD — redesign Tuckii (putaran 6-10) | 22 | 19 | 1 | 1 | 1 |
+| RD — redesign Tuckii (putaran 6-11) | 23 | 20 | 1 | 1 | 1 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -289,6 +289,7 @@ Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPOR
 - ✅ **RD-17** Sidebar dirombak ke bahasa baru (putaran 7, umpan balik pemilik "sidebar masih pake yang lama"): panel terang `putih` bertepi tinta 2px, logo kuning bertepi keras, item aktif = kartu bertepi tinta + bayangan tekan, status simpan pakai titik sukses. Blok gelap dihapus dari tema terang.
 - ✅ **RD-19** Perbaikan: gulir latar ikut berjalan saat modal/drawer terbuka. Akar masalah: `overflow-x:hidden` di `<html>` membuat kunci `overflow:hidden` di body tidak mengunci viewport. Perbaikan: kunci ganda (`html` + `body` dengan `position:fixed` dan posisi gulir disimpan-dipulihkan), diuji Playwright untuk modal dan drawer.
 - ✅ **RD-20** Perbaikan: nomor lencana langkah terlalu ke kanan dan kecil. Diperbesar (lingkaran 42px, angka 28px font Caveat) dan dikompensasi bearing tulisan tangan agar optis center.
+- ✅ **RD-22** Umpan balik pemilik (3 Des 2026): tab Generator/Riwayat dan sub-tab Bank diseragamkan memakai stroke hitam 2px (tanpa bayangan, sesuai permintaan "stroke hitam saja"); tombol hapus project menjadi ikon saja di kiri bawah modal (nama aksesibel `aria-label` dan dialog konfirmasi tetap ada).
 - ✅ **RD-21** Semua ikon Lucide diganti dengan paket **with-icons-brutal** (MIT, 1000 ikon, zip 2 MB milik pemilik; jalur EPS 250 MB tidak diperlukan lagi). 35 ikon dipilih (lihat `analisis/INVENTARIS-IKON.md`), dibuat `icons.js` baru, 8 SVG inline di `index.html` ikut diganti, 4 entri mati dibuang. Substitusi nama: `x` menjadi `x-circle`, `info` menjadi `info-circle`, `lock-open` memakai `unlock` (varian gembok jadi 2 ikon). Lisensi MIT disertakan di `www/licenses/with-icons-brutal.txt`, jejak kredit Lucide dibersihkan. Verifikasi: core 28/28, UI 147/147, a11y 60/60, screenshot `analisis/screenshots/vidprompt-ikon-brutal/`.
 - ✅ **ICON-07** Logo baru pemilik (`logo_icon_vidprompt_baru.eps`, CorelDRAW X7) dijadikan ikon launcher (3 Des 2026): konversi vektor serupa ICON-06 (IoU **99,64%**), latar limau `#B8FB00` sebagai `ic_launcher_background`, karakter warna asli sebagai foreground zona aman, plus `ic_launcher_monochrome`. Logo sidebar dan favicon web ikut memakai karakter baru. Bukti: `audit/icons/logo-baru-2026-12-03/`.
 - ✅ **RD-18** Chip status dan indikator mengikuti label referensi pemilik (gambar kartu panduan Tuckii): kapital 11px/800/0,06em, border 2px tinta, radius 6px, latar `chip-hijau`/`chip-kuning`/`chip-pink` (nilai `.guide-label` Tuckii). Aturan D6c test disesuaikan: teks isi tetap >= 13 px, label chip dijaga >= 11 px (aturan label DESIGN.md v2).

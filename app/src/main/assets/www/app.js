@@ -1206,7 +1206,7 @@
       body: '<div class="form"><label class="field"><span>Nama project</span><input id="pjName" value="' + esc(p.name) + '"></label><label class="field"><span>Kode project</span><input id="pjCode" value="' + esc(p.code) + '"></label>' +
         (p.isSample ? '<div class="status warn">Project ini berisi <b>DATA CONTOH</b>: periksa dan sesuaikan sebelum digunakan. Anda dapat mengubah atau menghapusnya.</div>' : '') +
         '<ul class="kv small"><li><span>Produk</span> ' + esc(prod ? prod.name : 'Belum dipilih') + '</li><li><span>Character</span> ' + esc(ch ? charName(ch) : 'Belum dipilih') + '</li><li><span>Template</span> ' + esc(t ? t.name : 'Belum dipilih') + '</li><li><span>Riwayat</span> ' + p.history.length + '</li><li><span>ID project</span> <code>' + esc(p.id) + '</code></li></ul></div>',
-      footer: '<button class="btn danger ghost" data-action="pj-delete">' + icon('trash-2') + 'Hapus project…</button><button class="btn" data-action="pj-duplicate">' + icon('copy') + 'Duplikat</button><button class="btn primary" data-action="pj-save">' + icon('save') + 'Simpan</button>'
+      footer: '<button class="btn icon-only ghost danger kiri" data-action="pj-delete" aria-label="Hapus project" title="Hapus project">' + icon('trash-2') + '</button><button class="btn" data-action="pj-duplicate">' + icon('copy') + 'Duplikat</button><button class="btn primary" data-action="pj-save">' + icon('save') + 'Simpan</button>'
     });
   }
   function projectSave(el) {
