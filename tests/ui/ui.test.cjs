@@ -57,7 +57,7 @@ const NL = String.fromCharCode(10);
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     await page.goto(BASE + '/index.html', { waitUntil: 'load' });
-    await page.waitForSelector('#projectList li');
+    await page.waitForSelector('#pageTitle');
     return { ctx, page };
   }
   const data = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.__vidprompt.getData())));
@@ -74,8 +74,19 @@ const NL = String.fromCharCode(10);
   async function goNav(page, nav) {
     if (nav === 'backup' || nav === 'bank') await openSide(page, nav);
     else if (nav === 'products' || nav === 'characters' || nav === 'templates') { await openSide(page, 'bank'); await sleep(60); await page.click(`.bank-tabs [data-id="${nav}"]`); }
-    else await page.click(`.tabs [data-nav="${nav}"]`);
+    else {
+      // model navigasi baru: tab project hanya di layar project; dari layar global lewat tombol kembali
+      if (!(await page.isVisible(`.tabs [data-nav="${nav}"]`))) { await page.click('#backBtn'); await sleep(120); }
+      await page.click(`.tabs [data-nav="${nav}"]`);
+    }
     await sleep(60);
+  }
+  async function siapkanContoh(page) {
+    // aplikasi selalu membuka halaman awal; project dibuka dari sidebar
+    if (await page.isVisible('#page [data-action="new-project"]')) {
+      await page.evaluate(() => document.querySelector('#projectList .proj-item').click());
+      await sleep(450);
+    }
   }
   const ROUTES = ['generator', 'products', 'characters', 'templates', 'history', 'backup'];
 
@@ -84,8 +95,16 @@ const NL = String.fromCharCode(10);
 == A. Layout & alur di layar HP (360×740) ==');
   {
     const { ctx, page } = await newPage({ width: 360, height: 740 });
-    await step('A1 Muat awal: project contoh, banner DATA CONTOH, sidebar tersembunyi', async () => {
-      ok('A1a nama project contoh tampil', (await page.textContent('#projectName')) === 'Contoh Video Produk');
+    await step('A1 Muat awal: halaman awal +Project baru; project contoh tetap di sidebar', async () => {
+      ok('A1a0 halaman awal: judul VidPrompt, tanpa tab, tanpa gerigi, hanya tombol Project baru',
+        (await page.textContent('#pageTitle')) === 'VidPrompt' && (await page.locator('#tabBar button').count()) === 0 &&
+        (await page.locator('#moreBtn').isVisible()) === false && await page.isVisible('#page [data-action="new-project"]') &&
+        (await page.locator('#page [data-action="backup-sample"]').count()) === 0);
+      await page.click('[data-action="open-drawer"]'); await sleep(350);
+      ok('A1a0b project contoh tidak disembunyikan: terdaftar di sidebar',
+        (await page.locator('#projectList .proj-item').count()) >= 1 && /Contoh Video Produk/.test(await page.textContent('#projectList')));
+      await page.click('#projectList .proj-item'); await sleep(450);
+      ok('A1a nama project contoh tampil setelah dibuka dari sidebar', (await page.textContent('#pageTitle')) === 'Contoh Video Produk');
       ok('A1b banner DATA CONTOH tampil', await page.isVisible('#sampleBanner'));
       const sidebarBox = await page.locator('#sidebar').boundingBox();
       ok('A1c sidebar di luar layar (drawer) pada HP', sidebarBox && sidebarBox.x + sidebarBox.width <= 1);
@@ -112,7 +131,7 @@ const NL = String.fromCharCode(10);
       ok('A3c drawer tertutup setelah scrim', !(await page.evaluate(() => document.body.classList.contains('drawer-open'))));
     });
     await step('A4 Generator: Buat Prompt dari data contoh (Template A)', async () => {
-      await page.click('.tabs [data-nav="generator"]');
+      await goNav(page, 'generator');
       ok('A4a tombol Buat Prompt aktif', await page.isEnabled('#btnGenerate'));
       ok('A4a2 tiga dropdown bank: character, produk, template', (await page.locator('[data-gen-character]').count()) === 1 && (await page.locator('[data-gen-product]').count()) === 1 && (await page.locator('[data-gen-template]').locator('xpath=..').locator('li[role="option"]').count()) === 5);
       await page.click('#btnGenerate');
@@ -177,11 +196,11 @@ const NL = String.fromCharCode(10);
       ok('A6j field kosong ditolak (tetap mode edit, toast error)', (await page.locator('[data-char]').count()) === 13 && (await page.textContent('.toast:last-child')).includes('belum lengkap'));
       await page.click('[data-action="char-cancel"]');
       // ubah character terlihat di Generator (dropdown memakai nama baru)
-      await page.click('.tabs [data-nav="generator"]'); await sleep(80);
+      await goNav(page, 'generator'); await sleep(80);
       ok('A6k nama character baru muncul di dropdown Generator', (await page.locator('[data-gen-character]').locator('xpath=..').locator('.cselect-value').textContent()) === 'Raka Contoh (contoh)');
     });
     await step('A7 Template C (Video Bagian 1) memblokir tanpa storyboard, lalu lolos setelah diisi', async () => {
-      await page.click('.tabs [data-nav="generator"]');
+      await goNav(page, 'generator');
       await pilihDropdown(page, 'data-gen-template', 'Prompt Video Bagian 1');
       await sleep(100);
       ok('A7a Buat Prompt dinonaktifkan tanpa storyboard', !(await page.isEnabled('#btnGenerate')));
@@ -251,7 +270,7 @@ const NL = String.fromCharCode(10);
       const card = page.locator('.item-card', { hasText: 'Template Uji Kosong' });
       await card.locator('[data-action="template-activate"]').click();
       await sleep(100);
-      await page.click('.tabs [data-nav="generator"]');
+      await goNav(page, 'generator');
       ok('A11a template tanpa instruksi tetap bisa dipakai', await page.isEnabled('#btnGenerate'));
       await page.click('#btnGenerate');
       await page.waitForSelector('#promptPre');
@@ -269,7 +288,7 @@ const NL = String.fromCharCode(10);
       ok('A11d "Pulihkan bawaan" mengembalikan 5 template bawaan ke bank (total 6)', (await data(page)).library.templates.length === 6 && /5 template bawaan dipulihkan/.test(await page.textContent('.toast:last-child')));
     });
     await step('A12 Riwayat: snapshot tidak berubah setelah character/produk diubah; bisa dibuka & disalin', async () => {
-      await page.click('.tabs [data-nav="history"]');
+      await goNav(page, 'history');
       const card = page.locator('.cards .item-card', { hasText: 'Celana Jogger Baho' }).filter({ hasText: 'Storyboard Video Produk' }).first();
       const first = await card.textContent();
       ok('A12a riwayat menampilkan produk, template, waktu, badge DATA CONTOH', /Celana Jogger Baho/.test(first) && /Storyboard Video Produk/.test(first) && /DATA CONTOH/.test(first), first);
@@ -392,6 +411,7 @@ const NL = String.fromCharCode(10);
 == A\'. Migrasi data lama (skema v1) ke bank universal ==');
   {
     const { ctx, page } = await newPage({ width: 1280, height: 900 });
+    await siapkanContoh(page);
     await step('A17 Data v1 di storage dimigrasikan otomatis: ringkasan sekali, bank terisi, salinan data lama disimpan', async () => {
       await page.evaluate(() => {
         const VP = window.VP;
@@ -437,6 +457,7 @@ const NL = String.fromCharCode(10);
 == B. Layout desktop/tablet (1280×800) ==');
   {
     const { ctx, page } = await newPage({ width: 1280, height: 800 });
+    await siapkanContoh(page);
     await step('B1 Sidebar kiri tampil berisi daftar project; project aktif jelas', async () => {
       const sb = await page.locator('#sidebar').boundingBox();
       ok('B1a sidebar terlihat di kiri', sb && sb.x === 0 && sb.width >= 240);
@@ -453,7 +474,7 @@ const NL = String.fromCharCode(10);
       }
     });
     await step('B3 Generator dua kolom di desktop & hasil prompt tetap terbaca', async () => {
-      await page.click('.tabs [data-nav="generator"]');
+      await goNav(page, 'generator');
       const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.gen-grid')).gridTemplateColumns.split(' ').length);
       ok('B3a grid dua kolom', cols === 2, 'kolom=' + cols);
       await page.click('#btnGenerate');
@@ -486,6 +507,7 @@ const NL = String.fromCharCode(10);
 == C. Layout tablet (820×1180) ==');
   {
     const { ctx, page } = await newPage({ width: 820, height: 1180 });
+    await siapkanContoh(page);
     await step('C1 Tablet: drawer via tombol menu, tanpa overflow', async () => {
       ok('C1a tombol menu tampil (sidebar jadi drawer)', await page.isVisible('[data-action="open-drawer"]'));
       for (const nav of ROUTES) {
@@ -504,6 +526,7 @@ const NL = String.fromCharCode(10);
 == D. Aturan DESIGN.md: satu primary per layar, tanpa pil aksi, font bundel, token, tile ==');
   {
     const { ctx, page } = await newPage({ width: 1440, height: 900 });
+    await siapkanContoh(page);
     await step('D1 Maksimal satu tombol primary per layar (termasuk sidebar)', async () => {
       for (const nav of ROUTES) {
         await goNav(page, nav);
@@ -548,7 +571,7 @@ const NL = String.fromCharCode(10);
       ok('D5c tidak ada em dash (—) di antarmuka; strip memakai en dash', !txt.includes('\u2014'));
     });
     await step('D6 Token & skala: variabel :root = DESIGN.md, konten maks 1120 px, baris maks 70ch, ukuran font >= 13 px', async () => {
-      const t = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); const g = n => cs.getPropertyValue(n).trim(); return { canvas: g('--kertas'), surface: g('--putih'), ink: g('--tinta'), accent: g('--kuning'), night: g('--gelap'), page: getComputedStyle(document.querySelector('.page')).maxWidth, p: getComputedStyle(document.querySelector('.card p') || document.body).maxWidth, h1: getComputedStyle(document.querySelector('#projectName')).fontSize, h1w: getComputedStyle(document.querySelector('#projectName')).fontWeight }; });
+      const t = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); const g = n => cs.getPropertyValue(n).trim(); return { canvas: g('--kertas'), surface: g('--putih'), ink: g('--tinta'), accent: g('--kuning'), night: g('--gelap'), page: getComputedStyle(document.querySelector('.page')).maxWidth, p: getComputedStyle(document.querySelector('.card p') || document.body).maxWidth, h1: getComputedStyle(document.querySelector('#pageTitle')).fontSize, h1w: getComputedStyle(document.querySelector('#pageTitle')).fontWeight }; });
       ok('D6 token :root sama dengan DESIGN.md', t.canvas === '#FFFBF1' && t.surface === '#FFFFFF' && t.ink === '#161714' && t.accent === '#FFD166' && t.night === '#161714', JSON.stringify(t));
       ok('D6b konten maks 1120 px; paragraf <= 70ch; h1 topbar 16 px/700', t.page === '1120px' && parseFloat(t.p) < 760 && t.h1 === '16px' && t.h1w === '700', JSON.stringify(t));
       const small = await page.evaluate(() => { const out = {}; document.querySelectorAll('#page *, .topbar *, .sidebar *').forEach(el => { if (el.matches('.pill, .tag')) return; if (!el.childNodes.length) return; const has = Array.prototype.some.call(el.childNodes, n => n.nodeType === 3 && n.textContent.trim()); if (!has) return; const cs = getComputedStyle(el); if (cs.display === 'none') return; const s = parseFloat(cs.fontSize); if (s < 13) out[s + 'px ' + el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0]] = 1; }); return Object.keys(out); });

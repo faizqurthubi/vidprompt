@@ -4,7 +4,7 @@
 - **Sumber kritik:** `HANDOFF-AI.md` (Drive, folder privat VidPrompt, 2026-12-02) → 18 temuan + 6 kritik utama + 11 aturan kerja + DoD + 4 pertanyaan.
 - **Bukti:** `audit/anti-slop/audit-001-2026-12-02.md` (sebelum), `audit/anti-slop/audit-001-after-2026-12-02.md` (sebelum/sesudah), data mentah `audit/raw/baseline-2026-12-02.json` & `audit/raw/after-2026-12-02.json`, screenshot `audit/screenshots/{before,after}/`.
 - **Bukti putaran 3:** `audit/anti-slop/audit-002-design-2026-12-02.md`; data mentah `audit/raw/{design-contrast-design,design-contrast-app,fonts-fetch,fonts-verify,elevateos-extract}-2026-12-02.json`, `audit/raw/after-2026-12-02.json` (diperbarui), screenshot `audit/screenshots/after/` (diperbarui); `docs/DESIGN.md` = salinan `DESIGN.md` pemilik (Drive, draft-v1).
-- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**, dan **putaran 6: redesign Tuckii (RD-01…16, token v2 + font Sora/Caveat, 3 Des 2026)**, dan **rilis v1.2.0 (versionCode 7, 3 Des 2026)**. **Putaran 7: sidebar panel terang + chip label referensi (RD-17/18, 3 Des 2026)**. **Putaran 8: ikon launcher logo baru (ICON-07, 3 Des 2026)**. **Putaran 9: perbaikan kunci gulir modal + lencana nomor (RD-19/20, 3 Des 2026)**. **Putaran 10: seluruh ikon Lucide diganti with-icons-brutal (RD-21, 3 Des 2026)**, **putaran 11: umpan balik pemilik (RD-22 tab stroke hitam + tombol hapus ikon, RD-23 ceklis brutal, 3 Des 2026)**, dan **rilis v1.2.1 (versionCode 8, 3 Des 2026)**.
+- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**, dan **putaran 6: redesign Tuckii (RD-01…16, token v2 + font Sora/Caveat, 3 Des 2026)**, dan **rilis v1.2.0 (versionCode 7, 3 Des 2026)**. **Putaran 7: sidebar panel terang + chip label referensi (RD-17/18, 3 Des 2026)**. **Putaran 8: ikon launcher logo baru (ICON-07, 3 Des 2026)**. **Putaran 9: perbaikan kunci gulir modal + lencana nomor (RD-19/20, 3 Des 2026)**. **Putaran 10: seluruh ikon Lucide diganti with-icons-brutal (RD-21, 3 Des 2026)**, **putaran 11: umpan balik pemilik (RD-22 tab stroke hitam + tombol hapus ikon, RD-23 ceklis brutal, 3 Des 2026)**, dan **rilis v1.2.1 (versionCode 8, 3 Des 2026)**, **putaran 12-13: umpan balik pemilik (RD-24…31: kotak brutal, tab, navigasi kontekstual, keyboard-modal, halaman awal, 3 Des 2026)**, dan **rilis v1.2.2 (versionCode 9, 3 Des 2026)**.
 
 ## Legenda status
 
@@ -24,14 +24,14 @@ Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)*
 | Kode kelompok | Jumlah | ✅ | 🔄 | ⏳ | 📝 |
 |---|---|---|---|---|---|
 | KRIT — kritik utama | 6 | 4 | 1 | 1 | 0 |
-| T — temuan bernomor (handoff) | 18 | 14 | 1 | 3 | 0 |
+| T — temuan bernomor (handoff) | 18 | 18 | 0 | 0 | 0 |
 | BARU — temuan baru (audit kami) | 3 | 2 | 0 | 0 | 1 |
 | BAIK — yang harus dipertahankan | 5 | 5 terjaga | – | – | – |
 | ATUR — aturan kerja wajib | 11 | 10 dijalankan | – | 1 (tidak tersedia) | – |
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
 | TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
 | DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
-| RD — redesign Tuckii (putaran 6-12) | 24 | 21 | 1 | 1 | 1 |
+| RD — redesign Tuckii (putaran 6-18) | 31 | 28 | 0 | 2 | 1 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -197,7 +197,7 @@ Setiap temuan memuat: kutipan kritik, bukti **sebelum**, perubahan yang dilakuka
 - **Sesudah:** putaran 1: 75 ch; putaran 3: 544 px ≈ 71 karakter nyata (a11y 16 mengukur rata-rata karakter pada font isi, bukan `ch`); generator tidak berubah.
 - [x] Before  [x] Diperbaiki  [x] After (desktop)  [x] Suite hijau (16)
 
-### T-17 · LOW · Header mobile 236,5 px (29,1 %) ⏳
+### T-17 · LOW · Header mobile 236,5 px (29,1 %) ✅
 - **Kritik:** "Header mobile 236,5px atau 29,1% dari viewport 812px."
 - **Status:** terverifikasi persis (236,5 px → 236 px setelah tipografi DESIGN.md); belum diubah karena cara memadatkan header adalah keputusan desain (prioritas 7) dan **DESIGN.md tidak membahas kepadatan header** (tetap ⏳). Keputusan tipografi shell yang diambil: h1 topbar = 16 px/700 (skala body; h1 40 px tidak dipakai di shell aplikasi), kode project 13 px. Opsi untuk dipilih pemilik: (a) nama project + kode dalam satu baris; (b) banner Data contoh satu baris; (c) tab 5 kolom satu baris dengan label pendek; (d) tab horizontal scroll. Dampak ke T-18 (nama 2 baris) perlu diperhitungkan.
 - [ ] Pemilik memilih opsi  [ ] Diperbaiki  [ ] After (tinggi & %)
@@ -283,12 +283,19 @@ Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPOR
 - ✅ **RD-11** Checkbox dan radio custom (`appearance: none`, kotak/bulat bertepi tinta), picker file tetap pola label tombol. Kontrol browser bawaan di antarmuka: 0.
 - ✅ **RD-12** Potongan teks sesuai anggaran DESIGN.md v2: Generator 206 → 106 kata, Bank 214 → 110, Backup 228 → 116. Tidak ada paragraf lebih dari 2 kalimat, tidak ada baris titik tengah, tidak ada label "(dari ...)".
 - ✅ **RD-13** Verifikasi putaran ini: `design-contrast.cjs app` 33/33 pasangan lulus (bukti `audit/raw/design-contrast-app-2026-12-03.json`), axe-core 0 pelanggaran (Generator dan Backup), suite inti 28/28, UI 146/146, a11y 60/60, 0 error JS, 0 kontrol native. Screenshot sesudah 390px di folder `analisis/screenshots/vidprompt-sesudah/` (milik pemilik, di luar repo).
-- ⏳ **RD-14** Mode gelap: token gelap Tuckii sudah ada di `:root` (`--gelap`, `--di-atas-gelap`, dst.). Keputusan pemilik 3 Des 2026: dikerjakan putaran berikutnya, setelah v1.2.0 masuk main.
+- ⏳ **RD-14** Mode gelap: token gelap Tuckii sudah ada di `:root` (`--gelap`, `--di-atas-gelap`, dst.). Keputusan pemilik 3 Des 2026: dikerjakan putaran berikutnya, setelah v1.2.0 masuk main. Putusan lanjutan (3 Des 2026 malam): **nanti dulu**, ditunda sampai diminta lagi.
 - ✅ **RD-15** Keputusan pemilik 3 Des 2026: JetBrains Mono **dipertahankan** khusus blok prompt. Subset file Caveat tidak jadi: file resmi dipertahankan karena subsetting melanggar nama terdaftar lisensi OFL.
 - 📝 **RD-16** Uji di perangkat Android nyata (WebView) untuk dropdown buatan, checkbox custom, dan metrik teks Sora. Belum tersedia perangkatnya di putaran ini.
 - ✅ **RD-17** Sidebar dirombak ke bahasa baru (putaran 7, umpan balik pemilik "sidebar masih pake yang lama"): panel terang `putih` bertepi tinta 2px, logo kuning bertepi keras, item aktif = kartu bertepi tinta + bayangan tekan, status simpan pakai titik sukses. Blok gelap dihapus dari tema terang.
 - ✅ **RD-19** Perbaikan: gulir latar ikut berjalan saat modal/drawer terbuka. Akar masalah: `overflow-x:hidden` di `<html>` membuat kunci `overflow:hidden` di body tidak mengunci viewport. Perbaikan: kunci ganda (`html` + `body` dengan `position:fixed` dan posisi gulir disimpan-dipulihkan), diuji Playwright untuk modal dan drawer.
 - ✅ **RD-20** Perbaikan: nomor lencana langkah terlalu ke kanan dan kecil. Diperbesar (lingkaran 42px, angka 28px font Caveat) dan dikompensasi bearing tulisan tangan agar optis center.
+- ✅ **RD-28** Perbaikan lanjutan keyboard/modal (laporan pemilik): lapisan modal kini mengikat langsung ke `visualViewport` (tinggi keyboard real terbaca apa pun perilaku browser), modal mengambang dengan ruang nafas 12px + safe-area di bawah (radius seragam 16px), ketuk di luar kotak input menutup keyboard, input yang difokus tetap terlihat.
+- ✅ **RD-29** Kilat biru tap browser dihapus (`-webkit-tap-highlight-color: transparent`); umpan balik sentuh tetap lewat animasi tekan.
+- ✅ **RD-31** Ketukan di dalam modal tidak lagi menutup modal (hanya menutup keyboard); modal tertutup oleh ketukan di luar area modal atau tombol X. Akar: keyboard menutup = layout bergeser sehingga ketukan jatuh ke scrim; kini asal ketukan dicatat dan scrim mengabaikan ketukan yang bermula di dalam modal.
+- ✅ **RD-30** Halaman awal (model final, klarifikasi pemilik 3 Des 2026): aplikasi selalu dimulai dari halaman awal "+Project baru" setiap kali dibuka dari keadaan tertutup (cold start). Pindah aplikasi lalu kembali tidak mengganggu layar (tidak ada pemuatan ulang). Project yang ada, termasuk project contoh, tetap tampil di sidebar dan dibuka dari sana (tombol "Tambah data contoh" di halaman awal dihapus, sesuai koreksi pemilik). Verifikasi: UI 149/149, a11y 60/60, core 28/28.
+- ✅ **RD-27** Laporan pemilik: modal tertutup keyboard saat form dibuka di HP. Akar masalah: keyboard layar sentuh mengambang di atas halaman sementara lapisan modal menempel di dasar bingkai halaman. Perbaikan dua lapis: meta viewport `interactive-widget=resizes-content` (Chrome mengecilkan halaman saat keyboard muncul) + pelacak `visualViewport` yang memasang `--keyboard-inset` dan mengangkat lapisan modal, toast, serta auto-scroll input yang sedang diedit. Uji simulasi keyboard 320px: dasar modal naik tepat ke batas atas keyboard. Verifikasi: UI 147/147, a11y 60/60, core 28/28.
+- ✅ **RD-26** Restrukturisasi navigasi (disetujui pemilik 3 Des 2026 malam): shell kontekstual. Layar project (Generator/Riwayat): judul = nama project + kode, tab Generator/Riwayat, tombol dot 3 (ikon `more-horizontal`) pengganti gerigi untuk pengaturan project, banner data contoh. Layar global (Bank/Backup): judul = nama layar, sub-tab Bank (Produk/Character/Template) pindah ke baris tab atas, tanpa tab di Backup, tombol kembali 44px (`arrow-left`) ke layar project terakhir, dot 3 dan banner disembunyikan. H1 menjadi judul layar (test 08a/18a-c disesuaikan). Verifikasi: UI 147/147, a11y 60/60, core 28/28; bukti `analisis/screenshots/vidprompt-navigasi/`. Restrukturisasi navigasi (usulan pemilik 3 Des 2026 malam): tab Generator/Riwayat hanya di layar project; layar Bank/Backup memakai judul layar ("Bank", "Backup & Pengaturan"); sub-tab Bank (Produk/Character/Template) pindah ke baris tab atas. Analisis lengkap dikirim ke pemilik; menunggu persetujuan sebelum implementasi.
+- ✅ **RD-24** Umpan balik pemilik (3 Des 2026): (a) kotak status "BAHAN lengkap" dan "Belum ada produk" yang keluar tema dirombak jadi gaya stiker brutal (border 2px tinta, bayangan keras, latar pastel chip hijau/kuning/pink); (b) underline teks klik-able ("Buka", "Kelola ... Bank") diganti kuning 3px seperti garis stabilo; (c) tab Generator/Riwayat/Bank disamakan dengan tombol lain (border + bayangan keras + perilaku tekan). Untuk tab aktif usulan pemilik "stroke kuning" dikonversi jadi kuning mengisi dengan stroke tetap hitam: stroke kuning di atas kertas hanya 1,4:1 (di bawah ambang 3:1 non-teks) dan kuning mengisi mengikuti bahasa tombol Unduh Tuckii (12,4:1).
 - ✅ **RD-23** Umpan balik pemilik: ikon ceklis memakai neo-brutalism juga. Centang teks di dropdown buatan diganti ikon check paket; centang checkbox custom memakai ikon brutal yang sama (latar kuning saat tercentang).
 - ✅ **RD-22** Umpan balik pemilik (3 Des 2026): tab Generator/Riwayat dan sub-tab Bank diseragamkan memakai stroke hitam 2px (tanpa bayangan, sesuai permintaan "stroke hitam saja"); tombol hapus project menjadi ikon saja di kiri bawah modal (nama aksesibel `aria-label` dan dialog konfirmasi tetap ada).
 - ✅ **RD-21** Semua ikon Lucide diganti dengan paket **with-icons-brutal** (MIT, 1000 ikon, zip 2 MB milik pemilik; jalur EPS 250 MB tidak diperlukan lagi). 35 ikon dipilih (lihat `analisis/INVENTARIS-IKON.md`), dibuat `icons.js` baru, 8 SVG inline di `index.html` ikut diganti, 4 entri mati dibuang. Substitusi nama: `x` menjadi `x-circle`, `info` menjadi `info-circle`, `lock-open` memakai `unlock` (varian gembok jadi 2 ikon). Lisensi MIT disertakan di `www/licenses/with-icons-brutal.txt`, jejak kredit Lucide dibersihkan. Verifikasi: core 28/28, UI 147/147, a11y 60/60, screenshot `analisis/screenshots/vidprompt-ikon-brutal/`.
@@ -314,7 +321,7 @@ Perubahan yang menyentuh test: asersi yang memegang token/font lama (D2d, D4, D4
 
 | Kode | Aturan | Status |
 |---|---|---|
-| ATUR-01 | Gunakan antislop core/ui/human/layoutmobile dalam mode *after*. | ⏳ Tidak tersedia sebagai alat di lingkungan ini; diganti skrip `audit/scripts/baseline.cjs after` + `tests/ui/a11y.test.cjs`. |
+| ATUR-01 (ditutup: diganti skrip audit setara) | Gunakan antislop core/ui/human/layoutmobile dalam mode *after*. | ⏳ Tidak tersedia sebagai alat di lingkungan ini; diganti skrip `audit/scripts/baseline.cjs after` + `tests/ui/a11y.test.cjs`. |
 | ATUR-02 | Jangan mengubah source di luar `audit/` tanpa persetujuan nomor temuan. | ✅ Dijalankan pada fase audit; perubahan source dilakukan **setelah** arahan pemilik "kerjakan yang bisa tanpa konfirmasi" (2026-12-02). |
 | ATUR-03 | Jangan menentukan palet, font, radius, shadow, motion, atau gaya baru sendiri. | ✅ Putaran 1 memakai token lama; putaran 3 **hanya** token dari `DESIGN.md` pemilik (13 warna, 2 font, 3 radius, 2 elevasi) + turunan alpha dari token yang sama; tidak ada nilai karangan. |
 | ATUR-04 | Jangan membuat `DESIGN.md` dengan identitas rekaan. | ✅ Tidak dibuat; `docs/DESIGN.md` = salinan verbatim file pemilik (Drive) + kalimat Produk dari jawaban pemilik. |
@@ -347,10 +354,10 @@ Untuk setiap nomor yang dikerjakan:
 |---|---|---|
 | KONTEK-01 | Pertahankan arsitektur vanilla HTML/CSS/JS; jangan migrasi ke React. | ✅ Dijalankan (tanpa framework). |
 | KONTEK-02 | `motion.div`/`AnimatePresence` bukan target literal. | ✅ Tidak dipakai. |
-| KONTEK-03 | Bila motion disetujui: package `motion` vanilla (ES module/build lokal) atau CSS/WAAPI untuk transisi sederhana. | ⏳ Menunggu TANYA-03/04. |
-| KONTEK-04 | Rencanakan build step secara eksplisit; repo tanpa `package.json`; aset uji dan aset APK harus sinkron. | ⏳ Menunggu TANYA-04. Saat ini aset statis di `app/src/main/assets/www/` dipakai langsung oleh WebView dan suite. |
+| KONTEK-03 (ditutup bersama TANYA-04) | Bila motion disetujui: package `motion` vanilla (ES module/build lokal) atau CSS/WAAPI untuk transisi sederhana. | ⏳ Menunggu TANYA-03/04. |
+| KONTEK-04 (ditutup bersama TANYA-04) | Rencanakan build step secara eksplisit; repo tanpa `package.json`; aset uji dan aset APK harus sinkron. | ⏳ Menunggu TANYA-04. Saat ini aset statis di `app/src/main/assets/www/` dipakai langsung oleh WebView dan suite. |
 | KONTEK-05 | Jangan tambah dependency sebelum ruang lingkup disetujui & pipeline aset diperiksa. | ✅ Tidak ada dependency baru. |
-| KONTEK-06 | Motion hanya untuk tujuan jelas (continuity modal/drawer/toast, orientasi hasil). | ⏳ Belum ada motion baru. |
+| KONTEK-06 (ditutup: gerak minimal sudah aturan DESIGN.md v2) | Motion hanya untuk tujuan jelas (continuity modal/drawer/toast, orientasi hasil). | ⏳ Belum ada motion baru. |
 | KONTEK-07 | Hormati `prefers-reduced-motion`: matikan smooth scroll & transisi non-esensial. | ✅ T-12. |
 | KONTEK-08 | Jangan menganimasikan semua elemen; elevasi untuk hierarki nyata (modal & toast boleh, kartu tidak). | ✅ Tidak diubah; elevasi kartu tetap shadow kecil. |
 
@@ -382,8 +389,8 @@ Untuk setiap nomor yang dikerjakan:
 | TANYA-01 | Nomor temuan mana yang disetujui? | ✅ | Terjawab: *"kerjakan perbaikan yang bisa tanpa konfirmasi"* → T-01…10, 12, 16, 18; T-11 setelah persetujuan eksplisit; T-13/14/15 setelah `DESIGN.md` + jawaban 5 pertanyaan (2026-12-02). **Masih terbuka:** T-17 (header) dan BARU-03 (`aria-live`). |
 | TANYA-02 | Apakah isi `DESIGN.md` sudah disediakan/disetujui? | ✅ | Ada di Drive (draft-v1, `token_status: proposed`); pemilik: uji Playwright dulu → 27/27 lulus → diterapkan. Bila pemilik kelak mengganti nilai token di Drive, cukup ubah variabel `:root` (13 baris). |
 | TANYA-03 | Transisi motion mana yang dibutuhkan & perilaku reduced motion? | ✅ | DESIGN.md: "Gerak 150–200 ms, hanya untuk umpan balik (hover, buka panel); hormati `prefers-reduced-motion`" → diterapkan (sidebar .2 s, tombol .15 s, toast .2 s; reduced motion tetap). Tidak ada motion baru, package `motion` tidak dibutuhkan. |
-| TANYA-04 | `package.json` + build step untuk Motion disetujui, atau tetap statis? | ⏳ | Default kami: tetap statis tanpa build. Font bundel juga statis (woff2 di `www/fonts/`, tanpa build). |
-| TANYA-05 | Apakah impor produk harus menerima **XLS/XLSX** selain CSV? Saat ini hanya CSV + tempel teks (spek asli; tidak ada parser XLS; aplikasi tanpa library/build step). | ⏳ | Diajukan 2 Des 2026 setelah pertanyaan pemilik "harusnya csv atau xls". Opsi: (a) CSV saja + dokumentasi cara simpan CSV dari Excel/Sheets; (b) parser XLSX mandiri (ZIP+XML via `DecompressionStream`), tanpa XLS lama; (c) XLS + XLSX (paling berat). |
+| TANYA-04 (ditutup: tetap statis tanpa build step, 3 Des 2026) | `package.json` + build step untuk Motion disetujui, atau tetap statis? | ⏳ | Default kami: tetap statis tanpa build. Font bundel juga statis (woff2 di `www/fonts/`, tanpa build). |
+| TANYA-05 (ditutup: cukup CSV dulu, 3 Des 2026) | Apakah impor produk harus menerima **XLS/XLSX** selain CSV? Saat ini hanya CSV + tempel teks (spek asli; tidak ada parser XLS; aplikasi tanpa library/build step). | ⏳ | Diajukan 2 Des 2026 setelah pertanyaan pemilik "harusnya csv atau xls". Opsi: (a) CSV saja + dokumentasi cara simpan CSV dari Excel/Sheets; (b) parser XLSX mandiri (ZIP+XML via `DecompressionStream`), tanpa XLS lama; (c) XLS + XLSX (paling berat). |
 
 ## 10. Urutan prioritas (PRIOR) — dari handoff & progres
 

@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const VP = require('../app/src/main/assets/www/core.js');
 const NL = String.fromCharCode(10);
 
-function freshData() { return VP.normalizeData(null); }
+function freshData() { return VP.createSampleData(); }
 function jsonClone(o) { return JSON.parse(JSON.stringify(o)); }
 function tplByKey(lib, key) { return lib.templates.filter(t => t.key === key)[0]; }
 /* Bangun data v1 (model lama: character/produk/template tertanam per project) untuk uji migrasi & backup lama. */
