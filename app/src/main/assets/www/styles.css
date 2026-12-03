@@ -246,10 +246,14 @@ fieldset.field legend { font-weight: 500; font-size: 14px; padding: 0 6px; }
 .check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-body); flex-wrap: wrap; cursor: pointer; }
 .check input[type=checkbox], .check input[type=radio] { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; min-height: 0; flex: 0 0 auto; margin: 0; border: 2px solid var(--tinta); background: var(--putih); border-radius: 6px; display: inline-grid; place-content: center; cursor: pointer; }
 .check input[type=radio] { border-radius: 50%; }
-.check input[type=checkbox]::after { content: ""; width: 11px; height: 7px; border-left: 2.5px solid var(--putih); border-bottom: 2.5px solid var(--putih); transform: rotate(-45deg) scale(0); transition: transform .12s ease; }
+.check input[type=checkbox]::after { content: none; } /* centang memakai ikon brutal di bawah */
 .check input[type=radio]::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--putih); transform: scale(0); transition: transform .12s ease; }
-.check input[type=checkbox]:checked, .check input[type=radio]:checked { background: var(--tinta); }
-.check input[type=checkbox]:checked::after { transform: rotate(-45deg) scale(1); }
+.check input[type=radio]:checked { background: var(--tinta); }
+.check input[type=checkbox]:checked {
+  background-color: var(--kuning);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M18.32%203.11l-.8%20.3-.64%20.48-8.08%208.88-3.02-3.01-.5-.35-.56-.24-.96-.12-.96%20.22-.8%20.51-.62%20.78-.26%20.72-.06%20.8%20.16%20.8%20.39%20.72%206.55%206.59%20.64%20.48%20.8%20.3%20.88%20.04%20.88-.24%20.7-.45%2010.21-11.2%20.4-.56%20.3-.8%20.05-.8-.18-.8-.44-.77-.43-.43-.5-.32-.51-.71-.64-.5-.96-.34z%22%20fill%3D%22%23FFFDF5%22%20fill-rule%3D%22evenodd%22%20class%3D%22wm-shadow%22%2F%3E%3Cpath%20d%3D%22M19.97%205.01l-.72%20.19-.64%20.45-8.48%209.33-.08%20.03-3.52-3.51-.54-.33-.58-.15-.64%20.01-.56%20.19-.48%20.32-.38%20.43-.26%20.56-.09%20.56%20.06%20.56%20.22%20.56%20.37%20.48%205.2%205.17%20.56%20.31%20.56%20.12%20.64-.04%20.56-.21%20.59-.47%209.97-10.96%20.29-.4%20.22-.56%20.06-.56-.09-.56-.26-.56-.38-.43-.48-.32-.56-.19z%22%20fill%3D%22%2316130F%22%20fill-rule%3D%22evenodd%22%20class%3D%22wm-shadow%22%2F%3E%3Cpath%20d%3D%22M18.72%203.76l-.72%20.19-.32%20.18-.32%20.27-8.48%209.33-.08%20.03-3.52-3.51-.54-.33-.58-.15-.64%20.01-.56%20.19-.48%20.32-.38%20.43-.26%20.56-.09%20.56%20.06%20.56%20.22%20.56%20.37%20.48%205.2%205.17%20.56%20.31%20.56%20.12%20.64-.04%20.56-.21%20.59-.47%209.97-10.96%20.29-.4%20.22-.56%20.06-.56-.09-.56-.26-.56-.38-.43-.48-.32-.56-.19z%22%20fill%3D%22%2316130F%22%20fill-rule%3D%22evenodd%22%2F%3E%3Cpath%20d%3D%22M18.8%204.96l-.32%20.09-.3%20.23-9.3%2010.23-4.56-4.46-.56-.09-.32%20.11-.24%20.19-.24%20.5%20.09%20.56%205.21%205.28%20.46%20.23%20.56-.06%20.34-.25%2010.03-11.04%20.19-.48-.11-.56-.37-.37z%22%20fill%3D%22%23FFD23F%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 22px;
+}
 .check input[type=radio]:checked::after { transform: scale(1); }
 @media (prefers-reduced-motion: reduce) { .check input[type=checkbox]::after, .check input[type=radio]::after { transition: none; } }
 .check select { min-height: 44px; padding: 6px 8px; border: 1px solid var(--redup); border-radius: var(--radius-control); max-width: 100%; }
@@ -418,7 +422,8 @@ body.drawer-open { overflow: hidden; }
 .cselect-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
 .cselect-list li:hover, .cselect-list li.is-active { background: var(--kertas); }
 .cselect-list li[aria-selected="true"] { font-weight: 700; }
-.cselect-list li[aria-selected="true"]::after { content: "✓"; font-weight: 700; }
+.cselect-centang { display: none; width: 22px; height: 22px; flex: 0 0 22px; }
+.cselect-list li[aria-selected="true"] .cselect-centang { display: inline-flex; }
 .cselect-list li.is-active { outline: 2px solid var(--tinta); outline-offset: -2px; }
 
 /* --------------------------------------------------------------- mobile */

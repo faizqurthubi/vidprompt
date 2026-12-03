@@ -369,7 +369,7 @@
       '<span class="cselect-caret">' + icon('chevron-down') + '</span></button>';
     html += '<ul class="cselect-list" role="listbox" id="' + id + '" hidden>';
     options.forEach(function (o) {
-      html += '<li role="option" tabindex="-1" data-value="' + esc(o.value) + '" aria-selected="' + (cur && o.value === cur.value ? 'true' : 'false') + '">' + esc(o.label) + '</li>';
+      html += '<li role="option" tabindex="-1" data-value="' + esc(o.value) + '" aria-selected="' + (cur && o.value === cur.value ? 'true' : 'false') + '">' + esc(o.label) + '<span class="cselect-centang">' + icon('check') + '</span></li>';
     });
     return html + '</ul></div>';
   }
@@ -394,7 +394,7 @@
     var prev = input.value;
     input.value = li.getAttribute('data-value');
     [].forEach.call(wrap.querySelectorAll('.cselect-list li'), function (o) { o.setAttribute('aria-selected', o === li ? 'true' : 'false'); });
-    var v = wrap.querySelector('.cselect-value'); if (v) v.textContent = li.textContent;
+    var v = wrap.querySelector('.cselect-value'); if (v) v.textContent = li.textContent.trim();
     cselectCloseAll();
     var t = wrap.querySelector('.cselect-trigger'); if (t) t.focus();
     if (prev !== input.value) input.dispatchEvent(new Event('change', { bubbles: true }));
