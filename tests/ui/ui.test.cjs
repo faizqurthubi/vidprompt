@@ -551,8 +551,10 @@ const NL = String.fromCharCode(10);
       const t = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); const g = n => cs.getPropertyValue(n).trim(); return { canvas: g('--kertas'), surface: g('--putih'), ink: g('--tinta'), accent: g('--kuning'), night: g('--gelap'), page: getComputedStyle(document.querySelector('.page')).maxWidth, p: getComputedStyle(document.querySelector('.card p') || document.body).maxWidth, h1: getComputedStyle(document.querySelector('#projectName')).fontSize, h1w: getComputedStyle(document.querySelector('#projectName')).fontWeight }; });
       ok('D6 token :root sama dengan DESIGN.md', t.canvas === '#FFFBF1' && t.surface === '#FFFFFF' && t.ink === '#161714' && t.accent === '#FFD166' && t.night === '#161714', JSON.stringify(t));
       ok('D6b konten maks 1120 px; paragraf <= 70ch; h1 topbar 16 px/700', t.page === '1120px' && parseFloat(t.p) < 760 && t.h1 === '16px' && t.h1w === '700', JSON.stringify(t));
-      const small = await page.evaluate(() => { const out = {}; document.querySelectorAll('#page *, .topbar *, .sidebar *').forEach(el => { if (!el.childNodes.length) return; const has = Array.prototype.some.call(el.childNodes, n => n.nodeType === 3 && n.textContent.trim()); if (!has) return; const cs = getComputedStyle(el); if (cs.display === 'none') return; const s = parseFloat(cs.fontSize); if (s < 13) out[s + 'px ' + el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0]] = 1; }); return Object.keys(out); });
-      ok('D6c tidak ada teks < 13 px', small.length === 0, JSON.stringify(small));
+      const small = await page.evaluate(() => { const out = {}; document.querySelectorAll('#page *, .topbar *, .sidebar *').forEach(el => { if (el.matches('.pill, .tag')) return; if (!el.childNodes.length) return; const has = Array.prototype.some.call(el.childNodes, n => n.nodeType === 3 && n.textContent.trim()); if (!has) return; const cs = getComputedStyle(el); if (cs.display === 'none') return; const s = parseFloat(cs.fontSize); if (s < 13) out[s + 'px ' + el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0]] = 1; }); return Object.keys(out); });
+      ok('D6c tidak ada teks isi < 13 px (label chip memakai aturan label 10-11 px)', small.length === 0, JSON.stringify(small));
+      const chipKecil = await page.evaluate(() => Array.from(document.querySelectorAll('.pill, .tag')).filter(el => { const cs = getComputedStyle(el); return cs.display !== 'none' && parseFloat(cs.fontSize) < 11; }).length);
+      ok('D6d label chip minimal 11 px', chipKecil === 0, String(chipKecil));
     });
     await step('D7 Tile status generator: 3 tile (ikon keadaan + label + satu baris status), grid 2 kolom di desktop', async () => {
       const tiles = await page.locator('#genStatus .checklist > li').evaluateAll(els => els.map(li => ({ cls: li.className, icon: !!li.querySelector('.tick svg[aria-hidden], .tick [aria-hidden] svg'), label: (li.querySelector('.tile-text b') || {}).textContent, status: (li.querySelector('.tile-status') || {}).textContent })));
@@ -562,12 +564,12 @@ const NL = String.fromCharCode(10);
       const bad = await page.locator('#genStatus .checklist > li.bad').count();
       ok('D7c pada data contoh semua tile berstatus ok (class ok, bukan bad)', bad === 0);
     });
-    await step('D8 Satu blok night per layar (sidebar); toast bukan blok gelap', async () => {
-      const night = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter(el => { const cs = getComputedStyle(el); return cs.backgroundColor === 'rgb(22, 23, 20)' && el.offsetParent !== null; }).map(el => el.id || el.className));
-      ok('D8 hanya sidebar yang berlatar night', night.length === 1 && night[0] === 'sidebar', JSON.stringify(night));
+    await step('D8 Sidebar memakai bahasa baru (panel terang bertepi tinta); toast bukan blok gelap', async () => {
+      const sb = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#sidebar')); return { bg: cs.backgroundColor, border: cs.borderRightWidth + ' ' + cs.borderRightColor }; });
+      ok('D8 sidebar putih dengan tepi tinta 2px', sb.bg === 'rgb(255, 255, 255)' && sb.border === '2px rgb(22, 23, 20)', JSON.stringify(sb));
       await page.click('[data-action="copy-full"]'); await sleep(100);
       const toastBg = await page.locator('.toast').last().evaluate(el => getComputedStyle(el).backgroundColor);
-      ok('D8b toast berlatar surface (bukan night)', toastBg === 'rgb(255, 255, 255)', toastBg);
+      ok('D8b toast berlatar putih (bukan blok gelap)', toastBg === 'rgb(255, 255, 255)', toastBg);
     });
     await step('D9 Empty state riwayat pada project baru: satu kalimat + satu tombol', async () => {
       await page.click('[data-action="new-project"]'); await sleep(80);

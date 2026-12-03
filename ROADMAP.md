@@ -4,7 +4,7 @@
 - **Sumber kritik:** `HANDOFF-AI.md` (Drive, folder privat VidPrompt, 2026-12-02) → 18 temuan + 6 kritik utama + 11 aturan kerja + DoD + 4 pertanyaan.
 - **Bukti:** `audit/anti-slop/audit-001-2026-12-02.md` (sebelum), `audit/anti-slop/audit-001-after-2026-12-02.md` (sebelum/sesudah), data mentah `audit/raw/baseline-2026-12-02.json` & `audit/raw/after-2026-12-02.json`, screenshot `audit/screenshots/{before,after}/`.
 - **Bukti putaran 3:** `audit/anti-slop/audit-002-design-2026-12-02.md`; data mentah `audit/raw/{design-contrast-design,design-contrast-app,fonts-fetch,fonts-verify,elevateos-extract}-2026-12-02.json`, `audit/raw/after-2026-12-02.json` (diperbarui), screenshot `audit/screenshots/after/` (diperbarui); `docs/DESIGN.md` = salinan `DESIGN.md` pemilik (Drive, draft-v1).
-- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**, dan **putaran 6: redesign Tuckii (RD-01…16, token v2 + font Sora/Caveat, 3 Des 2026)**, dan **rilis v1.2.0 (versionCode 7, 3 Des 2026)**.
+- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**, dan **putaran 6: redesign Tuckii (RD-01…16, token v2 + font Sora/Caveat, 3 Des 2026)**, dan **rilis v1.2.0 (versionCode 7, 3 Des 2026)**. **Putaran 7: sidebar panel terang + chip label referensi (RD-17/18, 3 Des 2026)**.
 
 ## Legenda status
 
@@ -31,7 +31,7 @@ Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)*
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
 | TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
 | DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
-| RD — redesign Tuckii (putaran 6) | 16 | 13 | 1 | 1 | 1 |
+| RD — redesign Tuckii (putaran 6-7) | 18 | 15 | 1 | 1 | 1 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -286,6 +286,8 @@ Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPOR
 - ⏳ **RD-14** Mode gelap: token gelap Tuckii sudah ada di `:root` (`--gelap`, `--di-atas-gelap`, dst.). Keputusan pemilik 3 Des 2026: dikerjakan putaran berikutnya, setelah v1.2.0 masuk main.
 - ✅ **RD-15** Keputusan pemilik 3 Des 2026: JetBrains Mono **dipertahankan** khusus blok prompt. Subset file Caveat tidak jadi: file resmi dipertahankan karena subsetting melanggar nama terdaftar lisensi OFL.
 - 📝 **RD-16** Uji di perangkat Android nyata (WebView) untuk dropdown buatan, checkbox custom, dan metrik teks Sora. Belum tersedia perangkatnya di putaran ini.
+- ✅ **RD-17** Sidebar dirombak ke bahasa baru (putaran 7, umpan balik pemilik "sidebar masih pake yang lama"): panel terang `putih` bertepi tinta 2px, logo kuning bertepi keras, item aktif = kartu bertepi tinta + bayangan tekan, status simpan pakai titik sukses. Blok gelap dihapus dari tema terang.
+- ✅ **RD-18** Chip status dan indikator mengikuti label referensi pemilik (gambar kartu panduan Tuckii): kapital 11px/800/0,06em, border 2px tinta, radius 6px, latar `chip-hijau`/`chip-kuning`/`chip-pink` (nilai `.guide-label` Tuckii). Aturan D6c test disesuaikan: teks isi tetap >= 13 px, label chip dijaga >= 11 px (aturan label DESIGN.md v2).
 
 Perubahan yang menyentuh test: asersi yang memegang token/font lama (D2d, D4, D4b, D6, D8, A14a, A14a2, A17e) diperbarui ke nilai v2; interaksi `selectOption` diganti klik dropdown buatan. Inti verifikasi tetap sama, hanya nilai acuannya yang mengikuti keputusan desain baru.
 
