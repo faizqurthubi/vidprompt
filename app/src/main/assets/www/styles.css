@@ -86,7 +86,7 @@ h1, h2, h3 { line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
 code { font-family: var(--font-prompt); font-size: .9em; background: var(--kertas); color: var(--tinta); border: 1px solid var(--garis); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; } /* radius 6 px: elemen sebaris di dalam teks */
 [hidden] { display: none !important; }
 .icon { display: inline-flex; width: 20px; height: 20px; flex: 0 0 20px; align-items: center; justify-content: center; vertical-align: middle; }
-.icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon svg { width: 100%; height: 100%; display: block; } /* ikon brutal: warna melekat pada file */
 
 /* Fokus terlihat: ring 3 px tinta + offset 3 px (DESIGN.md v2). Tinta di kertas 16,7:1. */
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }

@@ -28,7 +28,7 @@ VidPrompt **bukan** alat posting otomatis dan **bukan** pembuat video. Hasil akh
 | Penyimpanan | File lokal di storage pribadi aplikasi (tulis atomik + `fsync`); pesan jelas bila gagal simpan; data rusak disalin ke `vidprompt-corrupt-*.json` sebelum mulai ulang | ✅ |
 | Data contoh | Project “Contoh Video Produk” · Celana Jogger Baho · Fashion pria, dengan detail visual, talent, lingkungan, gaya, dan contoh adegan Video 1 & 2 yang bisa diedit; ditandai **“DATA CONTOH — periksa dan sesuaikan sebelum digunakan”**; field tak dikenal ditandai “Belum diketahui” | ✅ |
 | AI / online | Integrasi Gemini **belum diimplementasikan** (ditampilkan sebagai rencana pengembangan; tidak ada tombol palsu); struktur data terpisah dari UI sehingga mudah ditambahkan | ⚠ rencana |
-| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif **logo pemilik** (vektor dari EPS, bentuk asli), versionCode 6 / versionName 1.1.1, APK release ditandatangani, ikon perintah Lucide | ✅ |
+| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif **logo pemilik** (vektor dari EPS, bentuk asli), versionCode 6 / versionName 1.1.1, APK release ditandatangani, ikon perintah with-icons-brutal | ✅ |
 
 ---
 
@@ -185,7 +185,7 @@ Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADM
 
 - Ikon aplikasi & merek: **logo milik pemilik** (`VidPrompt_logo_icon.eps`, Adobe Illustrator, 2024) – dikonversi ke vektor (Ghostscript → PDF → SVG) **tanpa mengubah bentuk**; hanya warna (putih di atas aksen `#0F5C5A`; `currentColor` di sidebar) dan skala seragam (zona aman ikon adaptif Ø66 dp). Ikon sebelumnya (trace Vecteezy 47428370) sudah **tidak dipakai** sejak v1.1.1.
 - Font: Plus Jakarta Sans (tokotype) & JetBrains Mono (JetBrains) — SIL OFL 1.1 (`app/src/main/assets/www/fonts/OFL-*.txt`).
-- Ikon perintah & navigasi: **Lucide** v1.86.0 — ISC (`app/src/main/assets/www/licenses/lucide.txt`), digambar inline tanpa CDN.
+- Ikon perintah & navigasi: **with-icons-brutal** v0.6.0 — MIT (`app/src/main/assets/www/licenses/with-icons-brutal.txt`), 35 ikon terpilih dari paket neo-brutalism milik pemilik, digambar inline tanpa CDN.
 
 ## 9. Repositori & deploy key
 
