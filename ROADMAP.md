@@ -31,7 +31,7 @@ Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)*
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
 | TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
 | DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
-| RD — redesign Tuckii (putaran 6-19) | 32 | 29 | 0 | 2 | 1 |
+| RD — redesign Tuckii (putaran 6-20) | 33 | 30 | 0 | 2 | 1 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -291,6 +291,7 @@ Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPOR
 - ✅ **RD-20** Perbaikan: nomor lencana langkah terlalu ke kanan dan kecil. Diperbesar (lingkaran 42px, angka 28px font Caveat) dan dikompensasi bearing tulisan tangan agar optis center.
 - ✅ **RD-28** Perbaikan lanjutan keyboard/modal (laporan pemilik): lapisan modal kini mengikat langsung ke `visualViewport` (tinggi keyboard real terbaca apa pun perilaku browser), modal mengambang dengan ruang nafas 12px + safe-area di bawah (radius seragam 16px), ketuk di luar kotak input menutup keyboard, input yang difokus tetap terlihat.
 - ✅ **RD-29** Kilat biru tap browser dihapus (`-webkit-tap-highlight-color: transparent`); umpan balik sentuh tetap lewat animasi tekan.
+- ✅ **RD-33** Perintah pemilik (3 Des 2026): warna ikon tunduk pada token. Latar hijau ikon logo (limau) menjadi `putih`; objek pink (karakter logo dan aksen ikon) menjadi `kuning`; seluruh warna mentah paket ikon dipetakan ke token (kuning paket -> `kuning`, hitam -> `tinta`, krem -> `kertas`, hijau -> `putih`, biru -> biru `kat-5`). Terverifikasi: 0 warna di luar token di icons.js, index.html, ic_launcher_foreground.xml, colors.xml.
 - ✅ **RD-32** Laporan pemilik: sub-tab Bank (Produk/Character/Template) mepet atas-bawah. Penyebab: aturan lama `padding: 0` sisa saat sub-tab berada di dalam kartu. Dilepas sehingga mewarisi padding baris tab yang sama dengan Generator/Riwayat (8px 10px 6px, terverifikasi identik).
 - ✅ **RD-31** Ketukan di dalam modal tidak lagi menutup modal (hanya menutup keyboard); modal tertutup oleh ketukan di luar area modal atau tombol X. Akar: keyboard menutup = layout bergeser sehingga ketukan jatuh ke scrim; kini asal ketukan dicatat dan scrim mengabaikan ketukan yang bermula di dalam modal.
 - ✅ **RD-30** Halaman awal (model final, klarifikasi pemilik 3 Des 2026): aplikasi selalu dimulai dari halaman awal "+Project baru" setiap kali dibuka dari keadaan tertutup (cold start). Pindah aplikasi lalu kembali tidak mengganggu layar (tidak ada pemuatan ulang). Project yang ada, termasuk project contoh, tetap tampil di sidebar dan dibuka dari sana (tombol "Tambah data contoh" di halaman awal dihapus, sesuai koreksi pemilik). Verifikasi: UI 149/149, a11y 60/60, core 28/28.
