@@ -194,6 +194,7 @@ Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau 
 - Ikon Lucide yang sudah ada, stroke 2px, 18px di tombol dan 20px mandiri.
 - Tidak ada animasi masuk saat scroll. Gerak hanya untuk umpan balik tekan, buka-tutup panel, dan toast.
 - Yang tidak diambil dari Tuckii: maskot, stiker miring, ilustrasi, foto, teks, dan logo. Karakter aplikasi datang dari tipografi Sora yang tebal, kontras tinta-kertas-kuning, dan ketegasan garis.
+- Logo dan ikon launcher memakai aset logo milik pemilik (`logo_icon_vidprompt_baru.eps`). Warna asetnya (limau `#B8FB00`, pink `#FD8CC2`, rose `#FB7497`) hanya untuk ikon, favicon, dan logo. Jangan dipakai sebagai warna antarmuka.
 
 ## Label chip (status dan indikator)
 
