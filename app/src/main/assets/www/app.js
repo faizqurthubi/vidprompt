@@ -71,7 +71,7 @@
   function appPackage() { return appInfo ? appInfo.packageName : 'id.vidprompt.app'; }
   function onlineText() { return navigator.onLine ? 'Online' : 'Offline'; }
   function updateOnline() {
-    var el = $('#onlineStatus'); if (el) el.textContent = onlineText() + ' – fungsi utama bekerja tanpa internet';
+    var el = $('#onlineStatus'); if (el) el.textContent = onlineText() + ' – fungsi utama berjalan offline, internet hanya untuk pembaruan';
     var dot = $('#connDot'); if (dot) { dot.className = 'dot ' + (navigator.onLine ? 'on' : 'off'); dot.title = onlineText(); }
   }
   function updateSaveStatus(ok, msg) {
@@ -1142,9 +1142,12 @@
       '<li><span>Skema data</span> v' + VP.FORMAT_VERSION + ' (bank universal)</li>' +
       '<li><span>Status simpan</span> <span id="saveStatusInline">' + esc(lastSaveText()) + '</span></li>' +
       '<li><span>Sinkronisasi cloud</span> Belum ada. Backup manual secara berkala.</li>' +
-      '<li><span>Koneksi</span> <span id="onlineStatus">' + esc(onlineText()) + ' – fungsi utama bekerja tanpa internet</span></li>' +
+      '<li><span>Koneksi</span> <span id="onlineStatus">' + esc(onlineText()) + ' – fungsi utama berjalan offline, internet hanya untuk pembaruan</span></li>' +
       '</ul><div class="row-actions"><button class="btn" data-action="backup-sample">' + icon('package-plus') + 'Tambah data contoh (Celana Jogger)</button></div></section>';
     html += '<section class="card"><h3>Integrasi AI</h3><div class="status warn"><b>Belum diimplementasikan.</b> Prompt disalin manual ke layanan AI pilihan Anda.</div></section>';
+    html += '<section class="card"><h3>Pembaruan</h3><p class="muted small">Versi terpasang: ' + esc(appVersion()) + '. Cek dan pasang pembaruan langsung dari aplikasi.</p>' +
+      '<div class="row-actions"><button class="btn" data-action="cek-pembaruan">' + icon('download') + 'Cek pembaruan</button></div>' +
+      '<div id="updateStatus"></div></section>';
     html += '<section class="card"><h3>Tentang</h3><ul class="kv"><li><span>Aplikasi</span> VidPrompt ' + esc(appVersion()) + '</li><li><span>Package ID</span> ' + esc(appPackage()) + '</li><li><span>Platform</span> ' + (native ? 'Android (WebView)' : 'Pratinjau web') + '</li></ul></section>';
     return html;
   }
@@ -1183,8 +1186,56 @@
     });
     inp.click();
   }
+  /* ---------------------------------------------------------- pembaruan */
+  function versiTerpasang() { return (appInfo && appInfo.versionName) ? appInfo.versionName : String(appVersion()).split(' ')[0]; }
+  function bandingVersi(a, b) {
+    var pa = String(a || '').replace(/^v/, '').split('.'), pb = String(b || '').replace(/^v/, '').split('.');
+    for (var i = 0; i < 3; i++) {
+      var na = parseInt(pa[i] || '0', 10) || 0, nb = parseInt(pb[i] || '0', 10) || 0;
+      if (na !== nb) return na > nb ? 1 : -1;
+    }
+    return 0;
+  }
+  function statusPembaruan(html) { var el = $('#updateStatus'); if (el) el.innerHTML = html; }
+  function tampilkanPembaruan(payload, err) {
+    if (err) { statusPembaruan('<p class="status warn"><b>Gagal memeriksa pembaruan.</b> ' + esc(err) + '</p>'); return; }
+    var info = null;
+    try { info = typeof payload === 'string' ? JSON.parse(payload) : payload; } catch (e) { info = null; }
+    if (!info || !info.versi) { statusPembaruan('<p class="status warn">Data pembaruan tidak terbaca.</p>'); return; }
+    if (bandingVersi(info.versi, versiTerpasang()) <= 0) {
+      statusPembaruan('<p class="status ok"><b>Versi terbaru sudah terpasang</b> (' + esc(versiTerpasang()) + ').</p>');
+      return;
+    }
+    var tombol = (native && native.unduhDanPasang && info.url)
+      ? '<button class="btn primary" data-action="unduh-pembaruan" data-url="' + esc(info.url) + '">' + icon('download') + 'Unduh dan pasang</button>'
+      : (info.url ? '<a class="btn" href="' + esc(info.url) + '">' + icon('download') + 'Unduh APK</a>' : '');
+    statusPembaruan('<div class="status ok"><b>Pembaruan tersedia: ' + esc(info.versi) + '</b>' +
+      (info.ukuran ? ' (' + Math.round(info.ukuran / 104857.6) / 10 + ' MB)' : '') +
+      '<div class="row-actions">' + tombol + '</div></div>');
+  }
+  function cekPembaruan() {
+    statusPembaruan('<p class="muted small">Memeriksa pembaruan…</p>');
+    if (native && native.cekPembaruan) { native.cekPembaruan(); return; }
+    // pratinjau web: langsung ke API rilis GitHub (di aplikasi, jaringan dipegang sisi Android)
+    fetch('https://api.github.com/repos/faizqurthubi/vidprompt/releases/latest')
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .then(function (d) {
+        var url = '', ukuran = 0;
+        (d.assets || []).forEach(function (a) { if (/-release\.apk$/.test(a.name) && !url) { url = a.browser_download_url; ukuran = a.size || 0; } });
+        tampilkanPembaruan({ versi: (d.tag_name || '').replace(/^v/, ''), url: url, ukuran: ukuran }, '');
+      })
+      .catch(function (e) { tampilkanPembaruan('', e.message || 'tidak terhubung'); });
+  }
+
   window.__vpNative = {
     onExportResult: function (ok, msg) { toast(ok ? 'File backup disimpan lewat pemilih file Android.' : 'Gagal menyimpan file: ' + msg, ok ? 'ok' : 'error', 6000); },
+    onCekPembaruan: function (payload, err) { tampilkanPembaruan(payload, err); },
+    onUnduhPembaruan: function (status, detail) {
+      if (status === 'progres') statusPembaruan('<p class="muted small">Mengunduh pembaruan… ' + detail + '%</p>');
+      else if (status === 'memasang') statusPembaruan('<p class="status ok"><b>Pemasang sistem terbuka.</b> Ikuti petunjuk untuk memasang pembaruan.</p>');
+      else if (status === 'izin') statusPembaruan('<div class="status warn"><b>Izin pemasangan diperlukan.</b> Android meminta Anda mengizinkan VidPrompt memasang aplikasi.<div class="row-actions"><button class="btn" data-action="setelan-izin">' + icon('settings') + 'Buka setelan izin</button></div></div>');
+      else statusPembaruan('<p class="status warn"><b>Gagal mengunduh pembaruan.</b> ' + esc(detail || 'kesalahan tidak diketahui') + '</p>');
+    },
     onImportResult: function (name, content, error) {
       var cb = pendingImportCb; pendingImportCb = null;
       if (!cb) return;
@@ -1419,7 +1470,18 @@
     'backup-export': function (id, btn) { exportBackup(btn.getAttribute('data-kind')); },
     'backup-import': function (id, btn) { startBackupImport(btn.getAttribute('data-kind')); },
     'backup-do-import': function (id, btn) { doBackupImport(btn.closest('.modal-layer')); },
-    'backup-sample': function () { addSample(); }
+    'backup-sample': function () { addSample(); },
+    'cek-pembaruan': function () { cekPembaruan(); },
+    'unduh-pembaruan': function (id, btn) {
+      var url = btn.getAttribute('data-url');
+      if (native && native.unduhDanPasang && url) {
+        statusPembaruan('<p class="muted small">Mengunduh pembaruan…</p>');
+        native.unduhDanPasang(url);
+      } else {
+        statusPembaruan('<p class="status warn">Pemasangan otomatis hanya tersedia di aplikasi Android.</p>');
+      }
+    },
+    'setelan-izin': function () { if (native && native.bukaSetelanIzin) native.bukaSetelanIzin(); }
   };
 
   document.addEventListener('click', function (e) {

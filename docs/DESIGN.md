@@ -182,7 +182,7 @@ Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau 
 ## Aturan teks
 
 - Kalimat biasa, bahasa Indonesia sehari-hari, langsung ke tindakan.
-- Anggaran kata per layar: Generator maksimal 140, Bank maksimal 130, Backup maksimal 120.
+- Anggaran kata per layar: Generator maksimal 140, Bank maksimal 130, Backup maksimal 160 (termasuk kartu Pembaruan).
 - Tidak ada paragraf lebih dari 2 kalimat. Penjelasan cara kerja sistem pindahkan ke halaman bantuan.
 - Tidak ada baris meta berpemisah titik tengah. Pakai koma atau baris terpisah.
 - Tidak ada label berkurung penjelas asal seperti "Character (dari Character Bank)". Cukup "Character".

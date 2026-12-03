@@ -31,7 +31,7 @@ Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)*
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
 | TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
 | DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
-| RD — redesign Tuckii (putaran 6-22) | 35 | 32 | 0 | 2 | 1 |
+| RD — redesign Tuckii (putaran 6-23) | 36 | 33 | 0 | 2 | 1 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -291,6 +291,7 @@ Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPOR
 - ✅ **RD-20** Perbaikan: nomor lencana langkah terlalu ke kanan dan kecil. Diperbesar (lingkaran 42px, angka 28px font Caveat) dan dikompensasi bearing tulisan tangan agar optis center.
 - ✅ **RD-28** Perbaikan lanjutan keyboard/modal (laporan pemilik): lapisan modal kini mengikat langsung ke `visualViewport` (tinggi keyboard real terbaca apa pun perilaku browser), modal mengambang dengan ruang nafas 12px + safe-area di bawah (radius seragam 16px), ketuk di luar kotak input menutup keyboard, input yang difokus tetap terlihat.
 - ✅ **RD-29** Kilat biru tap browser dihapus (`-webkit-tap-highlight-color: transparent`); umpan balik sentuh tetap lewat animasi tekan.
+- ✅ **RD-36** Fitur pembaruan dalam aplikasi (permintaan pemilik: "download update tidak perlu keluar dari aplikasi"). Tombol "Cek pembaruan" di halaman Backup memeriksa rilis terbaru GitHub lewat sisi Android (WebView tetap terkunci ke aset aplikasi), mengunduh APK ke cache, lalu membuka pemasang sistem; termasuk tombol "Buka setelan izin" bila izin pemasangan belum diberikan. Izin INTERNET + REQUEST_INSTALL_PACKAGES ditambahkan dengan komitmen privasi di manifest: hanya untuk pembaruan, tanpa data pengguna. Keterangan "berjalan offline" disesuaikan.
 - ✅ **RD-35** Permintaan pemilik: ikon sampah/hapus harus merah, bukan kuning. Isian kuning kedua ikon trash (`trash`, `trash-2`) diganti merah stempel `#C8203F`; ikon lain tidak disentuh. Verifikasi: fill ikon hapus = krem/tinta/merah; UI 149/149, a11y 60/60, core 28/28.
 - ✅ **RD-34** Koreksi pemilik (3 Des 2026): yang diminta hanya mengubah warna ikon logo. Ikon antarmuka (duplikat, hapus, salin, dan lainnya) dikembalikan persis ke warna paket v1.2.2 (pink, biru, kuning, krem, hijau); logo dan favicon tetap memakai warna token (putih/kuning/tinta) sesuai permintaan awal. Terverifikasi: icons.js identik dengan v1.2.2, logo di index.html hanya warna token.
 - ✅ **RD-33** Perintah pemilik (3 Des 2026): warna ikon tunduk pada token. Latar hijau ikon logo (limau) menjadi `putih`; objek pink (karakter logo dan aksen ikon) menjadi `kuning`; seluruh warna mentah paket ikon dipetakan ke token (kuning paket -> `kuning`, hitam -> `tinta`, krem -> `kertas`, hijau -> `putih`, biru -> biru `kat-5`). Terverifikasi: 0 warna di luar token di icons.js, index.html, ic_launcher_foreground.xml, colors.xml.

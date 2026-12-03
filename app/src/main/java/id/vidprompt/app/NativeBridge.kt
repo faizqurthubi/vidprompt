@@ -43,6 +43,18 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun getAppInfo(): String = activity.appInfo()
 
+    /** Mengecek rilis terbaru; hasil dikirim ke window.__vpNative.onCekPembaruan. */
+    @JavascriptInterface
+    fun cekPembaruan() = activity.cekPembaruan()
+
+    /** Mengunduh APK pembaruan lalu membuka pemasang sistem; status via onUnduhPembaruan. */
+    @JavascriptInterface
+    fun unduhDanPasang(urlApk: String) = activity.unduhDanPasang(urlApk)
+
+    /** Membuka setelan izin pemasangan aplikasi (untuk kasus izin belum diberikan). */
+    @JavascriptInterface
+    fun bukaSetelanIzin() = activity.bukaSetelanIzin()
+
     /** Memberi tahu Kotlin apakah ada modal/drawer yang harus ditutup oleh tombol Kembali. */
     @JavascriptInterface
     fun setBackFlag(flag: Boolean) = activity.setBackFlag(flag)

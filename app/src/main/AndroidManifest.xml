@@ -2,10 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      VidPrompt tidak meminta izin INTERNET: seluruh fungsi berjalan offline dan tidak ada
-      data/foto yang dikirim ke layanan mana pun. Bila integrasi AI ditambahkan nanti,
-      izin ditambahkan bersama persetujuan pengguna yang eksplisit.
+      Izin INTERNET hanya untuk memeriksa dan mengunduh pembaruan aplikasi dari halaman rilis
+      GitHub; tidak ada data/foto pengguna yang dikirim ke layanan mana pun (komitmen privasi
+      pemilik, 3 Des 2026). REQUEST_INSTALL_PACKAGES diperlukan agar pembaruan bisa dipasang
+      dari dalam aplikasi tanpa keluar.
     -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:allowBackup="false"
         android:hardwareAccelerated="true"
@@ -16,6 +19,15 @@
         android:theme="@style/Theme.VidPrompt"
         android:usesCleartextTraffic="false">
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"

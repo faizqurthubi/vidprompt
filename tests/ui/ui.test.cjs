@@ -364,6 +364,7 @@ const NL = String.fromCharCode(10);
       ok('A14a halaman backup menyatakan foto ikut & tidak ada sinkronisasi cloud', /foto referensi/i.test(await page.textContent('#page')) && /Belum ada[.] Backup manual/i.test(await page.textContent('#page')));
       const ptxt = await page.textContent('#page'); ok('A14a2 halaman backup menyebut bank & skema v2', /semua project, bank/i.test(ptxt) && /v2 [(]bank universal[)]/.test(ptxt), ptxt.slice(0, 300));
       ok('A14b status integrasi AI: belum diimplementasikan', /Belum diimplementasikan/i.test(await page.textContent('#page')));
+      ok('A14b2 kartu Pembaruan: tombol Cek pembaruan tersedia', await page.isVisible('[data-action="cek-pembaruan"]'));
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="all"]')]);
       const p = await dl.path();
       const backup = JSON.parse(fs.readFileSync(p, 'utf8'));

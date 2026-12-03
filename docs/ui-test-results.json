@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-03T12:56:11.525Z",
-  "passed": 149,
+  "ranAt": "2026-12-03T16:58:56.320Z",
+  "passed": 150,
   "failed": 0,
   "results": [
     {
@@ -301,6 +301,10 @@
     },
     {
       "name": "A14b status integrasi AI: belum diimplementasikan",
+      "status": "PASS"
+    },
+    {
+      "name": "A14b2 kartu Pembaruan: tombol Cek pembaruan tersedia",
       "status": "PASS"
     },
     {
