@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-03T01:23:05.558Z",
+  "ranAt": "2026-12-03T04:10:55.381Z",
   "passed": 60,
   "failed": 0,
   "results": [
@@ -176,7 +176,7 @@
       "status": "PASS"
     },
     {
-      "name": "09a select: ring solid >= 2px, >= 3:1 terhadap latar",
+      "name": "09a dropdown buatan: ring solid >= 2px, >= 3:1 terhadap latar",
       "status": "PASS"
     },
     {

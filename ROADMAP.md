@@ -4,7 +4,7 @@
 - **Sumber kritik:** `HANDOFF-AI.md` (Drive, folder privat VidPrompt, 2026-12-02) → 18 temuan + 6 kritik utama + 11 aturan kerja + DoD + 4 pertanyaan.
 - **Bukti:** `audit/anti-slop/audit-001-2026-12-02.md` (sebelum), `audit/anti-slop/audit-001-after-2026-12-02.md` (sebelum/sesudah), data mentah `audit/raw/baseline-2026-12-02.json` & `audit/raw/after-2026-12-02.json`, screenshot `audit/screenshots/{before,after}/`.
 - **Bukti putaran 3:** `audit/anti-slop/audit-002-design-2026-12-02.md`; data mentah `audit/raw/{design-contrast-design,design-contrast-app,fonts-fetch,fonts-verify,elevateos-extract}-2026-12-02.json`, `audit/raw/after-2026-12-02.json` (diperbarui), screenshot `audit/screenshots/after/` (diperbarui); `docs/DESIGN.md` = salinan `DESIGN.md` pemilik (Drive, draft-v1).
-- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**.
+- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**, dan **putaran 6: redesign Tuckii (RD-01…16, token v2 + font Sora/Caveat, 3 Des 2026)**.
 
 ## Legenda status
 
@@ -31,6 +31,7 @@ Jawaban pemilik atas 5 pertanyaan tindak lanjut `DESIGN.md` (2026-12-02): **(1)*
 | DOD — definition of done | 7 | 7 dijalankan untuk tiap nomor ✅ | – | – | – |
 | TANYA — pertanyaan ke pemilik | 4 | 3 (terjawab) | 1 (sebagian) | 0 | – |
 | DES — penerapan `DESIGN.md` (putaran 3) | 12 | 12 | 0 | 0 | 0 |
+| RD — redesign Tuckii (putaran 6) | 16 | 12 | 1 | 1 | 2 |
 
 Hasil pengukuran (Chromium headless, 375×812 / 768×1024 / 1440×900):
 
@@ -264,6 +265,30 @@ Semua butir berasal dari aturan `docs/DESIGN.md`; angka bukti ada di `audit/anti
 | ARCH-03 | Migrasi otomatis v1→v2 saat aplikasi dibuka (dedupe, simpan salinan data lama, ringkasan sekali); impor backup v1 tetap didukung; "Ekspor project ini" mandiri. | ✅ | `isLegacyData`/`migrateData`; salinan `vidprompt.data.v1.pre-v2-*` (localStorage) & `savePreV2` (bridge native); duplikat hampir sama → disimpan keduanya + `possibleDuplicate`; UI A17–A18 + asap 44/44. |
 | ARCH-04 | Navigasi: halaman **Bank** global (Produk · Character · Template) di sidebar (keputusan B); tab project: Generator · Riwayat (Pengaturan lewat ikon ⚙); dropdown Generator `[data-gen-character|product|template]`; hapus entitas yang dirujuk → dialog penolakan. | ✅ | `index.html`/`styles.css`/`app.js` v1.1.0; UI 146/146; a11y 60/60 (`aria-current` Bank, `aria-pressed` sub-tab); kontras 27/27; DESIGN.md tidak berubah. |
 | ARCH-05 | Rilis **v1.1.0** (skema berubah; tetap dipasang di atas v1.0.x). | ✅ | versionCode 5 / 1.1.0; APK diverifikasi `apksigner` (sertifikat sama) + `aapt2`; `docs/RELEASE-NOTES-v1.1.0.md`; rilis GitHub v1.1.0. |
+
+### 3e. Redesign Tuckii (RD) – 3 Des 2026, mengikuti keputusan pemilik
+
+Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPORAN-ANALISIS.md` milik pemilik, di luar repo), `DESIGN.md` v2 (Drive, id `1kkvOl0Tg-Lq5Vy7DvT5g4LZEzIHKgs0a`; salinan: `docs/DESIGN.md`). Keputusan pemilik 3 Des 2026: palet, font, radius, dan perilaku tombol **mengikuti Tuckii** supaya senada; maskot, stiker, foto, ilustrasi, teks, dan logo Tuckii tetap tidak disalin. Semua butir dikerjakan di branch `redesign-tuckii` (belum di-push).
+
+- ✅ **RD-01** Analisis terukur Tuckii (token, komponen, perilaku tombol, a11y, bobot halaman) dan audit aplikasi (teks per layar, pola AI, kontrol native, axe).
+- ✅ **RD-02** `DESIGN.md` v2: palet, font, radius, bayangan, hierarki tegas, aturan teks ikut Tuckii. Terapkan ke `docs/DESIGN.md`.
+- ✅ **RD-03** Warna pelangi kategori (lencana nomor 01-04 Tuckii: `#ff5c8a`, `#00c9a7`, `#f5c518`, `#b07fff`, plus `#4a90e2`/`#ff7a1a` dan 5 pastel) dikonfirmasi pemilik dan masuk token `--kat-1…6` + `--pastel-*`.
+- ✅ **RD-04** Migrasi font: bundel Sora (400-800) + Caveat (400-700) dengan lisensi OFL, lepas Plus Jakarta Sans, JetBrains Mono tetap khusus blok prompt. Bobot font bundel: 136 KB (Sora 25 KB, Caveat 75 KB, JBM 31 KB).
+- ✅ **RD-05** Token `:root` v2: kertas `#FFFBF1`, tinta `#161714`, kuning `#FFD166`, stempel `#C8203F`, sukses + `sukses-teks`, peringatan, garis `#D3CEC1`, blok gelap, skala radius Tuckii (10/12/14/16/20-22/999), bayangan keras `--shadow-press/lift/hover`.
+- ✅ **RD-06** Bahasa tombol Tuckii: border 2px tinta + bayangan keras 3px; hover naik 2px + bayangan 6px; active turun 2px + bayangan hilang; transisi 150ms (hover-only, hormati reduced motion); focus ring 3px. Varian: primary kuning, secondary putih, solid kuat tinta + bayangan kuning, ghost bergaris bawah, destructive stempel. `icon-btn` dan `link` ikut bahasa yang sama.
+- ✅ **RD-07** Lencana nomor langkah Generator (`.num-badge` bundar bertepi tinta, warna bergilir kat-1…5, angka font Caveat, pola `.question-number` Tuckii).
+- ✅ **RD-08** Highlighter `.marker` (inset shadow kuning), dipakai satu frasa di empty state hasil.
+- 🔄 **RD-09** Gelembung pastel `.bubble` (util siap, 5 varian). Belum dipakai di layar; menunggu konten catatan yang cocok (maks satu per layar).
+- ✅ **RD-10** Dropdown buatan (listbox) menggantikan 3 `<select>` Generator dan `<select>` target impor: tombol pemicu + daftar opsi dengan keyboard lengkap (panah, Enter, Escape, Home/End, ketik untuk mencari), nilai di input tersembunyi sehingga alur `change` lama tetap berjalan.
+- ✅ **RD-11** Checkbox dan radio custom (`appearance: none`, kotak/bulat bertepi tinta), picker file tetap pola label tombol. Kontrol browser bawaan di antarmuka: 0.
+- ✅ **RD-12** Potongan teks sesuai anggaran DESIGN.md v2: Generator 206 → 106 kata, Bank 214 → 110, Backup 228 → 116. Tidak ada paragraf lebih dari 2 kalimat, tidak ada baris titik tengah, tidak ada label "(dari ...)".
+- ✅ **RD-13** Verifikasi putaran ini: `design-contrast.cjs app` 33/33 pasangan lulus (bukti `audit/raw/design-contrast-app-2026-12-03.json`), axe-core 0 pelanggaran (Generator dan Backup), suite inti 28/28, UI 146/146, a11y 60/60, 0 error JS, 0 kontrol native. Screenshot sesudah 390px di folder `analisis/screenshots/vidprompt-sesudah/` (milik pemilik, di luar repo).
+- ⏳ **RD-14** Mode gelap: token gelap Tuckii sudah ada di `:root` (`--gelap`, `--di-atas-gelap`, dst.), implementasi menunggu keputusan pemilik.
+- 📝 **RD-15** Optimasi opsional: subset file Caveat (75 KB, terbesar dari tiga font) dan opsi melepas JetBrains Mono bila ingin seragam penuh Sora. Menunggu keputusan pemilik.
+- 📝 **RD-16** Uji di perangkat Android nyata (WebView) untuk dropdown buatan, checkbox custom, dan metrik teks Sora. Belum tersedia perangkatnya di putaran ini.
+
+Perubahan yang menyentuh test: asersi yang memegang token/font lama (D2d, D4, D4b, D6, D8, A14a, A14a2, A17e) diperbarui ke nilai v2; interaksi `selectOption` diganti klik dropdown buatan. Inti verifikasi tetap sama, hanya nilai acuannya yang mengikuti keputusan desain baru.
+
 
 ## 4. Yang sudah baik dan harus dipertahankan (BAIK)
 

@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-03T01:22:26.727Z",
+  "ranAt": "2026-12-03T04:10:16.279Z",
   "passed": 146,
   "failed": 0,
   "results": [
@@ -496,7 +496,7 @@
       "status": "PASS"
     },
     {
-      "name": "D2d blok prompt: monospace bundel di atas canvas",
+      "name": "D2d blok prompt: monospace bundel di atas kertas",
       "status": "PASS"
     },
     {
@@ -508,7 +508,7 @@
       "status": "PASS"
     },
     {
-      "name": "D4 document.fonts.check PJS 400/700 & JBM",
+      "name": "D4 document.fonts.check Sora 400/800, Caveat 700 & JBM",
       "status": "PASS"
     },
     {
