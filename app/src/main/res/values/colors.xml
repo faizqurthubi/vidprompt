@@ -4,5 +4,5 @@
     <color name="bg">#FFFBF1</color>
     <color name="surface">#FFFFFF</color>
     <color name="brand">#FFD166</color>
-    <color name="ic_launcher_background">#B8FB00</color>
+    <color name="ic_launcher_background">#ffffff</color>
 </resources>

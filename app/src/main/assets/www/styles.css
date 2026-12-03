@@ -44,8 +44,6 @@
   --pastel-kuning: #FFF1C2; --pastel-biru: #DCEFF8; --pastel-pink: #FFDCE7; --pastel-ungu: #E6DEFF; --pastel-hijau: #D8F1DE;
   /* warna label chip (dari .guide-label Tuckii, dilihat dari referensi pemilik) */
   --chip-kuning: #FFE88D; --chip-hijau: #C7E7CF; --chip-pink: #FFC3D4;
-  /* warna aset logo baru (hanya untuk ikon/logo, bukan token UI) */
-  --logo-lima: #B8FB00; --logo-pink: #FD8CC2; --logo-rose: #FB7497;
   /* pasangan gelap untuk mode gelap nanti */
   --gelap: #161714; --gelap-2: #201F1C; --garis-gelap: #3B3934;
   --di-atas-gelap: #F5F2EA; --salinan-gelap: #CFCAC0; --redup-gelap: #A39E93;
@@ -137,12 +135,12 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .tabs button .icon { width: 18px; height: 18px; flex-basis: 18px; }
 @media (max-width: 639px) { .tabs button .icon { display: none; } } /* tab mobile: teks saja agar muat 360 px */
 @media (min-width: 640px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.tabs.bank-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; } /* sub-tab di halaman Bank: Produk · Character · Template */
+.tabs.bank-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* sub-tab Bank di baris tab atas: ruang napas sama dengan tab Generator/Riwayat */
 .page { padding: 4px 12px 48px; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1120px; margin: 0 auto; } /* maks 1120 px (DESIGN.md) */
 
 /* --------------------------------------------- sidebar (panel terang, bahasa Tuckii) */
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: var(--fs-lead); padding: 4px 2px 8px; }
-.logo { display: inline-flex; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--logo-lima); color: var(--tinta); border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); align-items: center; justify-content: center; }
+.logo { display: inline-flex; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--putih); color: var(--tinta); border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); align-items: center; justify-content: center; }
 .logo .icon { width: 18px; height: 18px; flex-basis: 18px; }
 .logo svg { width: 24px; height: 24px; } /* merek: logo baru pemilik (karakter balon prompt), path berwarna asli */
 .side-label { font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: .04em; color: var(--redup); margin-top: 8px; }
