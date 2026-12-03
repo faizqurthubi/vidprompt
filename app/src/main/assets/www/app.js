@@ -370,6 +370,28 @@
     var main = $('.main'); if (main && main.scrollTo) main.scrollTo(0, 0);
   }
 
+  /* Tangani keyboard layar sentuh: keyboard mengambang di atas halaman, jadi lapisan modal
+     harus diangkat setinggi keyboard. Ukuran diambil dari visualViewport lalu dipasang sebagai
+     --keyboard-inset; CSS memakainya untuk modal dan toast. */
+  function perbaruiInsetKeyboard() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var tinggi = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty('--keyboard-inset', tinggi + 'px');
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', perbaruiInsetKeyboard);
+    window.visualViewport.addEventListener('scroll', perbaruiInsetKeyboard);
+    perbaruiInsetKeyboard();
+  }
+  // bantu input yang sedang diedit tetap terlihat setelah keyboard terbuka
+  document.addEventListener('focusin', function (e) {
+    if (!e.target.matches || !e.target.matches('.modal input, .modal textarea')) return;
+    setTimeout(function () {
+      try { e.target.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (_) {}
+    }, 250);
+  });
+
   /* kunci gulir latar saat modal/drawer terbuka.
      body dipasangi position:fixed (paling kokoh untuk Android WebView) dan <html> ikut dikunci,
      karena overflow-x:hidden di <html> membuat kunci overflow:hidden di body tidak mengunci viewport. */
