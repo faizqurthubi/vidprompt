@@ -194,7 +194,7 @@ Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau 
 - Ikon Lucide yang sudah ada, stroke 2px, 18px di tombol dan 20px mandiri.
 - Tidak ada animasi masuk saat scroll. Gerak hanya untuk umpan balik tekan, buka-tutup panel, dan toast.
 - Yang tidak diambil dari Tuckii: maskot, stiker miring, ilustrasi, foto, teks, dan logo. Karakter aplikasi datang dari tipografi Sora yang tebal, kontras tinta-kertas-kuning, dan ketegasan garis.
-- Logo dan ikon launcher memakai bentuk logo milik pemilik (`logo_icon_vidprompt_baru.eps`), tetapi warnanya tunduk pada token: latar putih, karakter kuning, garis tinta. Aturan warna aset lama (limau/pink/rose) dicabut atas keputusan pemilik (3 Des 2026): semua warna ikon dan logo wajib memakai token. Ikon antarmuka dari paket with-icons-brutal juga dipetakan ke token (kuning paket ke `kuning`, pink ke `kuning`, hijau ke `putih`, biru ke biru `kat-5`, krem ke `kertas`, hitam ke `tinta`).
+- Logo dan ikon launcher memakai bentuk logo milik pemilik (`logo_icon_vidprompt_baru.eps`), tetapi warnanya tunduk pada token: latar putih, karakter kuning, garis tinta. Aturan warna aset lama (limau/pink/rose) dicabut atas keputusan pemilik (3 Des 2026), dan itu berlaku untuk logo serta favicon saja. Ikon antarmuka dari paket with-icons-brutal memakai warna paketnya apa adanya, jangan dipetakan ke token (koreksi pemilik atas RD-33, rilis v1.2.4). Pengecualian satu-satunya: ikon hapus (`trash`, `trash-2`) memakai `stempel` menggantikan kuning paket (RD-35).
 
 ## Label chip (status dan indikator)
 
