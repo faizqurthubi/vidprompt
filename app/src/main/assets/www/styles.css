@@ -121,12 +121,16 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 12px 8px; } /* v1.1.0: Generator · Riwayat */
 .tabs button {
   min-height: 44px; border: 2px solid var(--tinta); background: var(--putih); border-radius: var(--radius-control);
-  font-weight: 500; font-size: var(--fs-body); color: var(--redup); padding: 6px 4px;
-  transition: color .15s, background-color .15s;
+  font-weight: 700; font-size: var(--fs-body); color: var(--tinta); padding: 6px 4px;
+  box-shadow: var(--shadow-press);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s, color .15s;
 }
 /* tab aktif: teks tinta + indikator kuning 3 px di tepi bawah (tab tetap kelompok tenang) */
-.tabs button.active { background: var(--putih); border-color: var(--tinta); color: var(--tinta); box-shadow: inset 0 -3px 0 var(--kuning); }
-.tabs button:not(:disabled):hover { background: var(--kertas); color: var(--tinta); }
+.tabs button.active { background: var(--kuning); border-color: var(--tinta); color: var(--tinta); box-shadow: var(--shadow-press); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tabs button:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+}
+.tabs button:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
 .tabs button:not(:disabled):active { background: var(--kertas); }
 .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .tabs button .icon { width: 18px; height: 18px; flex-basis: 18px; }
@@ -296,7 +300,7 @@ input[type=file] { max-width: 100%; font-size: 14px; min-height: 44px; padding: 
   .btn.solid:not(:disabled):hover { box-shadow: 6px 6px 0 var(--kuning); }
 }
 .btn.danger { background: var(--stempel); border-color: var(--tinta); color: var(--putih); }
-.btn.ghost { border: 0; background: transparent; box-shadow: none; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+.btn.ghost { border: 0; background: transparent; box-shadow: none; color: var(--tinta); text-decoration: underline; text-decoration-color: var(--kuning); text-decoration-thickness: 3px; text-underline-offset: 3px; }
 .btn.ghost:not(:disabled):hover, .btn.ghost:not(:disabled):active { background: var(--kertas); box-shadow: none; transform: none; }
 .btn.ghost.danger { color: var(--stempel); }
 .btn.small { min-height: 44px; padding: 0 12px; font-size: 14px; }
@@ -314,17 +318,18 @@ input[type=file] { max-width: 100%; font-size: 14px; min-height: 44px; padding: 
 .icon-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
 .row-actions.sticky { position: sticky; bottom: 0; background: var(--putih); padding: 12px 0 4px; border-top: 1px solid var(--garis); margin-top: 16px; z-index: 5; }
-.link { background: none; border: 0; color: var(--tinta); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; padding: 12px 10px; font: inherit; font-weight: 700; } /* inline: padding memperluas area sentuh >= 44 px tanpa memindah baris */
+.link { background: none; border: 0; color: var(--tinta); text-decoration: underline; text-decoration-color: var(--kuning); text-decoration-thickness: 3px; text-underline-offset: 3px; padding: 12px 10px; font: inherit; font-weight: 700; } /* inline: padding memperluas area sentuh >= 44 px tanpa memindah baris */
 .link:not(:disabled):hover { background: var(--kertas); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; } /* wadah tombol kecil (bukan pil): tombol aksi selalu radius control */
 .btn.mono { font-family: var(--font-prompt); font-size: 14px; } /* variabel template = nilai teknis (monospace) */
 
 /* ------------------------------------------------------- status & pill */
-.status { border-radius: var(--radius-control); padding: 12px 16px; margin: 12px 0; border: 1px solid; border-left-width: 4px; font-size: 14px; background: var(--putih); color: var(--tinta); }
+.status { border-radius: var(--radius-control); padding: 12px 16px; margin: 12px 0; border: 2px solid var(--tinta); font-size: 14px; background: var(--putih); color: var(--tinta); box-shadow: var(--shadow-press); }
 .status b { font-weight: 700; }
-.status.ok { border-color: var(--sukses-teks); } .status.ok b { color: var(--sukses-teks); }
-.status.warn { border-color: var(--peringatan); } .status.warn b { color: var(--peringatan); }
-.status.bad { border-color: var(--stempel); } .status.bad b { color: var(--stempel); }
+.status.ok { background: var(--chip-hijau); }
+.status.warn { background: var(--chip-kuning); }
+.status.bad { background: var(--chip-pink); }
+.status.ok b, .status.warn b, .status.bad b { color: var(--tinta); }
 .status .btn { margin-top: 8px; }
 .pill { display: inline-block; padding: 3px 9px; border-radius: 6px; border: 2px solid var(--tinta); background: var(--chip-pink); color: var(--tinta); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .pill.ok { background: var(--chip-hijau); }
