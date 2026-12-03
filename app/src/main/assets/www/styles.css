@@ -44,6 +44,8 @@
   --pastel-kuning: #FFF1C2; --pastel-biru: #DCEFF8; --pastel-pink: #FFDCE7; --pastel-ungu: #E6DEFF; --pastel-hijau: #D8F1DE;
   /* warna label chip (dari .guide-label Tuckii, dilihat dari referensi pemilik) */
   --chip-kuning: #FFE88D; --chip-hijau: #C7E7CF; --chip-pink: #FFC3D4;
+  /* warna aset logo baru (hanya untuk ikon/logo, bukan token UI) */
+  --logo-lima: #B8FB00; --logo-pink: #FD8CC2; --logo-rose: #FB7497;
   /* pasangan gelap untuk mode gelap nanti */
   --gelap: #161714; --gelap-2: #201F1C; --garis-gelap: #3B3934;
   --di-atas-gelap: #F5F2EA; --salinan-gelap: #CFCAC0; --redup-gelap: #A39E93;
@@ -135,9 +137,9 @@ body.drawer-open .sidebar { transform: translateX(0); }
 
 /* --------------------------------------------- sidebar (panel terang, bahasa Tuckii) */
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: var(--fs-lead); padding: 4px 2px 8px; }
-.logo { display: inline-flex; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--kuning); color: var(--tinta); border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); align-items: center; justify-content: center; }
+.logo { display: inline-flex; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--logo-lima); color: var(--tinta); border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); align-items: center; justify-content: center; }
 .logo .icon { width: 18px; height: 18px; flex-basis: 18px; }
-.logo svg { width: 22px; height: 22px; fill: currentColor; stroke: none; } /* merek: logo pemilik (balon prompt >_), path fill; viewBox 3437x3084 -> proporsional */
+.logo svg { width: 24px; height: 24px; } /* merek: logo baru pemilik (karakter balon prompt), path berwarna asli */
 .side-label { font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: .04em; color: var(--redup); margin-top: 8px; }
 .project-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; }
 .project-list:empty::after { content: "Belum ada project lain."; color: var(--redup); font-size: 14px; padding: 0 8px; }

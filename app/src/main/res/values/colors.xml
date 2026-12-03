@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- token docs/DESIGN.md: canvas, surface, accent (satu aksen; tanpa warna kedua) -->
-    <color name="bg">#F6F4EF</color>
+    <color name="bg">#FFFBF1</color>
     <color name="surface">#FFFFFF</color>
-    <color name="brand">#0F5C5A</color>
-    <color name="ic_launcher_background">#0F5C5A</color>
+    <color name="brand">#FFD166</color>
+    <color name="ic_launcher_background">#B8FB00</color>
 </resources>
