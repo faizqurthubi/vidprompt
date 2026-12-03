@@ -4,7 +4,7 @@
 - **Sumber kritik:** `HANDOFF-AI.md` (Drive, folder privat VidPrompt, 2026-12-02) → 18 temuan + 6 kritik utama + 11 aturan kerja + DoD + 4 pertanyaan.
 - **Bukti:** `audit/anti-slop/audit-001-2026-12-02.md` (sebelum), `audit/anti-slop/audit-001-after-2026-12-02.md` (sebelum/sesudah), data mentah `audit/raw/baseline-2026-12-02.json` & `audit/raw/after-2026-12-02.json`, screenshot `audit/screenshots/{before,after}/`.
 - **Bukti putaran 3:** `audit/anti-slop/audit-002-design-2026-12-02.md`; data mentah `audit/raw/{design-contrast-design,design-contrast-app,fonts-fetch,fonts-verify,elevateos-extract}-2026-12-02.json`, `audit/raw/after-2026-12-02.json` (diperbarui), screenshot `audit/screenshots/after/` (diperbarui); `docs/DESIGN.md` = salinan `DESIGN.md` pemilik (Drive, draft-v1).
-- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**.
+- **Diperbarui:** 2026-12-02, setelah putaran perbaikan 1 (T-01…10, 12, 16, 18), persetujuan T-11 (em dash), **putaran 3: verifikasi Playwright + penerapan `DESIGN.md` pemilik**, dan **putaran 4: bank universal (ARCH-01…05, v1.1.0)**, **putaran 5: logo & ikon pemilik (ICON-06, v1.1.1, 3 Des 2026)**.
 
 ## Legenda status
 
@@ -244,7 +244,7 @@ Semua butir berasal dari aturan `docs/DESIGN.md`; angka bukti ada di `audit/anti
 
 ---
 
-### 3c. Ikon launcher & teks perintah → ikon Lucide (ICON) — 2 Des 2026, `audit/anti-slop/audit-003-icons-2026-12-02.md`
+### 3c. Ikon launcher & teks perintah → ikon Lucide (ICON) — 2 Des 2026, `audit/anti-slop/audit-003-icons-2026-12-02.md`; ICON-06 3 Des 2026, `audit/icons/logo-2026-12-03/`
 
 | Kode | Butir | Status | Keterangan |
 |---|---|---|---|
@@ -253,6 +253,7 @@ Semua butir berasal dari aturan `docs/DESIGN.md`; angka bukti ada di `audit/anti
 | ICON-03 | 31 tombol ikon+teks (Buat prompt, Salin prompt, Tambah produk, Impor CSV, Ekspor/Impor, Simpan…). | ✅ v1.0.3 | Disetujui; "+ Produk" → "Tambah produk"; Batal/Lanjutkan/Tutup tetap teks. |
 | ICON-04 | Navigasi sidebar ikon+teks (`text-cursor-input`, `user`, `package`, `layout-template`, `history`, `database-backup`). | ✅ v1.0.3 | Disetujui; tab <640 px menyembunyikan ikon (teks saja). |
 | ICON-05 | Ikon buatan sendiri (close/trash/copy/lock/unlock/camera/info/check/cross) → Lucide + `assets/www/licenses/lucide.txt` (ISC). | ✅ v1.0.3 | 30 kunci ikon Lucide di `ICONS`; lisensi ISC dibundel di APK. |
+| ICON-06 | **Ganti ikon & logo dengan file pemilik** `VidPrompt_logo_icon.eps` (Illustrator 22, 2024): "jangan ada perubahan bentuk; sesuaikan warna & ukuran proporsional saja". Aturan pemilik: dipakai untuk aplikasi (rileas publik diputuskan pemilik 3 Des 2026). | ✅ v1.1.1 | Konversi vektor (Ghostscript→PDF→SVG), 3 path; hanya skala seragam + translasi; **IoU 99,57 %** vs EPS; putih di atas aksen `#0F5C5A`, zona aman Ø66 dp (52,3×47,0 dp); monochrome + sidebar (`fill: currentColor`) + favicon; atribusi Vecteezy dihapus dari README. Suite core 28 · UI 146 · a11y 60 · kontras 27; APK v1.1.1 diverifikasi. **Belum dilihat di launcher nyata.** |
 
 ### 3d. Arsitektur: bank universal produk · character · template (ARCH) — 2 Des 2026, `audit/architecture/audit-004-bank-universal-2026-12-02.md`
 
@@ -383,7 +384,7 @@ Untuk setiap nomor yang dikerjakan:
 - Nama project 2 baris menambah tinggi header **hanya** untuk nama panjang (T-17 masih terbuka).
 - `.card p { max-width: 34em }` membuat paragraf lebih sempit (544 px) dari kartu di layar lebar — sesuai DESIGN.md; mudah dibalik (1 baris).
 
-**Langkah berikutnya (menunggu pemilik):** tinjau hasil putaran 3 (screenshot `audit/screenshots/after/`, audit-002) → putuskan T-17 (header) → BARU-03 (`aria-live`) → ✅ Release GitHub v1.0.1 diterbitkan (2 Des 2026) → ✅ BARU-04 diperbaiki (APK v1.0.2 dibangun) → ✅ Release v1.0.2 diterbitkan (2 Des 2026) → **uji pasang di HP** (belum dilakukan; uji juga Pilih file CSV) → putuskan TANYA-05 (XLS) → ✅ ICON-02…05 diterapkan (v1.0.3 dibangun) → ✅ Release v1.0.3 diterbitkan (2 Des 2026, https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.3, Latest) → **uji pasang di HP** (ikon launcher, ikon perintah, pemilih CSV) → ✅ **ARCH-02…05** diterapkan sebagai **v1.1.0** (bank universal; keputusan B/one/keep/now; dibangun & diverifikasi 2 Des 2026) → **uji pasang di HP v1.1.0** (belum dilakukan; terutama migrasi data nyata & salinan pre-v2) → putuskan TANYA-05 (XLS) → tinjau Delivery Gate. Opsional: bila Drive `DESIGN.md` berubah, salin ulang ke `docs/DESIGN.md` dan jalankan `design-contrast.cjs app`.
+**Langkah berikutnya (menunggu pemilik):** tinjau hasil putaran 3 (screenshot `audit/screenshots/after/`, audit-002) → putuskan T-17 (header) → BARU-03 (`aria-live`) → ✅ Release GitHub v1.0.1 diterbitkan (2 Des 2026) → ✅ BARU-04 diperbaiki (APK v1.0.2 dibangun) → ✅ Release v1.0.2 diterbitkan (2 Des 2026) → **uji pasang di HP** (belum dilakukan; uji juga Pilih file CSV) → putuskan TANYA-05 (XLS) → ✅ ICON-02…05 diterapkan (v1.0.3 dibangun) → ✅ Release v1.0.3 diterbitkan (2 Des 2026, https://github.com/faizqurthubi/vidprompt/releases/tag/v1.0.3, Latest) → **uji pasang di HP** (ikon launcher, ikon perintah, pemilih CSV) → ✅ **ARCH-02…05** diterapkan sebagai **v1.1.0** (bank universal; keputusan B/one/keep/now; dibangun & diverifikasi 2 Des 2026) → **uji pasang di HP v1.1.0** (belum dilakukan; terutama migrasi data nyata & salinan pre-v2) → ✅ **ICON-06** logo pemilik diterapkan sebagai **v1.1.1** (dibangun, diverifikasi & dirilis 3 Des 2026, https://github.com/faizqurthubi/vidprompt/releases/tag/v1.1.1) → **uji pasang di HP v1.1.1** (ikon launcher & tema monochrome) → putuskan TANYA-05 (XLS) → tinjau Delivery Gate. Opsional: bila Drive `DESIGN.md` berubah, salin ulang ke `docs/DESIGN.md` dan jalankan `design-contrast.cjs app`.
 
 ## Lampiran A — Inventaris token visual SEBELUM `DESIGN.md` (historis; bahan T-15 pada putaran 1)
 

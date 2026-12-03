@@ -5,16 +5,16 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <!-- Monochrome (ikon bertema Android 13+): bentuk sama, sistem mewarnai.
-         Trace ulang "Simple Prompt icon" (Rikas Dzihab, Vecteezy 47428370; lisensi Free, atribusi di README):
-         balon bicara + simbol prompt >_ . Garis putih 5/108 di atas latar accent docs/DESIGN.md. -->
-    <group
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round">
-        <path android:pathData="M36,32 H72 A9,9 0 0 1 81,41 V63 A9,9 0 0 1 72,72 H63 L54,80 L45,72 H36 A9,9 0 0 1 27,63 V41 A9,9 0 0 1 36,32 Z" />
-        <path android:pathData="M38,44 L47,52.5 L38,61" />
-        <path android:pathData="M54,61 H65" />
-    </group>
+         Sumber: VidPrompt_logo_icon.eps (pemilik, Illustrator 22, 2024-06-30) -> konversi vektor (Ghostscript -> PDF -> SVG).
+         BENTUK TIDAK DIUBAH; hanya warna (putih di atas latar accent docs/DESIGN.md #0F5C5A) dan skala seragam
+         (titik terjauh 33/108 = zona aman ikon adaptif Ø66dp). viewBox asli 4000pt, rasio 1,114:1. -->
+    <path android:fillType="evenOdd"
+        android:fillColor="#FFFFFF"
+        android:pathData="M 76.68 64.62 C 76.68 65.59 75.89 66.37 74.93 66.37 L 60.95 66.37 C 60.42 66.37 59.92 66.61 59.59 67.02 L 54 73.99 L 48.41 67.02 C 48.08 66.61 47.58 66.37 47.05 66.37 L 33.07 66.37 C 32.11 66.37 31.32 65.59 31.32 64.62 L 31.32 35.75 C 31.32 34.79 32.11 34.01 33.07 34.01 L 74.93 34.01 C 75.89 34.01 76.68 34.79 76.68 35.75 Z M 74.93 30.52 L 33.07 30.52 C 30.18 30.52 27.84 32.87 27.84 35.75 L 27.84 64.62 C 27.84 67.51 30.18 69.86 33.07 69.86 L 46.21 69.86 L 51.28 76.18 C 51.94 77.01 52.94 77.48 54 77.48 C 55.06 77.48 56.06 77.01 56.72 76.17 L 61.79 69.86 L 74.93 69.86 C 77.82 69.86 80.16 67.51 80.16 64.62 L 80.16 35.75 C 80.16 32.87 77.82 30.52 74.93 30.52" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 53.09 48.88 L 45.57 42.23 C 44.85 41.59 43.75 41.65 43.11 42.38 C 42.47 43.1 42.54 44.2 43.26 44.84 L 49.3 50.19 L 43.26 55.54 C 42.54 56.17 42.47 57.28 43.11 58 C 43.46 58.39 43.93 58.59 44.42 58.59 C 44.83 58.59 45.24 58.44 45.57 58.15 L 53.09 51.49 C 53.47 51.16 53.68 50.69 53.68 50.19 C 53.68 49.69 53.47 49.21 53.09 48.88" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 63.58 55.1 L 55.08 55.1 C 54.12 55.1 53.34 55.88 53.34 56.84 C 53.34 57.81 54.12 58.59 55.08 58.59 L 63.58 58.59 C 64.55 58.59 65.33 57.81 65.33 56.84 C 65.33 55.88 64.55 55.1 63.58 55.1" />
 </vector>

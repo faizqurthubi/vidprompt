@@ -2,142 +2,142 @@ TAP version 13
 # Subtest: A1. Data awal: bank berisi produk/character/template, project hanya merujuk
 ok 1 - A1. Data awal: bank berisi produk/character/template, project hanya merujuk
   ---
-  duration_ms: 30.608472
+  duration_ms: 16.387537
   ...
 # Subtest: A2. Dua project memakai character & produk yang sama dari bank; perubahan bank terlihat di semua project
 ok 2 - A2. Dua project memakai character & produk yang sama dari bank; perubahan bank terlihat di semua project
   ---
-  duration_ms: 1.095237
+  duration_ms: 0.734235
   ...
 # Subtest: A3. Hapus entitas bank: ditolak bila masih dirujuk project (dengan penjelasan), berhasil bila tidak
 ok 3 - A3. Hapus entitas bank: ditolak bila masih dirujuk project (dengan penjelasan), berhasil bila tidak
   ---
-  duration_ms: 0.969513
+  duration_ms: 0.549156
   ...
 # Subtest: A4. restoreBuiltInTemplates hanya menambah yang hilang; addSampleData menambah entitas contoh ke bank + project
 ok 4 - A4. restoreBuiltInTemplates hanya menambah yang hilang; addSampleData menambah entitas contoh ke bank + project
   ---
-  duration_ms: 1.567406
+  duration_ms: 0.71518
   ...
 # Subtest: A5. duplicateProject: ID baru, merujuk bank yang sama, riwayat tidak disalin
 ok 5 - A5. duplicateProject: ID baru, merujuk bank yang sama, riwayat tidak disalin
   ---
-  duration_ms: 3.350364
+  duration_ms: 1.725507
   ...
 # Subtest: A6. normalizeData memperbaiki rujukan yang hilang tanpa crash
 ok 6 - A6. normalizeData memperbaiki rujukan yang hilang tanpa crash
   ---
-  duration_ms: 3.066371
+  duration_ms: 1.894383
   ...
 # Subtest: A7. deleteProject: project terakhir dihapus → dibuat project kosong baru; bank tidak berubah
 ok 7 - A7. deleteProject: project terakhir dihapus → dibuat project kosong baru; bank tidak berubah
   ---
-  duration_ms: 1.033802
+  duration_ms: 0.476164
   ...
 # Subtest: B1. Migrasi v1: produk/character/template tiap project dipindah ke bank; project merujuk
 ok 8 - B1. Migrasi v1: produk/character/template tiap project dipindah ke bank; project merujuk
   ---
-  duration_ms: 3.622845
+  duration_ms: 1.583198
   ...
 # Subtest: B2. Migrasi: produk identik digabung; yang hampir sama disimpan keduanya + ditandai
 ok 9 - B2. Migrasi: produk identik digabung; yang hampir sama disimpan keduanya + ditandai
   ---
-  duration_ms: 3.216625
+  duration_ms: 1.327956
   ...
 # Subtest: B3. Migrasi: character identik digabung; nama sama isi beda disimpan keduanya + ditandai
 ok 10 - B3. Migrasi: character identik digabung; nama sama isi beda disimpan keduanya + ditandai
   ---
-  duration_ms: 3.629166
+  duration_ms: 2.016976
   ...
 # Subtest: B4. Migrasi: draf & riwayat dipertahankan; template ubahan pengguna dipertahankan
 ok 11 - B4. Migrasi: draf & riwayat dipertahankan; template ubahan pengguna dipertahankan
   ---
-  duration_ms: 1.08983
+  duration_ms: 0.678345
   ...
 # Subtest: B5. Migrasi mempertahankan ID produk & character; project lama tetap merujuk
 ok 12 - B5. Migrasi mempertahankan ID produk & character; project lama tetap merujuk
   ---
-  duration_ms: 0.658313
+  duration_ms: 0.423461
   ...
 # Subtest: C1. Prompt memakai character & produk dari bank, dengan nama project yang benar
 ok 13 - C1. Prompt memakai character & produk dari bank, dengan nama project yang benar
   ---
-  duration_ms: 0.767676
+  duration_ms: 0.451341
   ...
 # Subtest: C2. Tanpa character terpilih → prompt ditolak dengan alasan yang jelas
 ok 14 - C2. Tanpa character terpilih → prompt ditolak dengan alasan yang jelas
   ---
-  duration_ms: 0.650053
+  duration_ms: 0.364263
   ...
 # Subtest: C3. BAHAN kurang memblokir; penanda "Belum diketahui" diterima
 ok 15 - C3. BAHAN kurang memblokir; penanda "Belum diketahui" diterima
   ---
-  duration_ms: 1.323796
+  duration_ms: 0.770279
   ...
 # Subtest: C3b. Field opsional yang dibutuhkan template memblokir jika kosong
 ok 16 - C3b. Field opsional yang dibutuhkan template memblokir jika kosong
   ---
-  duration_ms: 0.613089
+  duration_ms: 0.411527
   ...
 # Subtest: C4. Template tidak dapat menghilangkan bagian wajib
 ok 17 - C4. Template tidak dapat menghilangkan bagian wajib
   ---
-  duration_ms: 14.108192
+  duration_ms: 12.310484
   ...
 # Subtest: C5. Template storyboard & video meminta input tambahan yang diperlukan
 ok 18 - C5. Template storyboard & video meminta input tambahan yang diperlukan
   ---
-  duration_ms: 2.511957
+  duration_ms: 0.922352
   ...
 # Subtest: C5b. Riwayat adalah snapshot; ganti character tidak mengubah riwayat lama
 ok 19 - C5b. Riwayat adalah snapshot; ganti character tidak mengubah riwayat lama
   ---
-  duration_ms: 1.878789
+  duration_ms: 0.478872
   ...
 # Subtest: C5c. Variabel template & sanitasi tetap bekerja
 ok 20 - C5c. Variabel template & sanitasi tetap bekerja
   ---
-  duration_ms: 2.250074
+  duration_ms: 0.623867
   ...
 # Subtest: C5d. Template aktif hilang dari bank → NO_TEMPLATE; buildPrompt mengembalikan null
 ok 21 - C5d. Template aktif hilang dari bank → NO_TEMPLATE; buildPrompt mengembalikan null
   ---
-  duration_ms: 1.367373
+  duration_ms: 0.367135
   ...
 # Subtest: C5e. Project baru tanpa pilihan bank: semua status "belum dipilih"; pilih dari bank → bisa prompt
 ok 22 - C5e. Project baru tanpa pilihan bank: semua status "belum dipilih"; pilih dari bank → bisa prompt
   ---
-  duration_ms: 1.27721
+  duration_ms: 0.442215
   ...
 # Subtest: D1. Backup "project" hanya membawa entitas yang dirujuk; backup "all" membawa seluruh bank
 ok 23 - D1. Backup "project" hanya membawa entitas yang dirujuk; backup "all" membawa seluruh bank
   ---
-  duration_ms: 4.229735
+  duration_ms: 1.856136
   ...
 # Subtest: D1b. Backup "all" untuk data hasil migrasi v1 tetap valid dan bisa dipulihkan
 ok 24 - D1b. Backup "all" untuk data hasil migrasi v1 tetap valid dan bisa dipulihkan
   ---
-  duration_ms: 3.197737
+  duration_ms: 1.244226
   ...
 # Subtest: D1c. Impor backup v1 tetap didukung (dimigrasikan saat impor)
 ok 25 - D1c. Impor backup v1 tetap didukung (dimigrasikan saat impor)
   ---
-  duration_ms: 3.349354
+  duration_ms: 1.194143
   ...
 # Subtest: D2. applyBackup copy/replace: project & bank ditambah/diganti; ID bentrok tidak menimpa
 ok 26 - D2. applyBackup copy/replace: project & bank ditambah/diganti; ID bentrok tidak menimpa
   ---
-  duration_ms: 5.53181
+  duration_ms: 2.374148
   ...
 # Subtest: E1. Project contoh: detail sesuai, field tak dikenal ditandai, tidak ada link/klaim karangan
 ok 27 - E1. Project contoh: detail sesuai, field tak dikenal ditandai, tidak ada link/klaim karangan
   ---
-  duration_ms: 1.232369
+  duration_ms: 0.563037
   ...
 # Subtest: E2. Data bertahan setelah diserialisasi & dimuat ulang (simulasi tutup/buka aplikasi); core bebas jaringan
 ok 28 - E2. Data bertahan setelah diserialisasi & dimuat ulang (simulasi tutup/buka aplikasi); core bebas jaringan
   ---
-  duration_ms: 2.655451
+  duration_ms: 1.707354
   ...
 1..28
 # tests 28
@@ -147,4 +147,4 @@ ok 28 - E2. Data bertahan setelah diserialisasi & dimuat ulang (simulasi tutup/b
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 229.68966
+# duration_ms 145.478144

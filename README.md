@@ -28,7 +28,7 @@ VidPrompt **bukan** alat posting otomatis dan **bukan** pembuat video. Hasil akh
 | Penyimpanan | File lokal di storage pribadi aplikasi (tulis atomik + `fsync`); pesan jelas bila gagal simpan; data rusak disalin ke `vidprompt-corrupt-*.json` sebelum mulai ulang | ✅ |
 | Data contoh | Project “Contoh Video Produk” · Celana Jogger Baho · Fashion pria, dengan detail visual, talent, lingkungan, gaya, dan contoh adegan Video 1 & 2 yang bisa diedit; ditandai **“DATA CONTOH — periksa dan sesuaikan sebelum digunakan”**; field tak dikenal ditandai “Belum diketahui” | ✅ |
 | AI / online | Integrasi Gemini **belum diimplementasikan** (ditampilkan sebagai rencana pengembangan; tidak ada tombol palsu); struktur data terpisah dari UI sehingga mudah ditambahkan | ⚠ rencana |
-| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif sendiri, versionCode 5 / versionName 1.1.0, APK release ditandatangani, ikon launcher & ikon perintah Lucide | ✅ |
+| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif **logo pemilik** (vektor dari EPS, bentuk asli), versionCode 6 / versionName 1.1.1, APK release ditandatangani, ikon perintah Lucide | ✅ |
 
 ---
 
@@ -143,10 +143,10 @@ Versi terkunci: AGP 8.5.2 · Kotlin 1.9.24 · Gradle 8.9 · compileSdk/targetSdk
 
 ## 6. Memasang APK (tanpa coding)
 
-1. Salin file `dist/VidPrompt-1.1.0-release.apk` ke HP Android (8.0 / API 26 ke atas).
+1. Salin file `dist/VidPrompt-1.1.1-release.apk` ke HP Android (8.0 / API 26 ke atas).
 2. Buka file itu dari File Manager / browser unduhan HP.
 3. Bila diminta, izinkan **“Instal aplikasi tidak dikenal”** untuk aplikasi yang dipakai membuka file (hanya untuk instalasi ini).
-4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon teal dengan balon bicara putih berisi simbol prompt `>_`).
+4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon teal dengan balon bicara putih berisi simbol prompt `>_` – logo pemilik).
 5. Update berikutnya: pasang APK baru di atas yang lama (tanda tangan sama) — data tetap ada.
 
 ## 7. Backup tanpa coding
@@ -171,7 +171,7 @@ node tests/ui/a11y.test.cjs       # regresi aksesibilitas/mobile (fokus keyboard
 
 Hasil terakhir dan daftar ceklis dengan bukti: **[docs/TEST-REPORT.md](docs/TEST-REPORT.md)**.
 
-Ringkas (v1.1.0, 2026-12-02): **28/28** uji logika inti lolos; **146/146** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800, migrasi data v1 tiruan; termasuk aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **60/60** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK **v1.1.0** (`dist/VidPrompt-1.1.0-release.apk`, versionCode 5) diverifikasi dengan `apksigner verify` (skema v2 OK, sertifikat sama dengan v1.0.0–v1.0.3) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 5, versionName 1.1.0, label VidPrompt, tanpa izin INTERNET); rincian di `docs/RELEASE-NOTES-v1.1.0.md`.
+Ringkas (v1.1.1, 2026-12-03; suite sama dengan v1.1.0 + verifikasi logo): **28/28** uji logika inti lolos; **146/146** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800, migrasi data v1 tiruan; termasuk aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **60/60** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK **v1.1.1** (`dist/VidPrompt-1.1.1-release.apk`, versionCode 6) diverifikasi dengan `apksigner verify` (skema v2 OK, sertifikat sama dengan v1.0.0–v1.1.0) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 6, versionName 1.1.1, label VidPrompt, tanpa izin INTERNET); logo/ikon baru diverifikasi bentuknya (IoU 99,57 % EPS vs SVG, `audit/icons/logo-2026-12-03/`); rincian di `docs/RELEASE-NOTES-v1.1.1.md`.
 
 **Belum diuji**: aplikasi **belum dijalankan di HP/emulator Android sungguhan** (lingkungan build tidak menyediakan perangkat/emulator). Yang diuji hanyalah logika inti (Node), antarmuka (Chromium headless), dan artefak APK (signature, badging, alignment). Lihat daftar lengkap di `docs/TEST-REPORT.md`.
 
@@ -179,17 +179,17 @@ Ringkas (v1.1.0, 2026-12-02): **28/28** uji logika inti lolos; **146/146** asers
 
 ## 8b. Known issues & roadmap
 
-Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`). Putaran 3 (2026-12-02): `DESIGN.md` pemilik diverifikasi Playwright lalu diterapkan (ROADMAP §3b, DES-01…DES-12; keputusan T-14: tema terang + satu blok `night` pada sidebar). Putaran 4 (2026-12-02): **bank universal** (ROADMAP ARCH-01…05; audit-004). Masih ditunggu dari pemilik: T-17 (kepadatan header mobile), BARU-03 (`aria-live`), dan TANYA-05 (impor XLS/XLSX).
+Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADMAP.md](ROADMAP.md)**, lengkap dengan status ceklis, bukti sebelum/sesudah (`audit/`). Putaran 3 (2026-12-02): `DESIGN.md` pemilik diverifikasi Playwright lalu diterapkan (ROADMAP §3b, DES-01…DES-12; keputusan T-14: tema terang + satu blok `night` pada sidebar). Putaran 4 (2026-12-02): **bank universal** (ROADMAP ARCH-01…05; audit-004). Putaran 5 (2026-12-03): **logo & ikon pemilik** (ROADMAP ICON-06). Masih ditunggu dari pemilik: T-17 (kepadatan header mobile), BARU-03 (`aria-live`), dan TANYA-05 (impor XLS/XLSX).
 
 ## 8c. Kredit & lisensi pihak ketiga
 
-- Ikon aplikasi & merek: ditelusuri ulang (trace) menjadi vektor dari **"Simple Prompt icon"** oleh Rikas Dzihab di Vecteezy (sumber 47428370; lisensi Free, **atribusi wajib**). Pratinjau: `audit/icons/preview-2026-12-02.png`.
+- Ikon aplikasi & merek: **logo milik pemilik** (`VidPrompt_logo_icon.eps`, Adobe Illustrator, 2024) – dikonversi ke vektor (Ghostscript → PDF → SVG) **tanpa mengubah bentuk**; hanya warna (putih di atas aksen `#0F5C5A`; `currentColor` di sidebar) dan skala seragam (zona aman ikon adaptif Ø66 dp). Ikon sebelumnya (trace Vecteezy 47428370) sudah **tidak dipakai** sejak v1.1.1.
 - Font: Plus Jakarta Sans (tokotype) & JetBrains Mono (JetBrains) — SIL OFL 1.1 (`app/src/main/assets/www/fonts/OFL-*.txt`).
 - Ikon perintah & navigasi: **Lucide** v1.86.0 — ISC (`app/src/main/assets/www/licenses/lucide.txt`), digambar inline tanpa CDN.
 
 ## 9. Repositori & deploy key
 
-Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (terbaru **v1.1.0**: https://github.com/faizqurthubi/vidprompt/releases/tag/v1.1.0 · catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`, `docs/RELEASE-NOTES-v1.1.0.md`, `docs/RELEASE-NOTES-v1.0.2.md`, `docs/RELEASE-NOTES-v1.0.3.md`)
+Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (terbaru **v1.1.1**: https://github.com/faizqurthubi/vidprompt/releases/tag/v1.1.1 · catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`, `docs/RELEASE-NOTES-v1.1.0.md`, `docs/RELEASE-NOTES-v1.1.1.md`, `docs/RELEASE-NOTES-v1.0.2.md`, `docs/RELEASE-NOTES-v1.0.3.md`)
 
 Deploy key (SSH ed25519, khusus repositori ini) dibuat di luar repositori; **kunci privat tidak pernah dibagikan lewat chat**. Tambahkan kunci publik di GitHub → *Settings → Deploy keys → Add deploy key* (centang *Allow write access* bila dipakai untuk push), lalu:
 

@@ -44,7 +44,7 @@ NODE_PATH=/home/user/uitools/node_modules node audit/scripts/fonts-verify.cjs   
 
 Mencakup: maks satu tombol primary per layar di 6 rute + state hasil (D1–D2), tidak ada tombol berbentuk pil dan tidak ada `.chip` (D3), Plus Jakarta Sans/JetBrains Mono termuat dan dipakai body/tab/blok prompt (D4), tanpa emoji dan semua SVG `aria-hidden` (D5), variabel token = DESIGN.md, konten 1120 px, paragraf ≤ 70 karakter, h1 topbar 16 px/700, tidak ada teks < 13 px (D6), tile status generator 3 buah dengan ikon/label/status dalam grid 2 kolom (D7), hanya sidebar berlatar `night` dan toast terang (D8), empty state Riwayat 1 kalimat + 1 tombol (D9), error validasi di bawah input dengan `aria-invalid`/`aria-describedby` dan hilang saat diisi (D10), tanpa error konsol (D11).
 
-## B. Hasil ringkas (v1.1.0, 2026-12-02)
+## B. Hasil ringkas (v1.1.1, 2026-12-03; suite sama dengan v1.1.0, dijalankan ulang setelah ganti logo/ikon)
 
 | Suite | Jumlah | Lulus | Gagal | Bukti |
 |---|---|---|---|---|
@@ -59,6 +59,7 @@ Mencakup: maks satu tombol primary per layar di 6 rute + state hasil (D1–D2), 
 | Uji asap v1.1.0 (skrip lokal Playwright, 44 asersi: migrasi → modal sekali → buka ulang; project baru → pilih dari bank; hapus entitas dirujuk → ditolak; duplikat/hapus project tidak mengubah bank; overflow 1280/360; error konsol) | 44 | **44** | 0 | skrip tidak disertakan di repo (dijalankan di sesi build) |
 | Kontras token (`audit/scripts/design-contrast.cjs app`) | 27 | **27** | 0 | `audit/raw/design-contrast-app-2026-12-02.json` |
 | Font bundel (`audit/scripts/fonts-verify.cjs`) | PJS 400/500/700 + JBM 400/500 | **lolos** | 0 | `audit/raw/fonts-verify-2026-12-02.json` |
+| Bentuk logo baru (ICON-06): IoU render EPS asli vs SVG konversi 1000×1000 | 1 | **1** (99,57 %) | 0 | `audit/icons/logo-2026-12-03/pratinjau-logo.png` |
 | Error JS di konsol (ketiga ukuran) | 3 | **3** (0 error) | 0 | idem (`A16`, `B5`, `C2`) |
 
 Dua temuan saat suite dijalankan dan diperbaiki sebelum build: (1) **DESIGN.md "satu primary per layar"** — Bank Character menampilkan "Tambah character" (primary) bersamaan dengan "Simpan dan kunci" (primary) saat editor terbuka → tombol "Tambah character" dijadikan sekunder (D1 lolos sesudahnya). (2) Semua kegagalan lain adalah ekspektasi tes yang salah (label character contoh memakai akhiran "(contoh)", spasi sebelum tanda kurung di "Skema data v2 (bank universal)", data tiruan migrasi), bukan bug aplikasi.
@@ -83,27 +84,29 @@ Dua temuan saat suite dijalankan dan diperbaiki sebelum build: (1) **DESIGN.md "
 | 14 | Layout HP & tablet/desktop, tanpa overflow horizontal | UI: `documentElement.scrollWidth <= innerWidth` di 6 halaman × 3 viewport (360, 820, 1280) = 18 pemeriksaan; HP: sidebar jadi drawer (☰), scrim menutup; desktop: sidebar kiri, project aktif ditandai, tombol ☰ disembunyikan, generator 2 kolom | ✅ | `A1c`, `A2 *`, `A3 *`, `B1 *`, `B2 *`, `B3 *`, `C1 *` |
 | 15 | Package ID, versionCode, ikon launcher, tanda tangan APK | `aapt2 dump badging`: `id.vidprompt.app`, versionCode 1, versionName 1.0.0, minSdk 26, targetSdk 34, label `VidPrompt`, ikon adaptif `res/BW.xml` (bukan ikon bawaan). `apksigner verify`: **v2 OK**, signer `CN=VidPrompt`, SHA-256 `40c7dc75…03f72`. `zipalign -c 4`: OK. Isi `assets/www/*.js|css` di APK identik (md5) dengan source | ✅ | bagian D |
 
-## D. Bukti verifikasi APK (dist/VidPrompt-1.1.0-release.apk)
+## D. Bukti verifikasi APK (dist/VidPrompt-1.1.1-release.apk)
 
-Dibangun 2026-12-02 dari perubahan ARCH-02…05 (bank universal, skema data v2, migrasi otomatis, halaman Bank) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build (a11y **terpisah** dari suite UI): core 28/28, UI 146/146, a11y 60/60, asap 44/44, kontras token 27/27.
+Dibangun 2026-12-03 dari perubahan ICON-06 (logo & ikon pemilik; `index.html`, `styles.css`, dua vector drawable, `build.gradle.kts` 6/1.1.1) dengan `./gradlew assembleRelease --no-daemon --max-workers=1`; suite dijalankan sebelum build (a11y **terpisah** dari suite UI): core 28/28, UI 146/146, a11y 60/60, kontras token 27/27.
 
 ```
-package: name='id.vidprompt.app' versionCode='5' versionName='1.1.0' compileSdkVersion='34'
+package: name='id.vidprompt.app' versionCode='6' versionName='1.1.1' compileSdkVersion='34'
 sdkVersion:'26'  targetSdkVersion:'34'
 application-label:'VidPrompt'
-launchable-activity: name='id.vidprompt.app.MainActivity'
-uses-permission: TIDAK ada android.permission.INTERNET (tetap seperti v1.0.x)
-isi aset: assets/www/{index.html,styles.css,core.js,app.js} — sha256 core.js & app.js di APK identik byte-per-byte dengan sumber yang diuji Playwright
+application-icon-{120..640}:'res/BW.xml'      ← adaptive icon → foreground @drawable/ic_launcher_foreground, monochrome @drawable/ic_launcher_monochrome, background @color/ic_launcher_background
+vector terkompilasi (aapt2 dump xmltree): viewport 108 · 3 path · fillColor #ffffffff · path pertama fillType=1 (evenOdd) · koordinat 27,84–80,16 (pusat 54; titik terjauh 33 = zona aman Ø66)
+uses-permission: TIDAK ada android.permission.INTERNET
+isi aset: assets/www/index.html memuat favicon & .logo baru (viewBox 0 0 3437 3084); styles.css .logo svg { fill: currentColor; stroke: none }
 apksigner verify: Verifies · v2 scheme: true · Signer #1 certificate DN: CN=VidPrompt, OU=Mobile, O=VidPrompt, L=Jakarta, ST=Jakarta, C=ID
-                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0–v1.0.3 → update tanpa uninstall; migrasi data berjalan saat pertama dibuka)
-ukuran: 1.825.044 byte
-SHA-256 APK: 39b233c292efe12375d08ed21060fae32095f4f2de4dd80d07c983b1b04138c4
-(v1.0.3: ae4a2739648015b7f9fe7cba47629bc8463748f586902fe3fd015990f58a3dde · v1.0.2: a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a · v1.0.1: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775 · v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
+                 certificate SHA-256 40c7dc75069e94a199fd75a13c149f9ab073511111d1a55707b821a35c903f72 (sama dengan v1.0.0–v1.1.0 → update tanpa uninstall)
+ukuran: 1.826.784 byte
+SHA-256 APK: 0a54ba46e2d7784163b7fd76d628308532097c07bf4c3a5a70b4eefb0f31e99b
+(v1.1.0: 39b233c292efe12375d08ed21060fae32095f4f2de4dd80d07c983b1b04138c4 · v1.0.3: ae4a2739648015b7f9fe7cba47629bc8463748f586902fe3fd015990f58a3dde · v1.0.2: a19fb1330c82ecfa0666d563d00e2490ead49221e9ca4164f7ab88702a2b746a · v1.0.1: 68b6e5c9e1befaf0af2752b5285dd8e78acefba3e9aa5b02f05cd3090efe4775 · v1.0.0: e0dce28a0939ca90d1d559c795771888bf6ecdcce818f623c5fabd303e2a0f43)
 ```
 
-Catatan v1.1.0: migrasi data diuji pada **data tiruan** (fixture v1 ditulis runtime oleh suite) di Chromium headless, bukan pada data nyata pemilik di WebView Android. Salinan pre-v2 lewat bridge native (`savePreV2`) hanya diverifikasi bahwa method terdaftar di `NativeBridge.kt`; perilaku tulis file di Android **belum diuji di perangkat**. Screenshot: `audit/screenshots/v1.1.0/` (generator HP/desktop, drawer, modal CSV, tiga tab Bank) dan `audit/screenshots/smoke-v110-*.png`.
+Catatan ICON-06: konversi vektor EPS → SVG (Ghostscript → PDF → SVG) tanpa rasterisasi; hanya skala seragam + translasi; IoU 99,57 % (beda anti-alias 1 px). Bukti & skrip: `audit/icons/logo-2026-12-03/`. Tangkapan layar aplikasi dengan logo baru: `audit/screenshots/v1.1.1/`. Tetap berlaku catatan v1.1.0 soal migrasi data (diuji pada data tiruan, bukan data nyata di WebView Android).
 ## E. Belum diuji pada perangkat Android nyata
 
+0. **Ikon/logo baru di launcher nyata** (v1.1.1): mask produsen, animasi, tema monochrome Android 13+ – hanya diverifikasi di Chromium (pratinjau) dan pada vector terkompilasi.
 1. **Instalasi & peluncuran APK di HP** (termasuk prompt “instal dari sumber tidak dikenal”, tampilan ikon launcher di launcher nyata, ikon tema monochrome).
 2. **WebView Android versi berbeda** (Chrome/WebView lama di Android 8–10 vs terbaru): perilaku `WebViewAssetLoader`, `navigator.clipboard`, `execCommand('copy')`, soft keyboard `adjustResize`, dan `onShowFileChooser` untuk foto referensi.
 3. **Bridge Kotlin**: simpan data ke `filesDir`, clipboard sistem, ekspor/impor lewat pemilih file (SAF) pada berbagai file manager, tombol **Kembali** (menutup modal/drawer vs keluar aplikasi), rotasi layar (`configChanges`).

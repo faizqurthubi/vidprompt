@@ -126,7 +126,7 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--fs-lead); padding: 4px 2px 8px; }
 .logo { display: inline-flex; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--on-night); color: var(--night); align-items: center; justify-content: center; }
 .logo .icon { width: 18px; height: 18px; flex-basis: 18px; }
-.logo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* merek: balon prompt >_ (trace Vecteezy 47428370) */
+.logo svg { width: 22px; height: 22px; fill: currentColor; stroke: none; } /* merek: logo pemilik (balon prompt >_), path fill; viewBox 3437x3084 -> proporsional */
 /* satu-satunya tombol di sidebar ("Project baru") = secondary di atas night */
 .sidebar .btn { background: transparent; border-color: var(--night-line); color: var(--on-night); }
 .sidebar .btn:not(:disabled):hover { background: var(--night-hover); border-color: var(--on-night); color: var(--on-night); }
