@@ -367,6 +367,10 @@ input[type=file] { max-width: 100%; font-size: 14px; min-height: 44px; padding: 
 .modal-head h3 { margin: 0; font-size: var(--fs-lead); }
 .modal-body { padding: 16px; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
 .modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--garis); }
+/* kunci gulir latar: html ikut dikunci (overflow-x:hidden di html membatalkan kunci di body),
+   body dipasangi position:fixed agar gulir sentuh tidak tembus di WebView */
+html.scroll-locked { overflow: hidden !important; overscroll-behavior: none; }
+body.scroll-locked { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; overscroll-behavior: none; }
 body.modal-open { overflow: hidden; }
 body.drawer-open { overflow: hidden; }
 
@@ -380,7 +384,7 @@ body.drawer-open { overflow: hidden; }
 
 /* ------------------------------------------------------- lencana, marker, bubble, cselect */
 /* Lencana nomor langkah (pola .question-number Tuckii): warna bergilir, angka font aksen. */
-.step .num-badge { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-right: 10px; border: 2px solid var(--tinta); border-radius: 50%; font-family: var(--font-aksen); font-size: 21px; font-weight: 700; letter-spacing: 0; color: var(--tinta); vertical-align: -7px; }
+.step .num-badge { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-right: 10px; border: 2px solid var(--tinta); border-radius: 50%; font-family: var(--font-aksen); font-size: 28px; font-weight: 700; letter-spacing: 0; line-height: 1; padding-right: 3px; color: var(--tinta); vertical-align: -10px; }
 .num-badge.nb-1 { background: var(--kat-1); }
 .num-badge.nb-2 { background: var(--kat-2); }
 .num-badge.nb-3 { background: var(--kat-3); }

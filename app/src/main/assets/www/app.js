@@ -208,6 +208,7 @@
       (opts.footer ? '<div class="modal-foot">' + opts.footer + '</div>' : '') + '</div>';
     root.appendChild(layer);
     document.body.classList.add('modal-open');
+    kunciGulir();
     // Fokus dipindah ke dalam modal SEBELUM latar dibuat inert (hindari aria-hidden pada elemen yang memegang fokus).
     // Prioritas: [data-autofocus] -> kontrol pertama di body -> tombol pertama di footer -> wadah modal.
     var modalEl = layer.querySelector('.modal');
@@ -228,6 +229,7 @@
     if (m.opts.onClose) m.opts.onClose();
     if (!ui.modals.length) {
       document.body.classList.remove('modal-open');
+      bukaKunciGulir();
       setBackgroundInert(false);
       // kembalikan fokus ke elemen pembuka modal bila masih ada
       var op = m.opener;
@@ -300,6 +302,7 @@
     var open = !!ui.drawer;
     var hadFocus = !!(sb && sb.contains(document.activeElement));
     document.body.classList.toggle('drawer-open', open);
+    if (open) kunciGulir(); else bukaKunciGulir();
     // Sidebar di luar layar (mobile, drawer tertutup) tidak boleh bisa difokus
     if (sb) sb.inert = !!(isMobileLayout() && !open);
     if (mb) mb.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -359,6 +362,26 @@
     render();
     window.scrollTo(0, 0);
     var main = $('.main'); if (main && main.scrollTo) main.scrollTo(0, 0);
+  }
+
+  /* kunci gulir latar saat modal/drawer terbuka.
+     body dipasangi position:fixed (paling kokoh untuk Android WebView) dan <html> ikut dikunci,
+     karena overflow-x:hidden di <html> membuat kunci overflow:hidden di body tidak mengunci viewport. */
+  var scrollTerkunci = 0;
+  function kunciGulir() {
+    if (document.body.classList.contains('scroll-locked')) return;
+    scrollTerkunci = window.scrollY || document.documentElement.scrollTop || 0;
+    document.documentElement.classList.add('scroll-locked');
+    document.body.classList.add('scroll-locked');
+    document.body.style.top = (-scrollTerkunci) + 'px';
+  }
+  function bukaKunciGulir() {
+    if (!document.body.classList.contains('scroll-locked')) return;
+    if (document.body.classList.contains('modal-open') || document.body.classList.contains('drawer-open')) return;
+    document.documentElement.classList.remove('scroll-locked');
+    document.body.classList.remove('scroll-locked');
+    document.body.style.top = '';
+    window.scrollTo(0, scrollTerkunci);
   }
 
   /* ------------------------------------------------- dropdown buatan (cselect) */
