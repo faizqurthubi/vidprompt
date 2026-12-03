@@ -137,7 +137,7 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .tabs button .icon { width: 18px; height: 18px; flex-basis: 18px; }
 @media (max-width: 639px) { .tabs button .icon { display: none; } } /* tab mobile: teks saja agar muat 360 px */
 @media (min-width: 640px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.tabs.bank-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; } /* sub-tab di halaman Bank: Produk · Character · Template */
+.tabs.bank-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* sub-tab Bank di baris tab atas: ruang napas sama dengan tab Generator/Riwayat */
 .page { padding: 4px 12px 48px; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1120px; margin: 0 auto; } /* maks 1120 px (DESIGN.md) */
 
 /* --------------------------------------------- sidebar (panel terang, bahasa Tuckii) */
