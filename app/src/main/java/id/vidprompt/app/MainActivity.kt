@@ -27,6 +27,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -369,6 +370,87 @@ class MainActivity : ComponentActivity() {
 
     /* ------------------------------------------------------ bridge: pembaruan */
     /** Mengecek rilis terbaru di GitHub; hasil dikirim ke window.__vpNative.onCekPembaruan. */
+    /* ------------------------------------------------------------- Asisten AI */
+    /* Setelan AI (provider, model, kunci API) disimpan di SharedPreferences pribadi,
+       terpisah dari data aplikasi supaya tidak ikut file backup. Panggilan jaringan
+       dilakukan di sini karena WebView terkunci ke aset aplikasi. */
+    private fun prefsAi() = getSharedPreferences("vp_ai", MODE_PRIVATE)
+
+    internal fun simpanKunciAi(json: String) {
+        prefsAi().edit().putString("setelan", json).apply()
+    }
+
+    internal fun kunciAi(): String = prefsAi().getString("setelan", "") ?: ""
+
+    internal fun aiSusun(payloadJson: String) {
+        Thread {
+            try {
+                val payload = JSONObject(payloadJson)
+                val provider = payload.optString("provider", "gemini")
+                val model = payload.optString("model")
+                val apiKey = payload.optString("apiKey")
+                val system = payload.optString("system")
+                val user = payload.optString("user")
+                if (apiKey.isBlank()) throw IllegalArgumentException("kunci API kosong")
+                val openai = provider == "openai"
+                val url: String
+                val body: JSONObject
+                if (openai) {
+                    url = "https://api.openai.com/v1/chat/completions"
+                    body = JSONObject()
+                        .put("model", if (model.isBlank()) "gpt-5.6-luna" else model)
+                        .put("messages", JSONArray()
+                            .put(JSONObject().put("role", "system").put("content", system))
+                            .put(JSONObject().put("role", "user").put("content", user)))
+                } else {
+                    val m = if (model.isBlank()) "gemini-3.8-flash" else model
+                    url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+                        java.net.URLEncoder.encode(m, "UTF-8") + ":generateContent?key=" +
+                        java.net.URLEncoder.encode(apiKey, "UTF-8")
+                    body = JSONObject()
+                        .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", user)))))
+                        .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+                }
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 20000
+                    readTimeout = 60000
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("User-Agent", "VidPrompt-Android")
+                    if (openai) setRequestProperty("Authorization", "Bearer $apiKey")
+                    doOutput = true
+                }
+                conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = conn.responseCode
+                val raw = (if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream))
+                    .bufferedReader(Charsets.UTF_8).use { it.readText() }
+                conn.disconnect()
+                if (code !in 200..299) {
+                    val msg = try { JSONObject(raw).optJSONObject("error")?.optString("message") ?: "HTTP $code" } catch (e: Exception) { "HTTP $code" }
+                    throw IllegalStateException(msg)
+                }
+                val hasil = parseAiText(JSONObject(raw), openai)
+                if (hasil.isBlank()) throw IllegalStateException("respons AI kosong")
+                runJs("window.__vpNative&&window.__vpNative.onAiSusun(${JSONObject.quote(hasil)},'')")
+            } catch (e: Exception) {
+                runJs("window.__vpNative&&window.__vpNative.onAiSusun('',${JSONObject.quote(e.message ?: "gagal menghubungi API")})")
+            }
+        }.start()
+    }
+
+    private fun parseAiText(json: JSONObject, openai: Boolean): String {
+        return try {
+            if (openai) {
+                json.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
+            } else {
+                val parts = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+                val sb = StringBuilder()
+                for (i in 0 until parts.length()) sb.append(parts.getJSONObject(i).optString("text"))
+                sb.toString()
+            }
+        } catch (e: Exception) { "" }
+    }
+
     internal fun cekPembaruan() {
         Thread {
             try {

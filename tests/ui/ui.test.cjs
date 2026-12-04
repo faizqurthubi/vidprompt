@@ -39,6 +39,14 @@ async function pilihDropdown(page, attr, label) {
   await wrap.locator('.cselect-trigger').click();
   await wrap.locator('li[role="option"]', { hasText: label }).first().click();
 }
+/* Pipeline langkah: tiap kartu langkah punya tombol generate, template, dan kotak status sendiri. */
+async function pilihDropdownLangkah(page, idx, label) {
+  const wrap = page.locator('[data-step-card]').nth(idx).locator('[data-gen-template]').locator('xpath=..');
+  await wrap.locator('.cselect-trigger').click();
+  await wrap.locator('li[role="option"]', { hasText: label }).first().click();
+}
+const genBtn = (page, i) => page.locator('[data-step-card]').nth(i).locator('[data-action="generate"]');
+const statusBox = (page, i) => page.locator('[data-step-card]').nth(i).locator('[id^="genStatus-"]');
 async function step(name, fn) {
   try { await fn(); } catch (e) { ok(name, false, e && e.stack ? e.stack.split('\
 ').slice(0, 3).join(' | ') : e); }
@@ -111,7 +119,7 @@ const NL = String.fromCharCode(10);
       ok('A1d tombol menu tampil', await page.isVisible('[data-action="open-drawer"]'));
       ok('A1e navigasi: tab atas Generator & Riwayat; sidebar punya Bank & Backup', (await page.locator('.tabs [data-nav]').count()) === 2 && (await page.locator('.side-link[data-nav="bank"]').count()) === 1 && (await page.locator('.side-link[data-nav="backup"]').count()) === 1);
       const d = await data(page);
-      ok('A1f data awal skema v2: bank universal, project hanya merujuk', d.formatVersion === 2 && d.library.products.length === 1 && d.library.characters.length === 1 && d.library.templates.length === 5 && d.projects[0].characterId === d.library.characters[0].id && d.projects[0].products === undefined);
+      ok('A1f data awal skema v2: bank universal, project berisi alur langkah multi karakter', d.formatVersion === 2 && d.library.products.length === 1 && d.library.characters.length === 2 && d.library.templates.length === 6 && d.projects[0].characterIds.length === 2 && d.projects[0].steps.length === 3 && d.projects[0].products === undefined);
     });
     await step('A2 Tidak ada scroll horizontal di semua halaman (HP)', async () => {
       for (const nav of ROUTES) {
@@ -130,17 +138,17 @@ const NL = String.fromCharCode(10);
       await page.click('.scrim', { position: { x: 300, y: 300 }, force: true });
       ok('A3c drawer tertutup setelah scrim', !(await page.evaluate(() => document.body.classList.contains('drawer-open'))));
     });
-    await step('A4 Generator: Buat Prompt dari data contoh (Template A)', async () => {
+    await step('A4 Generator: Buat Prompt dari data contoh (langkah Storyboard, Template A)', async () => {
       await goNav(page, 'generator');
-      ok('A4a tombol Buat Prompt aktif', await page.isEnabled('#btnGenerate'));
-      ok('A4a2 tiga dropdown bank: character, produk, template', (await page.locator('[data-gen-character]').count()) === 1 && (await page.locator('[data-gen-product]').count()) === 1 && (await page.locator('[data-gen-template]').locator('xpath=..').locator('li[role="option"]').count()) === 5);
-      await page.click('#btnGenerate');
-      await page.waitForSelector('#promptPre');
-      const pre = await page.textContent('#promptPre');
+      ok('A4a tombol Buat Prompt tiap langkah aktif (data contoh lengkap)', (await page.locator('[data-action="generate"]:not([disabled])').count()) === 3);
+      ok('A4a2 checklist character multi + dropdown produk & template per langkah', (await page.locator('[data-char-toggle]').count()) === 2 && (await page.locator('[data-char-toggle]:checked').count()) === 2 && (await page.locator('[data-gen-product]').count()) === 1 && (await page.locator('[data-gen-template]').count()) === 3);
+      await genBtn(page, 1).click();
+      await page.waitForSelector('[data-step-card] pre.prompt');
+      const pre = await page.textContent('[data-step-card] pre.prompt');
       ok('A4b hasil dalam fenced block ```text', pre.startsWith('```text' + NL) && pre.trim().endsWith('```'));
       ok('A4c memuat CHARACTER BIBLE & BAHAN PRODUK', /## CHARACTER BIBLE [(]WAJIB, TERKUNCI/.test(pre) && /## BAHAN PRODUK: Celana Jogger Baho/.test(pre));
-      const meta = await page.textContent('.meta-row');
-      ok('A4d metadata di luar blok: kode project, produk, template', /CONTOH-001/.test(meta) && /Celana Jogger Baho/.test(meta) && /Storyboard Video Produk/.test(meta));
+      const meta = await page.textContent('.step-result .meta-row');
+      ok('A4d metadata di luar blok: kode project, langkah, produk, template', /CONTOH-001/.test(meta) && /Celana Jogger Baho/.test(meta) && /Storyboard Video Produk/.test(meta) && /Langkah: Storyboard/.test(meta));
       const d = await data(page);
       ok('A4e riwayat bertambah (1 entri, isDemo=true)', d.projects[0].history.length === 1 && d.projects[0].history[0].isDemo === true);
       const o = await overflow(page);
@@ -159,7 +167,7 @@ const NL = String.fromCharCode(10);
     await step('A6 Character (di Bank): terkunci → konfirmasi → batal → buka → ubah → simpan & kunci (log)', async () => {
       await goNav(page, 'characters');
       ok('A6a label Terkunci & tombol Buka Kunci', (await page.textContent('#charEditor .card-head .pill')).includes('Terkunci') && await page.isVisible('[data-action="char-unlock"]'));
-      ok('A6a2 kartu bank: 1 character, "Dipakai project ini", terkunci', (await page.locator('.cards .item-card').count()) === 1 && /Dipakai project ini/.test(await page.textContent('.cards .item-card')) && /Terkunci/.test(await page.textContent('.cards .item-card')));
+      ok('A6a2 kartu bank: 2 character, "Dipakai project ini", terkunci', (await page.locator('.cards .item-card').count()) === 2 && /Dipakai project ini/.test(await page.textContent('.cards .item-card')) && /Terkunci/.test(await page.textContent('.cards .item-card')));
       ok('A6b field tidak dapat diedit (read-only)', (await page.locator('[data-char]').count()) === 0);
       const logBefore = (await page.locator('.log li').count());
       await page.click('[data-action="char-unlock"]');
@@ -184,7 +192,7 @@ const NL = String.fromCharCode(10);
       await sleep(100);
       const d = await data(page);
       const ch = charOf(d, d.projects[0]);
-      ok('A6g perubahan tersimpan di bank & terkunci', ch.fields.name === 'Raka Contoh' && ch.locked === true && d.library.characters.length === 1);
+      ok('A6g perubahan tersimpan di bank & terkunci', ch.fields.name === 'Raka Contoh' && ch.locked === true && d.library.characters.length === 2);
       ok('A6h log bertambah 1 dan menyebut field', (await page.locator('.log li').count()) === logBefore + 1 && /Mengubah: Nama persona atau talent/.test(ch.log[ch.log.length - 1].text));
       ok('A6i log memuat tanggal & waktu', !isNaN(Date.parse(ch.log[0].at)));
       // field kosong ditolak
@@ -195,23 +203,23 @@ const NL = String.fromCharCode(10);
       await sleep(100);
       ok('A6j field kosong ditolak (tetap mode edit, toast error)', (await page.locator('[data-char]').count()) === 13 && (await page.textContent('.toast:last-child')).includes('belum lengkap'));
       await page.click('[data-action="char-cancel"]');
-      // ubah character terlihat di Generator (dropdown memakai nama baru)
+      // ubah character terlihat di Generator (daftar character memakai nama baru)
       await goNav(page, 'generator'); await sleep(80);
-      ok('A6k nama character baru muncul di dropdown Generator', (await page.locator('[data-gen-character]').locator('xpath=..').locator('.cselect-value').textContent()) === 'Raka Contoh (contoh)');
+      ok('A6k nama character baru muncul di daftar character Generator', /Raka Contoh [(]contoh[)]/.test(await page.textContent('.char-check-list')));
     });
-    await step('A7 Template C (Video Bagian 1) memblokir tanpa storyboard, lalu lolos setelah diisi', async () => {
+    await step('A7 Template C (Video Bagian 1) memblokir tanpa adegan, lalu lolos setelah diisi', async () => {
       await goNav(page, 'generator');
-      await pilihDropdown(page, 'data-gen-template', 'Prompt Video Bagian 1');
+      await pilihDropdownLangkah(page, 1, 'Prompt Video Bagian 1');
       await sleep(100);
-      ok('A7a Buat Prompt dinonaktifkan tanpa storyboard', !(await page.isEnabled('#btnGenerate')));
-      ok('A7b status (tile) menunjukkan input kurang: Storyboard', /Input template\s*Belum diisi: .*Storyboard/.test(await page.textContent('#genStatus')));
-      await page.fill('[data-input="storyboard"]', '0-10 | talent melempar celana, kamera handheld | SFX kain');
+      ok('A7a Buat Prompt dinonaktifkan tanpa adegan', !(await genBtn(page, 1).isEnabled()));
+      ok('A7b status (tile) menunjukkan input kurang: Adegan', /Input langkah\s*Belum diisi: .*Adegan/.test(await statusBox(page, 1).textContent()));
+      await page.locator('[data-step-card]').nth(1).locator('[data-input="adegan"]').fill('0-10 | talent melempar celana, kamera handheld | SFX kain');
       await sleep(100);
-      ok('A7c setelah storyboard diisi, tombol aktif', await page.isEnabled('#btnGenerate'));
-      await page.click('#btnGenerate');
-      await page.waitForSelector('#promptPre');
-      const pre = await page.textContent('#promptPre');
-      ok('A7d prompt memuat storyboard pengguna & referensi foto "tidak tersedia"', pre.includes('talent melempar celana') && /Foto referensi produk: Tidak tersedia/.test(pre));
+      ok('A7c setelah adegan diisi, tombol aktif', await genBtn(page, 1).isEnabled());
+      await genBtn(page, 1).click();
+      await sleep(150);
+      const pre = await page.locator('[data-step-card]').nth(1).locator('pre.prompt').textContent();
+      ok('A7d prompt memuat adegan pengguna & referensi foto "tidak tersedia"', pre.includes('talent melempar celana') && /Foto referensi produk: Tidak tersedia/.test(pre));
     });
     await step('A8 Tambah produk dengan BAHAN kurang → peringatan + tombol Lengkapi BAHAN', async () => {
       await page.click('[data-action="product-new"]');
@@ -227,16 +235,17 @@ const NL = String.fromCharCode(10);
       await sleep(150);
       const d2 = await data(page);
       ok('A8b produk aktif berganti, character tidak berubah', d2.projects[0].activeProductId === d.library.products[1].id && charOf(d2, d2.projects[0]).fields.name === 'Raka Contoh');
-      ok('A8c peringatan BAHAN belum lengkap + tombol Lengkapi BAHAN', /BAHAN belum lengkap/.test(await page.textContent('#page')) && await page.isVisible('[data-action="product-edit"]'));
-      ok('A8d Buat Prompt dinonaktifkan', !(await page.isEnabled('#btnGenerate')));
+      ok('A8c peringatan BAHAN belum lengkap + tombol Lengkapi BAHAN', /Belum lengkap/.test(await page.textContent('#page')) && await page.isVisible('[data-action="product-edit"]'));
+      ok('A8d Buat Prompt dinonaktifkan', !(await genBtn(page, 0).isEnabled()));
       await page.click('[data-action="product-edit"]');
       ok('A8e editor produk terbuka untuk produk aktif', (await page.inputValue('[data-pf="name"]')) === 'Kaos Uji');
+      await page.fill('[data-pf="problem"]', 'Butuh celana nyaman untuk aktivitas harian');
       await page.fill('[data-pf="visual"]', 'Hitam; katun; lengan pendek');
       await page.fill('[data-pf="consistency"]', 'Hitam & katun sama di semua shot');
       await page.click('[data-action="pf-marker"][data-key="link"][data-marker="Belum diketahui"]');
       await page.click('[data-action="pf-save"]');
       await sleep(150);
-      ok('A8f setelah dilengkapi, Buat Prompt aktif', await page.isEnabled('#btnGenerate'));
+      ok('A8f setelah dilengkapi, Buat Prompt aktif', await genBtn(page, 0).isEnabled());
     });
     await step('A9 Link tidak valid ditolak saat simpan produk', async () => {
       await goNav(page, 'products');
@@ -267,25 +276,27 @@ const NL = String.fromCharCode(10);
       await page.fill('#tplName', 'Template Uji Kosong');
       await page.click('[data-action="tpl-save"]');
       await sleep(150);
-      const card = page.locator('.item-card', { hasText: 'Template Uji Kosong' });
-      await card.locator('[data-action="template-activate"]').click();
-      await sleep(100);
       await goNav(page, 'generator');
-      ok('A11a template tanpa instruksi tetap bisa dipakai', await page.isEnabled('#btnGenerate'));
-      await page.click('#btnGenerate');
-      await page.waitForSelector('#promptPre');
-      const pre = await page.textContent('#promptPre');
+      await pilihDropdownLangkah(page, 0, 'Template Uji Kosong');
+      await sleep(100);
+      ok('A11a template tanpa instruksi tetap bisa dipakai (langkah 1)', await genBtn(page, 0).isEnabled());
+      await genBtn(page, 0).click();
+      await sleep(150);
+      const pre = await page.locator('[data-step-card]').nth(0).locator('pre.prompt').textContent();
       ok('A11b prompt tetap memuat CHARACTER BIBLE, BAHAN, dan ATURAN KEJUJURAN', /## CHARACTER BIBLE/.test(pre) && /## BAHAN PRODUK/.test(pre) && /## ATURAN KEJUJURAN [(]WAJIB[)]/.test(pre));
       await goNav(page, 'templates');
-      // hapus semua template yang tidak dipakai → tersisa 1 (yang dipakai project)
-      for (let i = 0; i < 5; i++) { await page.locator('.item-card [data-action="template-delete"]').first().click(); await page.click('.modal [data-x="ok"]'); await sleep(80); }
-      const before = (await data(page)).library.templates.length;
-      await page.locator('.item-card [data-action="template-delete"]').first().click();
+      // hapus template yang tidak dipakai langkah mana pun (Prompt Video Bagian 2)
+      const cardD = page.locator('.item-card', { hasText: 'Prompt Video Bagian 2' });
+      await cardD.locator('[data-action="template-delete"]').click();
+      await page.click('.modal [data-x="ok"]'); await sleep(120);
+      ok('A11c template yang tidak dipakai langkah bisa dihapus', (await data(page)).library.templates.length === 6);
+      const cardUji = page.locator('.item-card', { hasText: 'Template Uji Kosong' });
+      await cardUji.locator('[data-action="template-delete"]').click();
       await sleep(150);
-      ok('A11c template yang masih dipakai project tidak bisa dihapus: dialog penjelasan, jumlah tetap', before === 1 && (await page.locator('.modal').count()) === 1 && /Template tidak bisa dihapus/.test(await page.textContent('.modal h3')) && /Dipakai oleh project: Contoh Video Produk/.test(await page.textContent('.modal')) && (await data(page)).library.templates.length === 1);
+      ok('A11c2 template yang masih dipakai langkah tidak bisa dihapus: dialog penjelasan, jumlah tetap', (await page.locator('.modal').count()) === 1 && /Template tidak bisa dihapus/.test(await page.textContent('.modal h3')) && /Dipakai oleh project: Contoh Video Produk/.test(await page.textContent('.modal')) && (await data(page)).library.templates.length === 6);
       await page.click('.modal .modal-foot [data-action="modal-close"]');
       await page.click('[data-action="template-restore"]'); await sleep(150);
-      ok('A11d "Pulihkan bawaan" mengembalikan 5 template bawaan ke bank (total 6)', (await data(page)).library.templates.length === 6 && /5 template bawaan dipulihkan/.test(await page.textContent('.toast:last-child')));
+      ok('A11d "Pulihkan bawaan" mengembalikan template bawaan yang hilang (total 7 dengan template uji)', (await data(page)).library.templates.length === 7 && /1 template bawaan dipulihkan/.test(await page.textContent('.toast:last-child')));
     });
     await step('A12 Riwayat: snapshot tidak berubah setelah character/produk diubah; bisa dibuka & disalin', async () => {
       await goNav(page, 'history');
@@ -314,16 +325,17 @@ const NL = String.fromCharCode(10);
       const act = d.projects.find(p => p.id === d.activeProjectId);
       const sampleP = d.projects.find(p => p.name === 'Contoh Video Produk');
       ok('A13a project baru aktif: belum memilih character/produk, template pertama bank dipilih', d.projects.length === 2 && act.name === 'Project Uji Kedua' && act.characterId === null && act.activeProductId === null && d.library.templates.some(t => t.id === act.activeTemplateId));
-      ok('A13b diarahkan ke Generator: dropdown bank tersedia, tombol nonaktif, status "belum dipilih"', (await page.locator('[data-gen-character]').count()) === 1 && !(await page.isEnabled('#btnGenerate')) && /Belum ada character yang dipilih/.test(await page.textContent('#genStatus')) && /Belum ada produk yang dipilih/.test(await page.textContent('#genStatus')));
+      ok('A13b diarahkan ke Generator: daftar character & dropdown produk tersedia, tombol nonaktif, status "belum dipilih"', (await page.locator('[data-char-toggle]').count()) === 2 && (await page.locator('[data-char-toggle]:checked').count()) === 0 && !(await genBtn(page, 0).isEnabled()) && /Belum ada character yang dipilih/.test(await statusBox(page, 0).textContent()) && /Belum ada produk yang dipilih/.test(await statusBox(page, 0).textContent()));
       ok('A13c data project lama tidak tercampur (project baru tanpa pilihan; bank 3 produk tetap)', act.activeProductId === null && d.library.products.some(x => x.id === sampleP.activeProductId) && d.library.products.length === 3);
-      // pilih character & produk dari bank (tanpa mengisi ulang)
-      await pilihDropdown(page, 'data-gen-character', 'Raka Contoh (contoh)');
+      // pilih character (centang) & produk dari bank (tanpa mengisi ulang)
+      await page.locator('[data-char-toggle]').first().check();
+      await sleep(80);
       await pilihDropdown(page, 'data-gen-product', 'Celana Jogger Baho');
       await sleep(100);
       const d1b = await data(page);
       const act1b = d1b.projects.find(p => p.id === d1b.activeProjectId);
       ok('A13c2 project baru memakai character & produk yang sama dari bank (satu sumber data)', act1b.characterId === d.library.characters[0].id && act1b.activeProductId === d.library.products.find(x => x.name === 'Celana Jogger Baho').id);
-      ok('A13c3 Buat prompt aktif tanpa mengisi ulang character; prompt memakai character bank', await page.isEnabled('#btnGenerate') && (await page.click('#btnGenerate'), await page.waitForSelector('#promptPre'), (await page.textContent('#promptPre')).includes('Raka Contoh')));
+      ok('A13c3 Buat prompt aktif tanpa mengisi ulang character; prompt memakai character bank', await genBtn(page, 0).isEnabled() && (await genBtn(page, 0).click(), await sleep(150), (await page.locator('[data-step-card]').nth(0).locator('pre.prompt').textContent()).includes('Raka Contoh')));
       ok('A13c4 sidebar meta project baru menampilkan produk terpilih', /Celana Jogger Baho/.test(await page.textContent('.proj-item.active .proj-meta')));
       // duplikat
       await page.click('[data-action="project-settings"]');
@@ -355,7 +367,7 @@ const NL = String.fromCharCode(10);
       await page.click('.modal [data-x="ok"]');
       await sleep(150);
       d2 = await data(page);
-      ok('A13h setelah setuju: project terhapus (2 tersisa), bank tidak berubah', d2.projects.length === 2 && !d2.projects.some(p => p.name === 'Project Salinan Bernama') && d2.library.products.length === 3 && d2.library.characters.length === 1);
+      ok('A13h setelah setuju: project terhapus (2 tersisa), bank tidak berubah', d2.projects.length === 2 && !d2.projects.some(p => p.name === 'Project Salinan Bernama') && d2.library.products.length === 3 && d2.library.characters.length === 2);
     });
     await step('A14 Backup: export semua & project (unduhan JSON v2 valid), import salinan, file rusak ditolak', async () => {
       await page.click('[data-action="open-drawer"]');
@@ -363,23 +375,23 @@ const NL = String.fromCharCode(10);
       await sleep(100);
       ok('A14a halaman backup menyatakan foto ikut & tidak ada sinkronisasi cloud', /foto referensi/i.test(await page.textContent('#page')) && /Belum ada[.] Backup manual/i.test(await page.textContent('#page')));
       const ptxt = await page.textContent('#page'); ok('A14a2 halaman backup menyebut bank & skema v2', /semua project, bank/i.test(ptxt) && /v2 [(]bank universal[)]/.test(ptxt), ptxt.slice(0, 300));
-      ok('A14b status integrasi AI: belum diimplementasikan', /Belum diimplementasikan/i.test(await page.textContent('#page')));
+      ok('A14b kartu Asisten AI: kunci belum diisi, tombol simpan tersedia', /Asisten AI [(]opsional[)]/.test(await page.textContent('#page')) && /Belum ada kunci/.test(await page.textContent('#page')) && await page.isVisible('#aiKey') && await page.isVisible('[data-action="ai-key-save"]'));
       ok('A14b2 kartu Pembaruan: tombol Cek pembaruan tersedia', await page.isVisible('[data-action="cek-pembaruan"]'));
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="all"]')]);
       const p = await dl.path();
       const backup = JSON.parse(fs.readFileSync(p, 'utf8'));
-      ok('A14c file export valid: format, versi 2, jenis all, 2 project, bank lengkap', backup.format === 'vidprompt-backup' && backup.version === 2 && backup.kind === 'all' && backup.projects.length === 2 && backup.library.products.length === 3 && backup.library.characters.length === 1 && backup.library.templates.length === 6);
+      ok('A14c file export valid: format, versi 2, jenis all, 2 project, bank lengkap', backup.format === 'vidprompt-backup' && backup.version === 2 && backup.kind === 'all' && backup.projects.length === 2 && backup.library.products.length === 3 && backup.library.characters.length === 2 && backup.library.templates.length === 7);
       ok('A14c2 project dalam backup tidak menyalin entitas (hanya rujukan)', backup.projects.every(pr => pr.products === undefined && pr.templates === undefined && (pr.characterId === null || typeof pr.characterId === 'string')));
       ok('A14d nama file .json', /[.]json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
       const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="project"]')]);
       const bk1 = JSON.parse(fs.readFileSync(await dl2.path(), 'utf8'));
-      ok('A14d2 export project hanya membawa entitas bank yang dirujuk (mandiri)', bk1.kind === 'project' && bk1.projects.length === 1 && bk1.library.characters.length === 1 && bk1.library.products.length === 1 && bk1.library.templates.length >= 1);
+      ok('A14d2 export project hanya membawa entitas bank yang dirujuk (mandiri)', bk1.kind === 'project' && bk1.projects.length === 1 && bk1.library.characters.length === 2 && bk1.library.products.length === 1 && bk1.library.templates.length >= 1);
       // import sebagai salinan
       const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-action="backup-import"][data-kind="all"]')]);
       await fc.setFiles(p);
       await page.waitForSelector('.modal');
       const summary = await page.textContent('.modal');
-      ok('A14e ringkasan backup ditampilkan sebelum impor (nama project & isi bank)', summary.includes('Project Uji Kedua') && /3 produk, 1 character/.test(summary), summary.slice(0, 300));
+      ok('A14e ringkasan backup ditampilkan sebelum impor (nama project & isi bank)', summary.includes('Project Uji Kedua') && /3 produk, 2 character/.test(summary), summary.slice(0, 300));
       await page.click('[data-action="backup-do-import"]');
       await sleep(200);
       ok('A14f impor salinan: 4 project, bank tidak diduplikasi (3 produk), tanpa konfirmasi tambahan', (await data(page)).projects.length === 4 && (await data(page)).library.products.length === 3 && (await page.locator('.modal').count()) === 0);
@@ -427,7 +439,7 @@ const NL = String.fromCharCode(10);
       const txt = await page.textContent('.modal');
       ok('A17a ringkasan migrasi: jumlah dipindahkan, penanda duplikat, salinan data lama', /Data dipindahkan ke bank universal/.test(txt) && /2 dipindahkan, 2 ditandai/.test(txt) && /vidprompt[.]data[.]v1[.]pre-v2-/.test(txt), txt.slice(0, 400));
       const d = await data(page);
-      ok('A17b bank terisi (2 produk ditandai duplikat, 1 character, 5 template) & project merujuk', d.formatVersion === 2 && d.library.products.length === 2 && d.library.products.every(x => x.possibleDuplicate) && d.library.characters.length === 1 && d.library.templates.length === 5 && d.projects[0].activeProductId === 'prd_a' && d.projects[1].activeProductId === 'prd_b' && d.projects.every(p => p.characterId === d.library.characters[0].id));
+      ok('A17b bank terisi (2 produk ditandai duplikat, 1 character, 6 template) & project merujuk + ber-alur langkah', d.formatVersion === 2 && d.library.products.length === 2 && d.library.products.every(x => x.possibleDuplicate) && d.library.characters.length === 1 && d.library.templates.length === 6 && d.projects[0].activeProductId === 'prd_a' && d.projects[1].activeProductId === 'prd_b' && d.projects.every(p => p.characterId === d.library.characters[0].id && p.steps.length === 3));
       const keys = await page.evaluate(() => Object.keys(localStorage));
       ok('A17c salinan data v1 asli disimpan di kunci terpisah & storage utama jadi v2', keys.some(k => k.startsWith('vidprompt.data.v1.pre-v2-')) && (await page.evaluate(() => JSON.parse(localStorage.getItem('vidprompt.data.v1')).formatVersion)) === 2);
       await page.click('.modal .modal-foot [data-action="modal-close"]');
@@ -474,13 +486,13 @@ const NL = String.fromCharCode(10);
         ok(`B2 ${nav}: tanpa overflow`, o.sw <= o.iw && o.bw <= o.iw, JSON.stringify(o));
       }
     });
-    await step('B3 Generator dua kolom di desktop & hasil prompt tetap terbaca', async () => {
+    await step('B3 Pipeline langkah tampil rapi di desktop & hasil prompt tetap terbaca', async () => {
       await goNav(page, 'generator');
       const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.gen-grid')).gridTemplateColumns.split(' ').length);
-      ok('B3a grid dua kolom', cols === 2, 'kolom=' + cols);
-      await page.click('#btnGenerate');
-      await page.waitForSelector('#promptPre');
-      const pre = await page.locator('#promptPre').boundingBox();
+      ok('B3a pipeline langkah satu kolom (kartu berurutan)', cols === 1 && (await page.locator('[data-step-card]').count()) === 3, 'kolom=' + cols);
+      await genBtn(page, 1).click();
+      await page.waitForSelector('[data-step-card] pre.prompt');
+      const pre = await page.locator('[data-step-card] pre.prompt').boundingBox();
       ok('B3b blok prompt muat di dalam layar', pre && pre.x + pre.width <= 1280);
     });
     await step('B4 Import project ke target (ganti) meminta konfirmasi tambahan', async () => {
@@ -545,12 +557,12 @@ const NL = String.fromCharCode(10);
     });
     await step('D2 Setelah prompt dibuat, primary = "Salin prompt" (kartu hasil), "Buat prompt" turun jadi secondary', async () => {
       await goNav(page, 'generator');
-      await page.click('#btnGenerate'); await sleep(150);
+      await genBtn(page, 1).click(); await sleep(150);
       const primaries = await page.locator('button.btn.primary:visible').evaluateAll(els => els.map(e => e.getAttribute('data-action')));
       ok('D2a tepat satu primary dan itu copy-full ("Salin prompt")', primaries.length === 1 && primaries[0] === 'copy-full', JSON.stringify(primaries));
-      ok('D2b #btnGenerate bukan primary lagi', !(await page.locator('#btnGenerate').evaluate(e => e.classList.contains('primary'))));
-      ok('D2c "Salin prompt" di pojok kartu hasil (card-head) dan judul hasil lebih dulu', await page.locator('.result-card .card-head h2#resultHeading').count() === 1 && await page.locator('.result-card .card-head [data-action="copy-full"]').count() === 1);
-      ok('D2d blok prompt: monospace bundel di atas kertas', await page.locator('#promptPre').evaluate(el => { const cs = getComputedStyle(el); return /JetBrains Mono/.test(cs.fontFamily) && cs.backgroundColor === 'rgb(255, 251, 241)'; }));
+      ok('D2b tombol Buat Prompt bukan primary lagi', !(await genBtn(page, 1).evaluate(e => e.classList.contains('primary'))));
+      ok('D2c "Salin prompt" di pojok kartu hasil (card-head) dan judul hasil lebih dulu', await page.locator('.step-result .card-head h3.result-heading').count() === 1 && await page.locator('.step-result .card-head [data-action="copy-full"]').count() === 1);
+      ok('D2d blok prompt: monospace bundel di atas kertas', await page.locator('.step-result pre.prompt').evaluate(el => { const cs = getComputedStyle(el); return /JetBrains Mono/.test(cs.fontFamily) && cs.backgroundColor === 'rgb(255, 251, 241)'; }));
     });
     await step('D3 Pil (radius 999) hanya untuk status/tag, tidak untuk tombol aksi', async () => {
       const pillButtons = await page.evaluate(() => Array.from(document.querySelectorAll('button')).filter(b => { const cs = getComputedStyle(b); return parseFloat(cs.borderTopLeftRadius) >= 100 && b.offsetParent !== null; }).map(b => b.textContent.trim().slice(0, 30)));
@@ -559,7 +571,7 @@ const NL = String.fromCharCode(10);
       ok('D3b tidak ada elemen .chip (tombol aksi lama)', chips === 0);
     });
     await step('D4 Font bundel termuat (Sora UI, Caveat aksen, JetBrains Mono prompt)', async () => {
-      const f = await page.evaluate(async () => { await document.fonts.ready; return { sora: document.fonts.check('16px "Sora"', 'Buat prompt'), sora800: document.fonts.check('800 16px "Sora"', 'Buat'), caveat: document.fonts.check('700 16px "Caveat"', '1'), jbm: document.fonts.check('16px "JetBrains Mono"', '## TUGAS'), body: getComputedStyle(document.body).fontFamily, prompt: getComputedStyle(document.querySelector('#promptPre')).fontFamily, tab: getComputedStyle(document.querySelector('.tabs button')).fontFamily }; });
+      const f = await page.evaluate(async () => { await document.fonts.ready; return { sora: document.fonts.check('16px "Sora"', 'Buat prompt'), sora800: document.fonts.check('800 16px "Sora"', 'Buat'), caveat: document.fonts.check('700 16px "Caveat"', '1'), jbm: document.fonts.check('16px "JetBrains Mono"', '## TUGAS'), body: getComputedStyle(document.body).fontFamily, prompt: getComputedStyle(document.querySelector('.step-result pre.prompt')).fontFamily, tab: getComputedStyle(document.querySelector('.tabs button')).fontFamily }; });
       ok('D4 document.fonts.check Sora 400/800, Caveat 700 & JBM', f.sora && f.sora800 && f.caveat && f.jbm, JSON.stringify(f));
       ok('D4b body, tombol tab, dan blok prompt memakai keluarga font bundel', /^Sora/.test(f.body) && /^Sora/.test(f.tab) && /^"JetBrains Mono"/.test(f.prompt), JSON.stringify(f));
     });
@@ -580,12 +592,12 @@ const NL = String.fromCharCode(10);
       const chipKecil = await page.evaluate(() => Array.from(document.querySelectorAll('.pill, .tag')).filter(el => { const cs = getComputedStyle(el); return cs.display !== 'none' && parseFloat(cs.fontSize) < 11; }).length);
       ok('D6d label chip minimal 11 px', chipKecil === 0, String(chipKecil));
     });
-    await step('D7 Tile status generator: 3 tile (ikon keadaan + label + satu baris status), grid 2 kolom di desktop', async () => {
-      const tiles = await page.locator('#genStatus .checklist > li').evaluateAll(els => els.map(li => ({ cls: li.className, icon: !!li.querySelector('.tick svg[aria-hidden], .tick [aria-hidden] svg'), label: (li.querySelector('.tile-text b') || {}).textContent, status: (li.querySelector('.tile-status') || {}).textContent })));
-      ok('D7a tiga tile (Character Bible, BAHAN produk, Input template) dengan ikon, label, dan status', tiles.length === 3 && tiles.every(x => x.icon && x.label && x.status) && tiles[0].label === 'Character Bible' && tiles[1].label === 'BAHAN produk', JSON.stringify(tiles));
-      const cols = await page.evaluate(() => getComputedStyle(document.querySelector('#genStatus .checklist')).gridTemplateColumns.split(' ').length);
+    await step('D7 Tile status generator: tile per karakter + BAHAN + input langkah, grid 2 kolom di desktop', async () => {
+      const tiles = await page.locator('[id^="genStatus-"]').first().locator('.checklist > li').evaluateAll(els => els.map(li => ({ cls: li.className, icon: !!li.querySelector('.tick svg[aria-hidden], .tick [aria-hidden] svg'), label: (li.querySelector('.tile-text b') || {}).textContent, status: (li.querySelector('.tile-status') || {}).textContent })));
+      ok('D7a empat tile (2 karakter, BAHAN produk, Input langkah) dengan ikon, label, dan status', tiles.length === 4 && tiles.every(x => x.icon && x.label && x.status) && /^Character: /.test(tiles[0].label) && /^Character: /.test(tiles[1].label) && tiles[2].label === 'BAHAN produk' && tiles[3].label === 'Input langkah', JSON.stringify(tiles));
+      const cols = await page.evaluate(() => getComputedStyle(document.querySelector('[id^="genStatus-"] .checklist')).gridTemplateColumns.split(' ').length);
       ok('D7b grid 2 kolom di 1440 px', cols === 2);
-      const bad = await page.locator('#genStatus .checklist > li.bad').count();
+      const bad = await page.locator('[id^="genStatus-"] .checklist > li.bad').count();
       ok('D7c pada data contoh semua tile berstatus ok (class ok, bukan bad)', bad === 0);
     });
     await step('D8 Sidebar memakai bahasa baru (panel terang bertepi tinta); toast bukan blok gelap', async () => {

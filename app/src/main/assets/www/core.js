@@ -81,6 +81,26 @@
   /* ------------------------------------------------------------ template */
   var TEMPLATE_DEFS = [
     {
+      key: 'F',
+      name: 'Ide Cerita Produk & Character',
+      description: 'Ide cerita video produk Shopee dengan karakter dari Character Bible. Dipakai langkah pertama alur.',
+      instructions: [
+        'Buat ide cerita untuk video produk Shopee yang memakai karakter di Character Bible.',
+        '- Usulkan 3 ide cerita berbeda. Setiap ide memuat: judul pendek, alur singkat (masalah → pemakaian produk → hasil), interaksi karakter dengan produk, dan momen penutup.',
+        '- Tandai satu ide yang paling cocok untuk video ±20 detik dua bagian, dengan alasan satu kalimat.',
+        '- Cerita harus jujur mengikuti BAHAN; jangan menambah manfaat, testimoni, harga, atau pengalaman yang tidak tertulis.',
+        '- Karakter harus konsisten dengan Character Bible (penampilan, suara, kata ganti, sapaan, dan topik yang diizinkan).',
+        '',
+        'Arah cerita: {{input.arah}}',
+        'Catatan tambahan: {{input.catatan}}'
+      ].join('\n'),
+      requiredSoft: ['problem'],
+      extraInputs: [
+        { id: 'arah', label: 'Arah cerita', required: false, placeholder: 'Contoh: keseharian di dapur, masalah nyata, tone hangat' },
+        { id: 'catatan', label: 'Catatan tambahan', required: false, placeholder: 'Opsional' }
+      ]
+    },
+    {
       key: 'A',
       name: 'Storyboard Video Produk',
       description: 'Storyboard dua bagian (masing-masing 10 detik) dalam tabel Timestamp | Visual | SFX.',
@@ -89,6 +109,7 @@
         'Sajikan sebagai tabel dengan tiga kolom: Timestamp | Visual | SFX.',
         '',
         'Aturan:',
+        '- Gunakan ide cerita dari bahan langkah sebelumnya bila tersedia; bila tidak ada, susun alur sederhana dari BAHAN.',
         '- Bagian 1 (0–10 detik): perkenalkan produk sesuai BAHAN, tunjukkan detail visual yang wajib konsisten.',
         '- Bagian 2 (10–20 detik): tunjukkan pemakaian/gerakan produk oleh talent sesuai Character Bible.',
         '- Setiap baris tabel memuat rentang timestamp, deskripsi visual yang konkret (komposisi, gerakan, angle kamera), dan SFX yang realistis.',
@@ -107,42 +128,39 @@
     {
       key: 'B',
       name: 'Gambar Storyboard atau Infografis',
-      description: 'Prompt gambar storyboard/infografis berdasarkan storyboard yang diberikan pengguna.',
+      description: 'Prompt gambar storyboard/infografis dari storyboard langkah sebelumnya.',
       instructions: [
-        'Buat prompt untuk menghasilkan gambar storyboard atau infografis berdasarkan storyboard yang diberikan pengguna di bawah.',
-        '- Pecah storyboard menjadi panel gambar (satu panel per shot penting) dengan konsistensi produk, talent, dan lingkungan di semua panel.',
+        'Buat prompt untuk menghasilkan gambar storyboard atau infografis.',
+        '- Pecah storyboard dari bahan langkah sebelumnya menjadi panel gambar (satu panel per shot penting) dengan konsistensi produk, talent, dan lingkungan di semua panel.',
         '- Untuk setiap panel, tulis: deskripsi komposisi, angle kamera, ekspresi/gerakan talent, detail produk yang wajib terlihat, palet warna, dan pencahayaan.',
         '- Sertakan instruksi konsistensi: gunakan referensi produk dan talent yang sama untuk semua panel; jangan mengubah warna, bahan, atau bentuk produk.',
-        '- Jika storyboard pengguna tidak lengkap, tanyakan atau tandai bagian yang belum tersedia, jangan mengarang adegan.',
+        '- Jika bahan langkah sebelumnya tidak lengkap, tanyakan atau tandai bagian yang belum tersedia, jangan mengarang adegan.',
         '- Format output: daftar panel bernomor, lalu satu paragraf “prompt gambar” siap pakai untuk setiap panel.',
         '',
-        'Storyboard pengguna: {{input.storyboard}}',
         'Gaya gambar & lingkungan: {{input.gaya}}'
       ].join('\n'),
       requiredSoft: [],
       extraInputs: [
-        { id: 'storyboard', label: 'Storyboard (tabel dari Template A)', required: true, placeholder: 'Tempel tabel storyboard dari hasil Template A' },
         { id: 'gaya', label: 'Gaya gambar & lingkungan', required: false, placeholder: 'Opsional' }
       ]
     },
     {
       key: 'C',
       name: 'Prompt Video Bagian 1',
-      description: 'Satu prompt video pertama (0–10 detik) berdasarkan storyboard pengguna.',
+      description: 'Satu prompt video pertama (0–10 detik) dari storyboard langkah sebelumnya.',
       instructions: [
-        'Buat SATU prompt video untuk bagian pertama (0–10 detik) berdasarkan storyboard yang diberikan pengguna.',
+        'Buat SATU prompt video untuk bagian pertama (0–10 detik).',
+        '- Gunakan storyboard dari bahan langkah sebelumnya sebagai acuan; bila tidak ada, tanyakan atau tandai bagian yang belum tersedia.',
         '- Prompt ditujukan untuk model video (text-to-video / image-to-video) dan harus berdiri sendiri (self-contained).',
-        '- Muat: durasi, rasio aspek, gaya visual, lingkungan, adegan shot demi shot, gerakan kamera, gerakan talent, detail produk yang wajib konsisten, dan SFX/-suara.',
+        '- Muat: durasi, rasio aspek, gaya visual, lingkungan, adegan shot demi shot, gerakan kamera, gerakan talent, detail produk yang wajib konsisten, dan SFX/suara.',
         '- Sebutkan penggunaan foto referensi produk/talent jika foto itu tersedia di BAHAN; jika tidak tersedia, tulis bahwa foto referensi belum tersedia dan detail visual hanya boleh mengikuti BAHAN.',
         '- Jangan menambah fakta, manfaat, atau pengalaman yang tidak ada di BAHAN.',
         '',
-        'Storyboard pengguna: {{input.storyboard}}',
         'Adegan bagian 1: {{input.adegan}}',
         'Gaya, lingkungan, catatan: {{input.gaya}}'
       ].join('\n'),
       requiredSoft: [],
       extraInputs: [
-        { id: 'storyboard', label: 'Storyboard (tabel dari Template A)', required: true, placeholder: 'Tempel tabel storyboard dari hasil Template A' },
         { id: 'adegan', label: 'Adegan bagian 1', required: true, placeholder: 'Gerakan/shot yang harus muncul di bagian 1' },
         { id: 'gaya', label: 'Gaya, lingkungan, catatan', required: false, placeholder: 'Opsional' }
       ]
@@ -152,20 +170,19 @@
       name: 'Prompt Video Bagian 2',
       description: 'Satu prompt video kedua (10–20 detik) dengan referensi yang sama seperti bagian 1.',
       instructions: [
-        'Buat SATU prompt video untuk bagian kedua (10–20 detik) berdasarkan storyboard yang diberikan pengguna.',
+        'Buat SATU prompt video untuk bagian kedua (10–20 detik).',
+        '- Gunakan storyboard dari bahan langkah sebelumnya sebagai acuan; bila tidak ada, tanyakan atau tandai bagian yang belum tersedia.',
         '- Prompt ditujukan untuk model video (text-to-video / image-to-video) dan harus berdiri sendiri (self-contained).',
         '- Muat: durasi, rasio aspek, gaya visual, lingkungan, adegan shot demi shot, gerakan kamera, gerakan talent, detail produk yang wajib konsisten, dan SFX/suara.',
         '- Instruksikan penggunaan referensi yang SAMA dengan bagian 1 (foto referensi produk, foto talent, dan frame akhir bagian 1) untuk menjaga konsistensi tampilan, warna, dan lingkungan.',
         '- Sebutkan penggunaan foto referensi produk/talent jika foto itu tersedia di BAHAN; jika tidak tersedia, tulis bahwa foto referensi belum tersedia dan detail visual hanya boleh mengikuti BAHAN.',
         '- Jangan menambah fakta, manfaat, atau pengalaman yang tidak ada di BAHAN.',
         '',
-        'Storyboard pengguna: {{input.storyboard}}',
         'Adegan bagian 2: {{input.adegan}}',
         'Gaya, lingkungan, catatan: {{input.gaya}}'
       ].join('\n'),
       requiredSoft: [],
       extraInputs: [
-        { id: 'storyboard', label: 'Storyboard (tabel dari Template A)', required: true, placeholder: 'Tempel tabel storyboard dari hasil Template A' },
         { id: 'adegan', label: 'Adegan bagian 2', required: true, placeholder: 'Gerakan/shot yang harus muncul di bagian 2' },
         { id: 'gaya', label: 'Gaya, lingkungan, catatan', required: false, placeholder: 'Opsional' }
       ]
@@ -177,20 +194,21 @@
       instructions: [
         'Buat SATU prompt video produk berdasarkan durasi, gaya, adegan, dan detail yang diberikan pengguna.',
         '- Prompt harus berdiri sendiri dan siap ditempel ke model video.',
+        '- Gunakan storyboard dari bahan langkah sebelumnya sebagai acuan adegan; bila tidak ada, susun adegan dari BAHAN.',
         '- Muat: durasi, gaya, adegan shot demi shot, lingkungan, pencahayaan, gerakan kamera, detail produk yang wajib konsisten, serta suara/ASMR sesuai Character Bible.',
         '- Sebutkan penggunaan foto referensi produk/talent jika foto itu tersedia di BAHAN; jika tidak tersedia, tulis bahwa foto referensi belum tersedia dan detail visual hanya boleh mengikuti BAHAN.',
         '- Jangan menambah fakta, manfaat, harga, atau pengalaman yang tidak ada di BAHAN.',
         '',
         'Durasi: {{input.durasi}}',
         'Gaya: {{input.gayaVideo}}',
-        'Adegan: {{input.adegan}}',
+        'Adegan tambahan: {{input.adegan}}',
         'Detail tambahan: {{input.detail}}'
       ].join('\n'),
       requiredSoft: ['problem'],
       extraInputs: [
         { id: 'durasi', label: 'Durasi', required: true, placeholder: 'Contoh: 15 detik' },
         { id: 'gayaVideo', label: 'Gaya', required: true, placeholder: 'Contoh: vertikal 9:16, iklan realistis, handheld, ASMR' },
-        { id: 'adegan', label: 'Adegan', required: true, placeholder: 'Shot demi shot yang diinginkan' },
+        { id: 'adegan', label: 'Adegan tambahan', required: false, placeholder: 'Opsional; bila kosong, adegan mengikuti storyboard langkah sebelumnya' },
         { id: 'detail', label: 'Detail tambahan', required: false, placeholder: 'Opsional' }
       ]
     }
@@ -275,9 +293,55 @@
     var n = trim(c.fields && c.fields.name);
     return (n && !isMarker(n)) ? n.slice(0, 80) : 'Character tanpa nama';
   }
-  /* Project = satu video: pilihan bank (characterId, activeProductId, activeTemplateId) + draf + riwayat. */
+  /* Langkah alur dalam project (mis. Ide cerita → Storyboard → Prompt video).
+     Tiap langkah punya template sendiri, input sendiri, dan hasil AI eksternal (opsional)
+     yang otomatis jadi bahan langkah berikutnya. */
+  function normalizeStepInputs(raw) {
+    var o = {};
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (k) {
+        if (typeof raw[k] === 'string') o[slug(k).slice(0, 64)] = sanitizeText(raw[k]); // kunci = id input template (sudah slug)
+      });
+    }
+    return o;
+  }
+  function createStep(opts) {
+    opts = opts || {};
+    return {
+      id: opts.id || uid('stp'),
+      nama: trim(opts.nama) || 'Langkah baru',
+      templateId: (typeof opts.templateId === 'string') ? opts.templateId.slice(0, 64) : null,
+      inputs: normalizeStepInputs(opts.inputs),
+      hasil: sanitizeText(opts.hasil).slice(0, 50000)
+    };
+  }
+  function normalizeStep(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    return createStep({
+      id: (typeof raw.id === 'string' && raw.id) ? raw.id.slice(0, 64) : undefined,
+      nama: raw.nama,
+      templateId: (typeof raw.templateId === 'string') ? raw.templateId : null,
+      inputs: raw.inputs,
+      hasil: raw.hasil
+    });
+  }
+  /* Alur bawaan project baru: tiga langkah sesuai alur kerja pemilik (keputusan 4 Des 2026). */
+  function defaultFlowSteps(data) {
+    function tid(k, fallback) {
+      for (var i = 0; i < data.library.templates.length; i++) if (data.library.templates[i].key === k) return data.library.templates[i].id;
+      return data.library.templates[fallback] ? data.library.templates[fallback].id : null;
+    }
+    return [
+      createStep({ nama: 'Ide cerita produk & karakter', templateId: tid('F', 0) }),
+      createStep({ nama: 'Storyboard', templateId: tid('A', 1) }),
+      createStep({ nama: 'Prompt video', templateId: tid('E', 2) })
+    ];
+  }
+  /* Project = satu video: pilihan bank (characterIds, activeProductId) + langkah alur + riwayat.
+     Field lama (characterId, activeTemplateId, drafts) tetap ditulis demi kompatibilitas backup lama. */
   function createProject(opts) {
     opts = opts || {};
+    var characterIds = Array.isArray(opts.characterIds) ? opts.characterIds.slice() : (opts.characterId ? [opts.characterId] : []);
     return {
       id: opts.id || uid('prj'),
       name: trim(opts.name) || 'Project baru',
@@ -285,9 +349,11 @@
       isSample: !!opts.isSample,
       createdAt: opts.createdAt || nowIso(),
       updatedAt: nowIso(),
-      characterId: opts.characterId || null,
+      characterIds: characterIds,
+      characterId: characterIds[0] || null,
       activeProductId: opts.activeProductId || null,
       activeTemplateId: opts.activeTemplateId || null,
+      steps: Array.isArray(opts.steps) ? opts.steps.map(normalizeStep).filter(Boolean) : [],
       drafts: {},
       history: []
     };
@@ -307,6 +373,7 @@
       projectCode: sanitizeText(h.projectCode).slice(0, 50),
       productName: sanitizeText(h.productName).slice(0, 200),
       templateName: sanitizeText(h.templateName).slice(0, 200),
+      stepName: sanitizeText(h.stepName).slice(0, 200),
       content: sanitizeText(h.content),
       isDemo: !!h.isDemo
     };
@@ -327,6 +394,14 @@
   }
   function normalizeProject(raw) {
     var p = (raw && typeof raw === 'object') ? raw : {};
+    var characterIds = [];
+    if (Array.isArray(p.characterIds)) {
+      characterIds = p.characterIds.filter(function (id) { return typeof id === 'string' && id; }).map(function (id) { return id.slice(0, 64); });
+    } else if (typeof p.characterId === 'string' && p.characterId) {
+      characterIds = [p.characterId.slice(0, 64)];
+    }
+    var seen = {};
+    characterIds = characterIds.filter(function (id) { if (seen[id]) return false; seen[id] = true; return true; });
     return {
       id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 64) : uid('prj'),
       name: (typeof p.name === 'string' && sanitizeText(p.name)) ? sanitizeText(p.name).slice(0, 200) : 'Project tanpa nama',
@@ -334,9 +409,11 @@
       isSample: !!p.isSample,
       createdAt: (typeof p.createdAt === 'string') ? p.createdAt : nowIso(),
       updatedAt: (typeof p.updatedAt === 'string') ? p.updatedAt : nowIso(),
-      characterId: (typeof p.characterId === 'string' && p.characterId) ? p.characterId.slice(0, 64) : null,
+      characterIds: characterIds,
+      characterId: characterIds[0] || null,
       activeProductId: (typeof p.activeProductId === 'string' && p.activeProductId) ? p.activeProductId.slice(0, 64) : null,
       activeTemplateId: (typeof p.activeTemplateId === 'string' && p.activeTemplateId) ? p.activeTemplateId.slice(0, 64) : null,
+      steps: Array.isArray(p.steps) ? p.steps.map(normalizeStep).filter(Boolean) : [],
       drafts: normalizeDrafts(p.drafts),
       history: Array.isArray(p.history) ? p.history.map(normalizeHistory).filter(Boolean) : []
     };
@@ -359,17 +436,58 @@
   function isLegacyData(raw) {
     return !!(raw && typeof raw === 'object' && Array.isArray(raw.projects) && !(raw.library && typeof raw.library === 'object' && !Array.isArray(raw.library)));
   }
+  /* Teks instruksi bawaan versi lama (v2, sebelum alur langkah) – pembanding penyegaran. */
+  var LEGACY_TEMPLATE_INSTRUCTIONS = {"A": "Buat storyboard video produk Shopee dalam dua bagian, masing-masing 10 detik (total ±20 detik).\nSajikan sebagai tabel dengan tiga kolom: Timestamp | Visual | SFX.\n\nAturan:\n- Bagian 1 (0–10 detik): perkenalkan produk sesuai BAHAN, tunjukkan detail visual yang wajib konsisten.\n- Bagian 2 (10–20 detik): tunjukkan pemakaian/gerakan produk oleh talent sesuai Character Bible.\n- Setiap baris tabel memuat rentang timestamp, deskripsi visual yang konkret (komposisi, gerakan, angle kamera), dan SFX yang realistis.\n- Jangan menulis dialog atau voiceover kecuali diminta pada input tambahan.\n- Gaya, lingkungan, dan detail mengikuti BAHAN pengguna; jangan menambah fakta produk yang tidak ada.\n\nTujuan & gaya video: {{input.tujuan}}\nCatatan tambahan: {{input.catatan}}", "B": "Buat prompt untuk menghasilkan gambar storyboard atau infografis berdasarkan storyboard yang diberikan pengguna di bawah.\n- Pecah storyboard menjadi panel gambar (satu panel per shot penting) dengan konsistensi produk, talent, dan lingkungan di semua panel.\n- Untuk setiap panel, tulis: deskripsi komposisi, angle kamera, ekspresi/gerakan talent, detail produk yang wajib terlihat, palet warna, dan pencahayaan.\n- Sertakan instruksi konsistensi: gunakan referensi produk dan talent yang sama untuk semua panel; jangan mengubah warna, bahan, atau bentuk produk.\n- Jika storyboard pengguna tidak lengkap, tanyakan atau tandai bagian yang belum tersedia, jangan mengarang adegan.\n- Format output: daftar panel bernomor, lalu satu paragraf “prompt gambar” siap pakai untuk setiap panel.\n\nStoryboard pengguna: {{input.storyboard}}\nGaya gambar & lingkungan: {{input.gaya}}", "C": "Buat SATU prompt video untuk bagian pertama (0–10 detik) berdasarkan storyboard yang diberikan pengguna.\n- Prompt ditujukan untuk model video (text-to-video / image-to-video) dan harus berdiri sendiri (self-contained).\n- Muat: durasi, rasio aspek, gaya visual, lingkungan, adegan shot demi shot, gerakan kamera, gerakan talent, detail produk yang wajib konsisten, dan SFX/-suara.\n- Sebutkan penggunaan foto referensi produk/talent jika foto itu tersedia di BAHAN; jika tidak tersedia, tulis bahwa foto referensi belum tersedia dan detail visual hanya boleh mengikuti BAHAN.\n- Jangan menambah fakta, manfaat, atau pengalaman yang tidak ada di BAHAN.\n\nStoryboard pengguna: {{input.storyboard}}\nAdegan bagian 1: {{input.adegan}}\nGaya, lingkungan, catatan: {{input.gaya}}", "D": "Buat SATU prompt video untuk bagian kedua (10–20 detik) berdasarkan storyboard yang diberikan pengguna.\n- Prompt ditujukan untuk model video (text-to-video / image-to-video) dan harus berdiri sendiri (self-contained).\n- Muat: durasi, rasio aspek, gaya visual, lingkungan, adegan shot demi shot, gerakan kamera, gerakan talent, detail produk yang wajib konsisten, dan SFX/suara.\n- Instruksikan penggunaan referensi yang SAMA dengan bagian 1 (foto referensi produk, foto talent, dan frame akhir bagian 1) untuk menjaga konsistensi tampilan, warna, dan lingkungan.\n- Sebutkan penggunaan foto referensi produk/talent jika foto itu tersedia di BAHAN; jika tidak tersedia, tulis bahwa foto referensi belum tersedia dan detail visual hanya boleh mengikuti BAHAN.\n- Jangan menambah fakta, manfaat, atau pengalaman yang tidak ada di BAHAN.\n\nStoryboard pengguna: {{input.storyboard}}\nAdegan bagian 2: {{input.adegan}}\nGaya, lingkungan, catatan: {{input.gaya}}", "E": "Buat SATU prompt video produk berdasarkan durasi, gaya, adegan, dan detail yang diberikan pengguna.\n- Prompt harus berdiri sendiri dan siap ditempel ke model video.\n- Muat: durasi, gaya, adegan shot demi shot, lingkungan, pencahayaan, gerakan kamera, detail produk yang wajib konsisten, serta suara/ASMR sesuai Character Bible.\n- Sebutkan penggunaan foto referensi produk/talent jika foto itu tersedia di BAHAN; jika tidak tersedia, tulis bahwa foto referensi belum tersedia dan detail visual hanya boleh mengikuti BAHAN.\n- Jangan menambah fakta, manfaat, harga, atau pengalaman yang tidak ada di BAHAN.\n\nDurasi: {{input.durasi}}\nGaya: {{input.gayaVideo}}\nAdegan: {{input.adegan}}\nDetail tambahan: {{input.detail}}"};
+  /* Template bawaan yang belum pernah diedit pengguna disegarkan ke definisi terbaru
+     (alur langkah, 4 Des 2026) + template bawaan yang belum ada ditambahkan (mis. Ide Cerita). */
+  function refreshBuiltInTemplates(data) {
+    data.library.templates.forEach(function (t) {
+      if (!t.builtIn || !t.key) return;
+      if (LEGACY_TEMPLATE_INSTRUCTIONS[t.key] !== t.instructions) return; // bukan teks bawaan lama (pernah diedit) → jangan ditimpa
+      var def = null;
+      for (var i = 0; i < TEMPLATE_DEFS.length; i++) if (TEMPLATE_DEFS[i].key === t.key) def = TEMPLATE_DEFS[i];
+      if (!def || (t.name === def.name && t.instructions === def.instructions)) return;
+      t.name = def.name;
+      t.description = def.description;
+      t.instructions = def.instructions;
+      t.requiredSoft = def.requiredSoft.slice();
+      t.extraInputs = def.extraInputs.map(function (i) { return { id: i.id, label: i.label, required: !!i.required, placeholder: i.placeholder || '' }; });
+    });
+    TEMPLATE_DEFS.forEach(function (def) {
+      if (!data.library.templates.some(function (t) { return t.key === def.key; })) {
+        data.library.templates.push(createTemplate({ key: def.key, name: def.name, description: def.description, instructions: def.instructions, requiredSoft: def.requiredSoft, extraInputs: def.extraInputs, builtIn: true }));
+      }
+    });
+  }
   /* Rujukan project harus menunjuk entitas bank yang ada; draf untuk template yang hilang tetap disimpan (tidak dibuang). */
   function fixReferences(data) {
     data.library.products = dedupeById(data.library.products);
     data.library.characters = dedupeById(data.library.characters);
     data.library.templates = dedupeById(data.library.templates);
     if (!data.library.templates.length) data.library.templates = defaultTemplates();
+    refreshBuiltInTemplates(data);
     data.projects = dedupeById(data.projects);
     data.projects.forEach(function (p) {
-      if (p.characterId && !getCharacter(data, p.characterId)) p.characterId = null;
+      if (!Array.isArray(p.characterIds)) p.characterIds = p.characterId ? [p.characterId] : [];
+      p.characterIds = p.characterIds.filter(function (id) { return !!getCharacter(data, id); });
+      p.characterId = p.characterIds[0] || null;
       if (p.activeProductId && !getProduct(data, p.activeProductId)) p.activeProductId = null;
       if (!p.activeTemplateId || !getTemplate(data, p.activeTemplateId)) p.activeTemplateId = data.library.templates[0].id;
+      if (!Array.isArray(p.steps) || !p.steps.length) {
+        p.steps = defaultFlowSteps(data);
+        /* Data lama: input draf dipindahkan ke langkah yang templatenya sama; template yang
+           terakhir dipakai mengisi langkah 3 bila belum terwakili. */
+        p.steps.forEach(function (s) {
+          if (s.templateId && p.drafts && p.drafts[s.templateId]) s.inputs = normalizeStepInputs(p.drafts[s.templateId]);
+        });
+        if (p.activeTemplateId && !p.steps.some(function (s) { return s.templateId === p.activeTemplateId; })) {
+          p.steps[p.steps.length - 1].templateId = p.activeTemplateId;
+          if (p.drafts && p.drafts[p.activeTemplateId]) p.steps[p.steps.length - 1].inputs = normalizeStepInputs(p.drafts[p.activeTemplateId]);
+        }
+      }
+      p.steps.forEach(function (s) {
+        if (!s.templateId || !getTemplate(data, s.templateId)) s.templateId = data.library.templates[0].id;
+      });
     });
     if (!data.projects.some(function (p) { return p.id === data.activeProjectId; })) data.activeProjectId = data.projects[0] ? data.projects[0].id : null;
     return data;
@@ -391,7 +509,7 @@
   function createEmptyData() {
     var lib = createLibrary();
     lib.templates = defaultTemplates();
-    var p = createProject({ name: 'Project baru', code: 'PRJ-001', activeTemplateId: lib.templates[0].id });
+    var p = createProject({ name: 'Project baru', code: 'PRJ-001', activeTemplateId: lib.templates[0].id, steps: defaultFlowSteps({ library: lib }) });
     return { formatVersion: FORMAT_VERSION, schema: 'vidprompt-data', library: lib, projects: [p], activeProjectId: p.id, savedAt: nowIso() };
   }
 
@@ -552,6 +670,16 @@
   function sampleCharacter() {
     return createCharacter({ fields: charFields, locked: true, isSample: true, log: [{ at: nowIso(), text: 'Character contoh dibuat dari DATA CONTOH (rekonstruksi materi pengguna, belum diverifikasi) dan dikunci.' }] });
   }
+  /* Character contoh kedua: memperlihatkan bahwa satu project boleh memakai beberapa karakter. */
+  function sampleCharacter2() {
+    var fields = {};
+    CHAR_FIELDS.forEach(function (f) { fields[f.key] = charFields[f.key]; });
+    fields.name = 'Talent pendamping';
+    fields.age = 'Belum diketahui';
+    fields.traits = 'Teman serumah; membantu memperagakan produk (data contoh, belum diverifikasi).';
+    fields.appearance = 'Rambut hitam panjang diikat; kaos putih polos; sandal rumah. Jaga konsistensi tampilan di semua shot.';
+    return createCharacter({ fields: fields, locked: true, isSample: true, log: [{ at: nowIso(), text: 'Character contoh kedua dibuat untuk memperlihatkan alur multi karakter (DATA CONTOH, belum diverifikasi).' }] });
+  }
   function sampleProduct() {
     return createProduct({
       name: 'Celana Jogger Baho',
@@ -565,45 +693,41 @@
       consistency: 'Hitam pekat; pinggang karet; tali serut hitam ujung metal silver; kantong samping; jahitan samping rapi; ujung kaki karet ribbed elastis; bahan matte tidak mengkilap; harus sama di semua shot.'
     })
   }
-  function sampleDrafts(byKey) {
-    var drafts = {};
-    drafts[byKey.A.id] = { tujuan: SAMPLE_STYLE, catatan: SAMPLE_ENV };
-    drafts[byKey.B.id] = { storyboard: '', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
-    drafts[byKey.C.id] = { storyboard: '', adegan: 'Lempar celana; detail kain; pinggang; kantong; jahitan; dan ujung kaki.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
-    drafts[byKey.D.id] = { storyboard: '', adegan: 'Memakai celana; berjalan; pose depan dan samping; gerakan; duduk; dan final shot.', gaya: SAMPLE_ENV + '\n' + SAMPLE_STYLE };
-    drafts[byKey.E.id] = { durasi: '2 × 10 detik (total ±20 detik), sesuaikan jika perlu', gayaVideo: SAMPLE_STYLE, adegan: 'Bagian 1: lempar celana, detail kain, pinggang, kantong, jahitan, dan ujung kaki.\nBagian 2: memakai celana, berjalan, pose depan dan samping, gerakan, duduk, dan final shot.', detail: SAMPLE_ENV };
-    return drafts;
+  function sampleSteps(byKey) {
+    return [
+      createStep({ nama: 'Ide cerita produk & karakter', templateId: byKey.F ? byKey.F.id : null, inputs: { arah: 'Keseharian di kamar; tone hangat dan realistis.', catatan: '' } }),
+      createStep({ nama: 'Storyboard', templateId: byKey.A ? byKey.A.id : null, inputs: { tujuan: SAMPLE_STYLE, catatan: SAMPLE_ENV } }),
+      createStep({ nama: 'Prompt video', templateId: byKey.E ? byKey.E.id : null, inputs: { durasi: '2 × 10 detik (total ±20 detik), sesuaikan jika perlu', gayaVideo: SAMPLE_STYLE, adegan: 'Bagian 1: lempar celana, detail kain, pinggang, kantong, jahitan, dan ujung kaki.\nBagian 2: memakai celana, berjalan; pose depan dan samping; gerakan; duduk; dan final shot.', detail: SAMPLE_ENV } })
+    ];
   }
-  /* Data awal (pertama kali dibuka): bank berisi template bawaan + produk & character contoh, satu project contoh yang merujuk keduanya. */
+  /* Data awal (pertama kali dibuka): bank berisi template bawaan + produk & character contoh, satu project contoh dengan alur tiga langkah. */
   function createSampleData() {
     var lib = createLibrary();
     lib.templates = defaultTemplates();
     var byKey = {};
     lib.templates.forEach(function (t) { byKey[t.key] = t; });
-    var prod = sampleProduct(), ch = sampleCharacter();
+    var prod = sampleProduct(), ch = sampleCharacter(), ch2 = sampleCharacter2();
     lib.products.push(prod);
     lib.characters.push(ch);
-    var p = createProject({ name: 'Contoh Video Produk', code: 'CONTOH-001', isSample: true, characterId: ch.id, activeProductId: prod.id, activeTemplateId: byKey.A.id });
-    p.drafts = sampleDrafts(byKey);
+    lib.characters.push(ch2);
+    var p = createProject({ name: 'Contoh Video Produk', code: 'CONTOH-001', isSample: true, characterIds: [ch.id, ch2.id], activeProductId: prod.id, activeTemplateId: byKey.A.id, steps: sampleSteps(byKey) });
     return { formatVersion: FORMAT_VERSION, schema: 'vidprompt-data', library: lib, projects: [p], activeProjectId: p.id, savedAt: nowIso() };
   }
   /* "Tambah data contoh": tambah produk & character contoh (flag isSample) + project contoh yang merujuknya; template memakai yang sudah ada di bank. */
   function addSampleData(data) {
     var s = createSampleData();
-    var prod = s.library.products[0], ch = s.library.characters[0];
-    data.library.products.push(prod);
-    data.library.characters.push(ch);
+    data.library.products.push(s.library.products[0]);
+    data.library.characters.push(s.library.characters[0]);
+    data.library.characters.push(s.library.characters[1]);
     var byKey = {};
     data.library.templates.forEach(function (t) { byKey[t.key] = t; });
     s.library.templates.forEach(function (t) { if (!byKey[t.key]) { data.library.templates.push(t); byKey[t.key] = t; } });
     var p = s.projects[0];
     p.activeTemplateId = byKey.A.id;
-    var drafts = {};
-    Object.keys(p.drafts).forEach(function (tid) {
-      var t = s.library.templates.filter(function (x) { return x.id === tid; })[0];
-      if (t && byKey[t.key]) drafts[byKey[t.key].id] = p.drafts[tid];
+    p.steps.forEach(function (st) {
+      var t = s.library.templates.filter(function (x) { return x.id === st.templateId; })[0];
+      if (t && byKey[t.key]) st.templateId = byKey[t.key].id;
     });
-    p.drafts = drafts;
     data.projects.push(p);
     data.activeProjectId = p.id;
     return p;
@@ -624,15 +748,23 @@
   function getTemplate(data, id) { return data ? findIn(data.library.templates, id) : null; }
   function getCharacter(data, id) { return data ? findIn(data.library.characters, id) : null; }
   function getActiveProduct(data, project) { return project ? getProduct(data, project.activeProductId) : null; }
-  function getActiveTemplate(data, project) { return project ? getTemplate(data, project.activeTemplateId) : null; }
-  function getActiveCharacter(data, project) { return project ? getCharacter(data, project.characterId) : null; }
-  function getInputs(project, template) {
-    return (project.drafts && project.drafts[template.id]) || {};
+  function getStep(project, stepId) {
+    if (!project || !Array.isArray(project.steps)) return null;
+    for (var i = 0; i < project.steps.length; i++) if (project.steps[i].id === stepId) return project.steps[i];
+    return null;
+  }
+  function getStepTemplate(data, step) { return step ? getTemplate(data, step.templateId) : null; }
+  function getCharacters(data, project) {
+    if (!project) return [];
+    return (project.characterIds || []).map(function (id) { return getCharacter(data, id); }).filter(Boolean);
+  }
+  function stepInputs(step) {
+    return (step && step.inputs) || {};
   }
   /* Pemakaian entitas bank oleh project (untuk aturan hapus: entitas yang masih dirujuk tidak boleh dihapus). */
   function productUsage(data, id) { return data.projects.filter(function (p) { return p.activeProductId === id; }); }
-  function characterUsage(data, id) { return data.projects.filter(function (p) { return p.characterId === id; }); }
-  function templateUsage(data, id) { return data.projects.filter(function (p) { return p.activeTemplateId === id; }); }
+  function characterUsage(data, id) { return data.projects.filter(function (p) { return (p.characterIds || []).indexOf(id) !== -1; }); }
+  function templateUsage(data, id) { return data.projects.filter(function (p) { return (p.steps || []).some(function (s) { return s.templateId === id; }); }); }
   function usageNames(list) { return list.map(function (p) { return p.name; }); }
   function removeProduct(data, id) {
     var used = productUsage(data, id);
@@ -720,25 +852,28 @@
     c.possibleDuplicate = false;
     return { ok: true, missing: [], changed: changed, logAdded: logAdded };
   }
-  function canGenerate(data, project) {
+  function canGenerate(data, project, step) {
     var reasons = [];
-    var character = getActiveCharacter(data, project);
-    var cs = characterStatus(character);
-    if (!character) reasons.push({ code: 'CHAR_UNLOCKED', text: 'Belum ada character yang dipilih. Pilih dari Character Bank.' });
-    else if (!cs.locked) reasons.push({ code: 'CHAR_UNLOCKED', text: 'Character Bible belum dikunci.' });
-    if (character && !cs.complete) reasons.push({ code: 'CHAR_INCOMPLETE', text: 'Character Bible belum lengkap: ' + cs.missing.join(', ') });
+    var characters = getCharacters(data, project);
+    var charChecks = characters.map(function (c) { return { character: c, status: characterStatus(c) }; });
+    if (!characters.length) reasons.push({ code: 'CHAR_NONE', text: 'Belum ada character yang dipilih. Pilih dari Character Bank.' });
+    charChecks.forEach(function (cc) {
+      var label = characterLabel(cc.character);
+      if (!cc.status.locked) reasons.push({ code: 'CHAR_UNLOCKED', text: 'Character Bible “' + label + '” belum dikunci.' });
+      else if (!cc.status.complete) reasons.push({ code: 'CHAR_INCOMPLETE', text: 'Character Bible “' + label + '” belum lengkap: ' + cc.status.missing.join(', ') });
+    });
     var product = getActiveProduct(data, project);
-    var template = getActiveTemplate(data, project);
+    var template = getStepTemplate(data, step);
     if (!product) reasons.push({ code: 'NO_PRODUCT', text: 'Belum ada produk yang dipilih. Pilih produk dari Product Bank.' });
-    if (!template) reasons.push({ code: 'NO_TEMPLATE', text: 'Belum ada template yang dipilih. Pilih template dari Prompt Bank.' });
+    if (!template) reasons.push({ code: 'NO_TEMPLATE', text: 'Langkah ini belum punya template. Pilih template dari Prompt Bank.' });
     var missingFields = [], missingInputs = [];
     if (product && template) {
       missingFields = productMissingFields(product, template);
       if (missingFields.length) reasons.push({ code: 'BAHAN_INCOMPLETE', text: 'BAHAN produk belum lengkap: ' + missingFields.map(function (m) { return m.label; }).join(', ') });
-      missingInputs = validateInputs(template, getInputs(project, template));
-      if (missingInputs.length) reasons.push({ code: 'INPUT_MISSING', text: 'Input template belum diisi: ' + missingInputs.join(', ') });
+      missingInputs = validateInputs(template, stepInputs(step));
+      if (missingInputs.length) reasons.push({ code: 'INPUT_MISSING', text: 'Input langkah belum diisi: ' + missingInputs.join(', ') });
     }
-    return { ok: reasons.length === 0, reasons: reasons, missingFields: missingFields, missingInputs: missingInputs, character: cs, product: product, template: template };
+    return { ok: reasons.length === 0, reasons: reasons, missingFields: missingFields, missingInputs: missingInputs, characters: charChecks, product: product, template: template, step: step };
   }
 
   /* ----------------------------------------------------------- prompt */
@@ -770,22 +905,47 @@
       return trim(val) || '(belum diisi)';
     });
   }
-  function buildPrompt(data, project) {
-    var template = getActiveTemplate(data, project);
+  function buildPrompt(data, project, step) {
+    step = step || (project && project.steps && project.steps[0]) || null;
+    var template = getStepTemplate(data, step);
     var product = getActiveProduct(data, project);
-    var character = getActiveCharacter(data, project);
-    if (!template || !product) return null;
-    var inputs = getInputs(project, template);
-    var cfields = character ? character.fields : emptyCharFields();
+    var characters = getCharacters(data, project);
+    if (!template || !product || !step) return null;
+    var inputs = stepInputs(step);
+    var cfields = characters.length ? characters[0].fields : emptyCharFields();
     var ctx = { inputs: inputs, product: product, character: cfields, projectName: project.name, projectCode: project.code };
     var out = [];
     out.push('KAMU adalah asisten penyusun konten video produk untuk kreator Shopee. Kerjakan tugas di bawah HANYA berdasarkan data yang diberikan.');
     out.push('');
-    out.push('## TUGAS: ' + template.name);
+    out.push('## TUGAS: ' + step.nama + ' \u2013 ' + template.name);
     out.push(fillVariables(template.instructions, ctx));
     out.push('');
+    /* Hasil AI eksternal dari langkah sebelumnya menjadi bahan kerja langkah berikutnya. */
+    var cur = project.steps.indexOf(step);
+    var prev = project.steps.filter(function (s, i) { return i < cur && trim(s.hasil); });
+    out.push('## HASIL LANGKAH SEBELUMNYA (bahan kerja dari AI lain, bukan fakta produk)');
+    if (prev.length) {
+      prev.forEach(function (s) {
+        out.push('');
+        out.push('### Langkah ' + (project.steps.indexOf(s) + 1) + ' \u2013 ' + s.nama);
+        out.push(trim(s.hasil));
+      });
+      out.push('');
+      out.push('Gunakan bahan di atas sebagai acuan kerja; jangan mengutipnya sebagai testimoni, manfaat, atau fakta produk di luar BAHAN.');
+    } else {
+      out.push('- Tidak ada. Bila tugas ini bergantung pada hasil langkah sebelumnya, tandai bagian yang belum tersedia atau tanyakan kepada pengguna.');
+    }
+    out.push('');
     out.push('## CHARACTER BIBLE (WAJIB, TERKUNCI, tidak boleh diubah atau dihilangkan)');
-    CHAR_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(cfields[f.key])); });
+    if (characters.length > 1) {
+      characters.forEach(function (c, i) {
+        out.push('');
+        out.push('### CHARACTER ' + (i + 1) + ' \u2013 ' + (trim(c.fields.name) || 'Tanpa nama'));
+        CHAR_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(c.fields[f.key])); });
+      });
+    } else {
+      CHAR_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(cfields[f.key])); });
+    }
     out.push('');
     out.push('## BAHAN PRODUK: ' + (trim(product.name) || '(nama belum diisi)'));
     PRODUCT_FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + annotate(product[f.key])); });
@@ -793,7 +953,7 @@
     if (ph && ph.dataUrl) {
       out.push('- Foto referensi produk: Tersedia (' + ph.name + '). Pengguna melampirkan foto ini sebagai referensi. Gunakan sebagai acuan visual; jangan mengarang detail yang tidak terlihat pada foto/BAHAN.');
     } else {
-      out.push('- Foto referensi produk: Tidak tersedia → JANGAN mengklaim detail visual di luar BAHAN. Minta pengguna melampirkan foto jika diperlukan.');
+      out.push('- Foto referensi produk: Tidak tersedia \u2192 JANGAN mengklaim detail visual di luar BAHAN. Minta pengguna melampirkan foto jika diperlukan.');
     }
     out.push('');
     out.push('## INPUT TAMBAHAN DARI PENGGUNA');
@@ -801,13 +961,13 @@
     (template.extraInputs || []).forEach(function (i) {
       var v = trim(inputs[i.id]);
       if (v) { any = true; out.push('- ' + i.label + ': ' + v); }
-      else if (!i.required) { out.push('- ' + i.label + ': (belum diisi)'); }
+      else if (!i.required) out.push('- ' + i.label + ': (belum diisi)');
     });
     if (!any && !(template.extraInputs || []).length) out.push('- Tidak ada.');
     out.push('');
     out.push('## ATURAN KEJUJURAN (WAJIB)');
     out.push('1. Jangan menambahkan fakta, angka, harga, spesifikasi, manfaat, testimoni, atau pengalaman yang tidak tertulis di atas.');
-    out.push('2. Setiap informasi bertanda “Belum diketahui” atau “Tidak berlaku” tidak boleh ditebak; sebut sebagai belum tersedia atau tanyakan kepada pengguna.');
+    out.push('2. Setiap informasi bertanda \u201cBelum diketahui\u201d atau \u201cTidak berlaku\u201d tidak boleh ditebak; sebut sebagai belum tersedia atau tanyakan kepada pengguna.');
     out.push('3. Jika informasi kurang untuk menyelesaikan tugas, tanyakan dulu atau tandai bagian yang belum tersedia, jangan mengisi sendiri.');
     out.push('4. Gunakan hanya kata ganti yang diizinkan; hindari kata ganti, sapaan, topik, serta kata dan gaya yang dilarang di Character Bible.');
     out.push('5. Pertahankan konsistensi talent (penampilan) dan produk (detail yang wajib konsisten) di seluruh bagian.');
@@ -817,16 +977,19 @@
       id: uid('res'),
       content: content,
       fenced: '```text\n' + content + '\n```',
-      meta: { projectName: project.name, projectCode: project.code, productName: product.name, templateName: template.name },
-      isDemo: !!project.isSample || !!product.isSample || !!(character && character.isSample),
+      meta: {
+        projectName: project.name, projectCode: project.code, productName: product.name,
+        templateName: template.name, stepName: step.nama, stepIndex: cur, stepId: step.id
+      },
+      isDemo: !!project.isSample || !!product.isSample || characters.some(function (c) { return !!c.isSample; }),
       templateId: template.id,
       productId: product.id,
-      characterId: character ? character.id : null
+      characterId: characters[0] ? characters[0].id : null
     };
   }
   function metaText(result) {
     var m = result.meta;
-    return 'Project: ' + m.projectName + ' (' + m.projectCode + ')\nProduk: ' + m.productName + '\nTemplate: ' + m.templateName;
+    return 'Project: ' + m.projectName + ' (' + m.projectCode + ')\n' + (m.stepName ? 'Langkah: ' + m.stepName + '\n' : '') + 'Produk: ' + m.productName + '\nTemplate: ' + m.templateName;
   }
   function copyFull(result) { return metaText(result) + '\n\n' + result.fenced; }
   function copyContent(result) { return result.content; }
@@ -834,11 +997,12 @@
     return {
       id: result.id, at: nowIso(), projectName: project.name, projectCode: project.code,
       productName: result.meta.productName, templateName: result.meta.templateName,
+      stepName: result.meta.stepName || '',
       content: result.content, isDemo: !!result.isDemo
     };
   }
   function resultFromHistory(entry) {
-    return { id: entry.id, content: entry.content, fenced: '```text\n' + entry.content + '\n```', meta: { projectName: entry.projectName, projectCode: entry.projectCode, productName: entry.productName, templateName: entry.templateName }, isDemo: !!entry.isDemo };
+    return { id: entry.id, content: entry.content, fenced: '```text\n' + entry.content + '\n```', meta: { projectName: entry.projectName, projectCode: entry.projectCode, productName: entry.productName, templateName: entry.templateName, stepName: entry.stepName || '' }, isDemo: !!entry.isDemo };
   }
 
   /* ------------------------------------------------------------ project */
@@ -867,7 +1031,7 @@
   function deleteProject(data, id) {
     data.projects = data.projects.filter(function (p) { return p.id !== id; });
     if (!data.projects.length) {
-      var fresh = createProject({ name: 'Project baru', code: 'PRJ-001', activeTemplateId: data.library.templates[0] ? data.library.templates[0].id : null });
+      var fresh = createProject({ name: 'Project baru', code: 'PRJ-001', activeTemplateId: data.library.templates[0] ? data.library.templates[0].id : null, steps: defaultFlowSteps(data) });
       data.projects.push(fresh);
       data.activeProjectId = fresh.id;
     } else if (data.activeProjectId === id) {
@@ -876,11 +1040,12 @@
     return data;
   }
   function projectSummary(data, p) {
-    var c = getCharacter(data, p.characterId), pr = getActiveProduct(data, p), t = getActiveTemplate(data, p);
+    var chars = getCharacters(data, p), pr = getActiveProduct(data, p);
     return {
       id: p.id, name: p.name, code: p.code, isSample: !!p.isSample,
-      productName: pr ? pr.name : '', characterName: characterLabel(c), templateName: t ? t.name : '',
-      history: p.history.length, characterLocked: !!(c && c.locked)
+      productName: pr ? pr.name : '', characterName: chars.map(characterLabel).join(', '),
+      stepCount: (p.steps || []).length, stepNames: (p.steps || []).map(function (s) { return s.nama; }),
+      history: p.history.length, characterLocked: chars.length > 0 && chars.every(function (c) { return !!c.locked; })
     };
   }
 
@@ -979,8 +1144,8 @@
       var p = projects[0], pids = [], cids = [], tids = [];
       if (p) {
         if (p.activeProductId) pids.push(p.activeProductId);
-        if (p.characterId) cids.push(p.characterId);
-        [p.activeTemplateId].concat(Object.keys(p.drafts || {})).forEach(function (tid) { if (tid && tids.indexOf(tid) === -1) tids.push(tid); });
+        (p.characterIds || (p.characterId ? [p.characterId] : [])).forEach(function (cid) { if (cid && cids.indexOf(cid) === -1) cids.push(cid); });
+        [p.activeTemplateId].concat(Object.keys(p.drafts || {})).concat((p.steps || []).map(function (s) { return s.templateId; })).forEach(function (tid) { if (tid && tids.indexOf(tid) === -1) tids.push(tid); });
       }
       lib = {
         products: data.library.products.filter(function (x) { return pids.indexOf(x.id) !== -1; }),
@@ -1067,9 +1232,11 @@
       return idMap;
     }
     function remapProject(p, idMap) {
-      p.characterId = (p.characterId && idMap[p.characterId]) ? idMap[p.characterId] : null;
+      p.characterIds = (p.characterIds || []).map(function (cid) { return idMap[cid] || null; }).filter(Boolean);
+      p.characterId = p.characterIds[0] || null;
       p.activeProductId = (p.activeProductId && idMap[p.activeProductId]) ? idMap[p.activeProductId] : null;
       p.activeTemplateId = (p.activeTemplateId && idMap[p.activeTemplateId]) ? idMap[p.activeTemplateId] : null;
+      (p.steps || []).forEach(function (s) { if (s.templateId && idMap[s.templateId]) s.templateId = idMap[s.templateId]; });
       var drafts = {};
       Object.keys(p.drafts || {}).forEach(function (tid) { if (idMap[tid]) drafts[idMap[tid]] = p.drafts[tid]; });
       p.drafts = drafts;
@@ -1132,7 +1299,8 @@
     createProject: createProject, normalizeProject: normalizeProject, normalizeData: normalizeData, createEmptyData: createEmptyData, createSampleData: createSampleData, addSampleData: addSampleData,
     isLegacyData: isLegacyData, migrateData: migrateData, createLibrary: createLibrary, normalizeLibrary: normalizeLibrary, fixReferences: fixReferences,
     createCharacter: createCharacter, normalizeCharacter: normalizeCharacter, characterLabel: characterLabel,
-    getProject: getProject, getActiveProject: getActiveProject, getProduct: getProduct, getActiveProduct: getActiveProduct, getTemplate: getTemplate, getActiveTemplate: getActiveTemplate, getCharacter: getCharacter, getActiveCharacter: getActiveCharacter, getInputs: getInputs,
+    getProject: getProject, getActiveProject: getActiveProject, getProduct: getProduct, getActiveProduct: getActiveProduct, getTemplate: getTemplate, getCharacter: getCharacter,
+    createStep: createStep, normalizeStep: normalizeStep, defaultFlowSteps: defaultFlowSteps, getStep: getStep, getStepTemplate: getStepTemplate, getCharacters: getCharacters, stepInputs: stepInputs,
     productUsage: productUsage, characterUsage: characterUsage, templateUsage: templateUsage, removeProduct: removeProduct, removeCharacter: removeCharacter, removeTemplate: removeTemplate, restoreBuiltInTemplates: restoreBuiltInTemplates,
     characterStatus: characterStatus, saveCharacter: saveCharacter, productMissingFields: productMissingFields, productStatus: productStatus, validateInputs: validateInputs, canGenerate: canGenerate,
     buildPrompt: buildPrompt, metaText: metaText, copyFull: copyFull, copyContent: copyContent, historyEntry: historyEntry, resultFromHistory: resultFromHistory,

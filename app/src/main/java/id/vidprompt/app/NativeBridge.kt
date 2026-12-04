@@ -39,6 +39,18 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun importFile(mimes: String) = activity.importFile(mimes)
 
+    /** Menyimpan setelan Asisten AI (JSON: provider, model, apiKey) ke penyimpanan pribadi; tidak ikut backup. */
+    @JavascriptInterface
+    fun simpanKunciAi(json: String) = activity.simpanKunciAi(json)
+
+    /** Membaca setelan Asisten AI (JSON) atau "" bila belum pernah disimpan. */
+    @JavascriptInterface
+    fun kunciAi(): String = activity.kunciAi()
+
+    /** Menyusun prompt dengan AI (payload JSON: provider, model, apiKey, system, user). Hasil/kesalahan dikirim ke window.__vpNative.onAiSusun. */
+    @JavascriptInterface
+    fun aiSusun(payloadJson: String) = activity.aiSusun(payloadJson)
+
     /** Info aplikasi (packageName, versionName, versionCode) sebagai JSON. */
     @JavascriptInterface
     fun getAppInfo(): String = activity.appInfo()

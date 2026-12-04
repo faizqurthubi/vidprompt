@@ -180,9 +180,9 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .card-head .row-actions { margin: 0; }
 .step { margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--garis); font-size: var(--fs-body); color: var(--tinta); }
 .card > .step:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-.gen-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.gen-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 860px; margin: 0 auto; }
 @media (min-width: 1024px) {
-  .gen-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  /* .gen-grid tetap satu kolom: pipeline langkah */
   .result-card { position: sticky; top: 136px; max-height: calc(100dvh - 156px); overflow: auto; }
 }
 .placeholder { border: 2px solid var(--tinta); border-radius: var(--radius-control); padding: 16px; color: var(--redup); background: var(--kertas); box-shadow: var(--shadow-press); }
@@ -449,3 +449,15 @@ body.drawer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+/* Pipeline langkah (alur project): header tanpa lencana, kartu langkah, checklist karakter */
+.step-head { margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--garis); font-size: var(--fs-body); color: var(--tinta); }
+.card > .step-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.step-card .card-head { align-items: center; }
+.step-card .card-head .step { margin: 0; padding-top: 0; border-top: 0; }
+.char-check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; grid-template-columns: minmax(0, 1fr); }
+.char-check-list .check { padding: 2px 0; }
+.ai-status:empty { display: none; }
+.ai-status .status { margin-top: 8px; }
+.step-result { margin-top: 8px; }
+.step-result .placeholder { margin-bottom: 0; }

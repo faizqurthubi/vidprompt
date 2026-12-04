@@ -2,9 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      Izin INTERNET hanya untuk memeriksa dan mengunduh pembaruan aplikasi dari halaman rilis
-      GitHub; tidak ada data/foto pengguna yang dikirim ke layanan mana pun (komitmen privasi
-      pemilik, 3 Des 2026). REQUEST_INSTALL_PACKAGES diperlukan agar pembaruan bisa dipasang
+      Izin INTERNET hanya untuk (1) memeriksa dan mengunduh pembaruan aplikasi dari halaman
+      rilis GitHub, dan (2) fitur Asisten AI bila pengguna mengaktifkannya dengan kunci API
+      miliknya sendiri. Tidak ada data/foto pengguna yang dikirim ke layanan mana pun di luar
+      kedua fungsi itu (komitmen privasi pemilik, 3-4 Des 2026). REQUEST_INSTALL_PACKAGES
+      diperlukan agar pembaruan bisa dipasang
       dari dalam aplikasi tanpa keluar.
     -->
     <uses-permission android:name="android.permission.INTERNET" />

@@ -69,7 +69,7 @@ const UNLABELED_FN = `function () {
     await page.waitForSelector('#pageTitle');
     // perilaku baru: pertama buka = layar kosong; seed data contoh untuk pengujian fokus & aksesibilitas
     await page.evaluate(() => document.querySelector('#projectList .proj-item').click());
-    await page.waitForSelector('#genStatus');
+    await page.waitForSelector('[id^="genStatus-"]');
     return { ctx, page };
   }
   /* Navigasi v1.1.0: tab atas = generator|history; sidebar = bank|backup; bagian bank = products|characters|templates. */
@@ -189,18 +189,18 @@ const UNLABELED_FN = `function () {
       ok('08c2 tautan sidebar aktif (bank) punya aria-current="page"; tab atas tidak aktif', (await page.getAttribute('.side-link[data-nav="bank"]', 'aria-current')) === 'page' && (await page.locator('.tabs [data-nav][aria-current]').count()) === 0);
       ok('08c3 sub-tab bank: tepat satu aria-pressed=true', (await page.locator('.bank-tabs [aria-pressed="true"]').count()) === 1);
       await goNav(page, 'generator');
-      if (await page.isEnabled('#btnGenerate')) {
-        await page.click('#btnGenerate'); await page.waitForSelector('#promptPre'); await sleep(700);
-        ok('07a hasil memuat heading <h2 id="resultHeading">', await page.evaluate(() => !!document.querySelector('#resultCard h2#resultHeading')));
-        ok('07b fokus dipindah ke heading hasil setelah generate', (await activeDesc(page)) === 'h2#resultHeading', await activeDesc(page));
-        ok('07c kartu hasil terlihat di viewport (smooth scroll)', await page.evaluate(() => { const r = document.querySelector('#resultCard').getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight * 0.5; }), await page.evaluate(() => document.querySelector('#resultCard').getBoundingClientRect().top));
+      if (await page.locator('[data-action="generate"]').first().isEnabled()) {
+        await page.locator('[data-action="generate"]').first().click(); await page.waitForSelector('pre.prompt'); await sleep(700);
+        ok('07a hasil memuat heading <h3 class="result-heading">', await page.evaluate(() => !!document.querySelector('.step-result h3.result-heading')));
+        ok('07b fokus dipindah ke heading hasil setelah generate', /^h3#resultHeading-/.test(await activeDesc(page)), await activeDesc(page));
+        ok('07c kartu hasil terlihat di viewport (smooth scroll)', await page.evaluate(() => { const r = document.querySelector('pre.prompt').closest('.step-result').getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight * 0.5; }), await page.evaluate(() => document.querySelector('pre.prompt').closest('.step-result').getBoundingClientRect().top));
         ok('07d scrollIntoView memakai behavior smooth bila tidak ada reduced motion', (await page.evaluate(() => window.__scrollBehaviors.slice(-1)[0])) === 'smooth');
       } else ok('07 generate aktif pada data contoh', false, 'tombol Buat Prompt tidak aktif');
     });
     await step('T-09 Focus ring terlihat & kontras >= 3:1', async () => {
       const ring = async (sel) => { await page.evaluate((s) => document.querySelector(s).focus(), sel); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); return page.evaluate((s) => { const el = document.querySelector(s); const cs = getComputedStyle(el); function lum(c) { const m = c.match(/\d+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); } function ratio(a, b) { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); } const container = el.closest('.sidebar') || el.closest('.card') || document.body; const parentBg = getComputedStyle(container).backgroundColor; return { focused: document.activeElement === el, style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), color: cs.outlineColor, vsWhite: ratio(cs.outlineColor, 'rgb(255, 255, 255)'), vsParentBg: ratio(cs.outlineColor, parentBg), parentBg: parentBg }; }, sel); };
       const sel = await ring('.cselect-trigger'); ok('09a dropdown buatan: ring solid >= 2px, >= 3:1 terhadap latar', sel.focused && sel.style === 'solid' && sel.width >= 2 && sel.vsWhite >= 3 && sel.vsParentBg >= 3, JSON.stringify(sel));
-      const pri = await ring('#btnGenerate'); ok('09b tombol utama: ring solid >= 2px dengan offset (terpisah dari tombol), >= 3:1 terhadap latar', pri.focused && pri.style === 'solid' && pri.width >= 2 && pri.vsWhite >= 3 && pri.vsParentBg >= 3, JSON.stringify(pri));
+      const pri = await ring('[data-action="generate"]'); ok('09b tombol utama: ring solid >= 2px dengan offset (terpisah dari tombol), >= 3:1 terhadap latar', pri.focused && pri.style === 'solid' && pri.width >= 2 && pri.vsWhite >= 3 && pri.vsParentBg >= 3, JSON.stringify(pri));
       const small = await ring('[data-action="product-new"]'); ok('09c tombol kecil: ring sama dengan tombol lain', small.focused && small.style === 'solid' && small.color === pri.color, JSON.stringify(small));
       await page.click('[data-action="open-drawer"]'); await sleep(300);
       const side = await ring('.side-link[data-nav="backup"]'); ok('09d kontrol sidebar: ring tinta >= 3:1 terhadap latar sidebar terang', side.focused && side.style === 'solid' && side.width >= 2 && side.vsParentBg >= 3 && side.color === 'rgb(22, 23, 20)', JSON.stringify(side));
@@ -226,7 +226,7 @@ const UNLABELED_FN = `function () {
     await step('T-12 prefers-reduced-motion: reduce', async () => {
       ok('12a media query terdeteksi', await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches));
       ok('12b transisi sidebar dinonaktifkan', await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#sidebar')).transitionDuration) < 0.001), await page.evaluate(() => getComputedStyle(document.querySelector('#sidebar')).transitionDuration));
-      await page.click('#btnGenerate'); await page.waitForSelector('#promptPre');
+      await page.locator('[data-action="generate"]').first().click(); await page.waitForSelector('pre.prompt');
       ok('12c scrollIntoView ke hasil memakai behavior "auto" (bukan smooth)', (await page.evaluate(() => window.__scrollBehaviors.slice(-1)[0])) === 'auto', await page.evaluate(() => JSON.stringify(window.__scrollBehaviors)));
     });
     await ctx.close();
