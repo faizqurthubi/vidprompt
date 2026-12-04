@@ -689,33 +689,36 @@ const NL = String.fromCharCode(10);
     await ctx.close();
   }
 
-  /* ==================== F. Draf character terlindungi (temuan S-10) ================ */
-  console.log('\n== F. Draf character tidak hilang diam-diam (S-10) ==');
+  /* ====== F. Draf character per ID & terlindungi (temuan S-10 dan S-9) ========== */
+  console.log('\n== F. Draf character: melekat per character, tidak hilang diam-diam ==');
   {
     const { ctx, page } = await newPage({ width: 390, height: 844 });
     await siapkanContoh(page);
-    await step('F1 Pindah character dengan draf belum disimpan → konfirmasi, bukan dibuang diam-diam', async () => {
+    await step('F1 Draf melekat per character (S-9): pindah character tanpa kehilangan', async () => {
       await goNav(page, 'characters'); await sleep(100);
       await page.click('[data-action="char-unlock"]');
       await page.click('.modal [data-x="ok"]'); await sleep(120);
       await page.fill('[data-char="name"]', 'Raka Belum Simpan');
       await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
-      ok('F1a konfirmasi "Buang perubahan character?" muncul saat pindah', (await page.locator('.modal').count()) === 1 && /Buang perubahan character/.test(await page.textContent('.modal')));
-      await page.click('.modal [data-x="cancel"]'); await sleep(120);
-      ok('F1b pilih "Tetap di sini": draf tetap tersimpan di editor', (await page.inputValue('[data-char="name"]')) === 'Raka Belum Simpan');
-      await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
-      await page.click('.modal [data-x="ok"]'); await sleep(150);
-      ok('F1c setelah konfirmasi "Buang perubahan": pindah character dan draf dibuang secara sadar', (await page.locator('[data-char]').count()) === 0, 'input editor: ' + (await page.locator('[data-char]').count()));
+      ok('F1a pindah character TANPA dialog dan tanpa kehilangan draf (S-9 Opsi A)', (await page.locator('.modal').count()) === 0);
+      ok('F1b penanda "Belum disimpan" tampil di kartu character yang sedang diedit', /Belum disimpan/.test(await page.textContent('.cards')));
+      await page.locator('.cards .item-card [data-action="character-select"]').first().click(); await sleep(150);
+      ok('F1c kembali ke character pertama: draf masih utuh (tidak dibuang diam-diam)', (await page.inputValue('[data-char="name"]')) === 'Raka Belum Simpan');
     });
-    await step('F2 Ganti tab Bank dengan draf belum disimpan juga dikonfirmasi', async () => {
+    await step('F2 Dua character bisa punya draf terbuka bersamaan; meninggalkan layar minta konfirmasi', async () => {
+      await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
       await page.click('[data-action="char-unlock"]');
       await page.click('.modal [data-x="ok"]'); await sleep(120);
-      await page.fill('[data-char="traits"]', 'Diubah tanpa simpan');
+      await page.fill('[data-char="traits"]', 'Draf kedua');
+      ok('F2a character kedua punya editor & drafnya sendiri', (await page.inputValue('[data-char="traits"]')) === 'Draf kedua');
       await page.click('.bank-tabs [data-id="products"]'); await sleep(150);
-      ok('F2a konfirmasi muncul sebelum pindah tab (tidak hilang diam-diam)', (await page.locator('.modal').count()) === 1 && /Buang perubahan character/.test(await page.textContent('.modal')));
+      ok('F2b meninggalkan layar dengan draf belum disimpan → konfirmasi (S-10)', (await page.locator('.modal').count()) === 1 && /Buang perubahan character/.test(await page.textContent('.modal')));
       await page.click('.modal [data-x="cancel"]'); await sleep(120);
-      ok('F2b batal: tetap di tab Character dengan draf utuh', (await page.inputValue('[data-char="traits"]')) === 'Diubah tanpa simpan');
+      ok('F2c batal: kedua draf tetap tersimpan (draf per ID)', /Belum disimpan/.test(await page.textContent('.cards')));
       await page.click('[data-action="char-cancel"]'); await sleep(100);
+      await page.locator('.cards .item-card [data-action="character-select"]').first().click(); await sleep(120);
+      await page.click('[data-action="char-cancel"]'); await sleep(100);
+      ok('F2d tombol Batal membersihkan draf masing-masing character secara sadar', (await page.locator('.cards .pill.warn').count()) === 0 || !/Belum disimpan/.test(await page.textContent('.cards')));
     });
     ok('F3 tidak ada error JS di konsol (perlindungan draf)', errors.length === 0, errors.join(' || '));
     errors.length = 0;

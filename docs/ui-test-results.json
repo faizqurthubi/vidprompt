@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-04T07:01:58.027Z",
-  "passed": 172,
+  "ranAt": "2026-12-04T07:06:03.415Z",
+  "passed": 174,
   "failed": 0,
   "results": [
     {
@@ -624,23 +624,31 @@
       "status": "PASS"
     },
     {
-      "name": "F1a konfirmasi \"Buang perubahan character?\" muncul saat pindah",
+      "name": "F1a pindah character TANPA dialog dan tanpa kehilangan draf (S-9 Opsi A)",
       "status": "PASS"
     },
     {
-      "name": "F1b pilih \"Tetap di sini\": draf tetap tersimpan di editor",
+      "name": "F1b penanda \"Belum disimpan\" tampil di kartu character yang sedang diedit",
       "status": "PASS"
     },
     {
-      "name": "F1c setelah konfirmasi \"Buang perubahan\": pindah character dan draf dibuang secara sadar",
+      "name": "F1c kembali ke character pertama: draf masih utuh (tidak dibuang diam-diam)",
       "status": "PASS"
     },
     {
-      "name": "F2a konfirmasi muncul sebelum pindah tab (tidak hilang diam-diam)",
+      "name": "F2a character kedua punya editor & drafnya sendiri",
       "status": "PASS"
     },
     {
-      "name": "F2b batal: tetap di tab Character dengan draf utuh",
+      "name": "F2b meninggalkan layar dengan draf belum disimpan → konfirmasi (S-10)",
+      "status": "PASS"
+    },
+    {
+      "name": "F2c batal: kedua draf tetap tersimpan (draf per ID)",
+      "status": "PASS"
+    },
+    {
+      "name": "F2d tombol Batal membersihkan draf masing-masing character secara sadar",
       "status": "PASS"
     },
     {

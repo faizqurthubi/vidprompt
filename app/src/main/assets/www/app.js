@@ -17,7 +17,7 @@
   var saveTimer = null;
   var pendingImportCb = null;
   var migrationReport = null; // ringkasan migrasi v1 -> v2; ditampilkan sekali setelah aplikasi dibuka
-  var ui = { page: 'mulai', bankTab: 'products', charId: null, drawer: false, result: null, results: {}, aiBusy: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
+  var ui = { page: 'mulai', bankTab: 'products', charId: null, drawer: false, result: null, results: {}, aiBusy: null, charDrafts: {}, modals: [], pageScroll: {} };
   var charBaruUntukProject = false; // character baru dibuat dari dropdown Generator -> langsung dipakai project aktif
 
   /* ------------------------------------------------------------ helpers */
@@ -392,7 +392,7 @@
       konfirmasiBuangDraf(function () { navigate(page); });
       return;
     }
-    if (ui.page !== page) { ui.charEditing = false; ui.charDraft = null; }
+    if (ui.page !== page) { ui.charDrafts = {}; }
     ui.page = page;
     if (page === 'generator' || page === 'history' || page === 'mulai') ui.lastProjectPage = page;
     ui.drawer = false;
@@ -768,7 +768,7 @@
     if (!chars.length) html += '<div class="placeholder"><p>Belum ada character di bank. Tambah dengan tombol di atas.</p></div>';
     else html += '<ul class="cards">' + chars.map(function (c) {
       var cs = VP.characterStatus(c), used = VP.characterUsage(data, c.id).length, isSel = !!(sel && c.id === sel.id), inProject = (p.characterIds || []).indexOf(c.id) !== -1;
-      return '<li class="item-card' + (isSel ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(charName(c)) + '</b>' + (inProject ? ' <span class="pill ok">Dipakai project ini</span>' : '') + (c.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (c.possibleDuplicate ? possibleDuplicatePill() : '') +
+      return '<li class="item-card' + (isSel ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(charName(c)) + '</b>' + (ui.charDrafts[c.id] ? ' <span class="pill warn">Belum disimpan</span>' : '') + (inProject ? ' <span class="pill ok">Dipakai project ini</span>' : '') + (c.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (c.possibleDuplicate ? possibleDuplicatePill() : '') +
         '<div class="muted small">' + esc(usageText(used)) + '</div></div>' +
         '<span class="pill ' + (cs.locked && cs.complete ? 'ok' : 'warn') + '">' + (cs.locked ? icon('lock') + 'Terkunci' : icon('unlock') + 'Belum dikunci') + '</span></div>' +
         (cs.complete ? '' : '<ul class="missing-list small">' + cs.missing.map(function (m) { return '<li>' + esc(m) + ' belum diisi</li>'; }).join('') + '</ul>') +
@@ -782,14 +782,16 @@
   }
   function characterEditorHtml(c) {
     var cs = VP.characterStatus(c);
-    var editing = ui.charEditing || !c.locked;
-    if (editing && !ui.charDraft) ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+    // Opsi A (S-9): draf disimpan per ID character — tiap character punya
+    // status edit & tombol kuncinya sendiri-sendiri.
+    if (!ui.charDrafts[c.id] && !c.locked) ui.charDrafts[c.id] = JSON.parse(JSON.stringify(c.fields));
+    var editing = !!ui.charDrafts[c.id];
     var html = '<section class="card" id="charEditor"><h2 tabindex="-1" id="charEditorHeading">Character: ' + esc(charName(c)) + '</h2>';
     html += '<div class="card-head"><h3>Character Bible</h3><span class="pill ' + (c.locked ? 'ok' : 'warn') + '">' + (c.locked ? icon('lock') + 'Terkunci' : icon('unlock') + (editing ? 'Terbuka, sedang diedit' : 'Belum dikunci')) + '</span></div>';
     if (!cs.complete) html += '<div class="status warn">Field yang belum diisi: ' + cs.missing.map(esc).join(', ') + '. Field yang tidak relevan dapat diisi secara eksplisit dengan “Tidak berlaku”.</div>';
     html += '<div class="char-form">';
     VP.CHAR_FIELDS.forEach(function (f, idx) {
-      var v = editing ? (ui.charDraft[f.key] || '') : (c.fields[f.key] || '');
+      var v = editing ? (ui.charDrafts[c.id][f.key] || '') : (c.fields[f.key] || '');
       html += '<label class="field' + (VP.isBlank(v) ? ' missing' : '') + '" data-char-field="' + f.key + '"><span>' + (idx + 1) + '. ' + esc(f.label) + '</span>';
       if (editing) {
         html += '<textarea rows="2" data-char="' + f.key + '">' + esc(v) + '</textarea>';
@@ -817,10 +819,11 @@
   }
   /* S-10: perubahan character yang belum disimpan tidak boleh hilang diam-diam. */
   function drafCharacterKotor() {
-    if (!ui.charEditing || !ui.charDraft) return false;
-    var c = selectedCharacter();
-    if (!c) return false;
-    return VP.CHAR_FIELDS.some(function (f) { return (ui.charDraft[f.key] || '') !== (c.fields[f.key] || ''); });
+    return Object.keys(ui.charDrafts).some(function (id) {
+      var d = ui.charDrafts[id], c = VP.getCharacter(data, id);
+      if (!c) return true;
+      return VP.CHAR_FIELDS.some(function (f) { return (d[f.key] || '') !== (c.fields[f.key] || ''); });
+    });
   }
   function konfirmasiBuangDraf(lanjut) {
     if (!drafCharacterKotor()) { lanjut(); return; }
@@ -831,7 +834,7 @@
       confirmLabel: 'Buang perubahan', cancelLabel: 'Tetap di sini', danger: true
     }).then(function (ok) {
       if (!ok) return;
-      ui.charEditing = false; ui.charDraft = null;
+      ui.charDrafts = {};
       lanjut();
     });
   }
@@ -849,7 +852,7 @@
     if (!name) { setFieldError(el.querySelector('#cnName'), 'Nama wajib diisi. Bila belum tersedia, tulis “Belum diketahui”.'); return; }
     var c = VP.createCharacter({ fields: { name: name } });
     data.library.characters.push(c);
-    ui.charId = c.id; ui.charEditing = true; ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+    ui.charId = c.id; ui.charDrafts[c.id] = JSON.parse(JSON.stringify(c.fields));
     ui.page = 'bank'; ui.bankTab = 'characters';
     persist(); closeTopModal(); render();
     focusEl($('#charEditorHeading'));
@@ -857,11 +860,9 @@
   }
   function characterSelect(id) {
     if (!VP.getCharacter(data, id)) return;
-    if (id !== ui.charId && drafCharacterKotor()) {
-      konfirmasiBuangDraf(function () { characterSelect(id); });
-      return;
-    }
-    ui.charId = id; ui.charEditing = false; ui.charDraft = null;
+    // S-9 Opsi A: draf melekat per character — berpindah character aman,
+    // perubahan yang belum disimpan tetap tersimpan sementara (ada penanda di kartu).
+    ui.charId = id;
     render();
     focusEl($('#charEditorHeading'));
   }
@@ -888,21 +889,20 @@
       confirmLabel: 'Ya, buka kunci', cancelLabel: 'Batal'
     }).then(function (ok) {
       if (!ok) return;
-      ui.charEditing = true;
-      ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+      ui.charDrafts[c.id] = JSON.parse(JSON.stringify(c.fields));
       render();
       toast('Character dibuka. Simpan dan kunci lagi setelah selesai.');
     });
   }
   function charSave() {
     var c = selectedCharacter(); if (!c) return;
-    var res = VP.saveCharacter(c, ui.charDraft);
+    var res = VP.saveCharacter(c, ui.charDrafts[c.id] || JSON.parse(JSON.stringify(c.fields)));
     if (!res.ok) {
       toast('Character belum lengkap: ' + res.missing.join(', ') + '. Isi field atau tulis “Tidak berlaku”.', 'error', 8000);
       var first = $('.char-form .field.missing [data-char]'); if (first) focusEl(first); // error juga ditandai di bawah tiap field (class .missing)
       return;
     }
-    ui.charEditing = false; ui.charDraft = null;
+    delete ui.charDrafts[c.id];
     var p = activeProject();
     var autoSelected = false;
     if (charBaruUntukProject) {
@@ -916,7 +916,7 @@
     else toast('Tidak ada perubahan field. Character tetap terkunci (tanpa catatan baru).');
   }
   function charCancel() {
-    ui.charEditing = false; ui.charDraft = null;
+    var c = selectedCharacter(); if (c) delete ui.charDrafts[c.id];
     render();
     toast('Perubahan character dibatalkan.');
   }
@@ -928,7 +928,7 @@
       if (!ok) return;
       VP.removeCharacter(data, id);
       if (ui.charId === id) ui.charId = data.library.characters[0] ? data.library.characters[0].id : null;
-      ui.charEditing = false; ui.charDraft = null;
+      ui.charDrafts = {};
       persist(); render();
       toast('Character dihapus dari bank.');
     });
@@ -1580,7 +1580,7 @@
     function run() {
       try {
         var res = VP.applyBackup(data, obj, { mode: mode, targetProjectId: targetId });
-        ui.result = null; ui.charEditing = false; ui.charDraft = null;
+        ui.result = null; ui.charDrafts = {};
         persist(); closeTopModal(); render();
         toast(mode === 'replace' ? 'Data diganti: ' + res.replaced + ' project.' : 'Import selesai: ' + res.added + ' project ditambahkan' + (res.libraryAdded ? ' (' + res.libraryAdded + ' entitas bank baru)' : '') + '.');
       } catch (e) { toast('Import gagal: ' + e.message + ' Data lama tidak diubah.', 'error', 7000); }
@@ -1596,7 +1596,7 @@
   function addSample() {
     var sp = VP.addSampleData(data);
     if (sp && sp.id) { data.activeProjectId = sp.id; ui.page = 'generator'; }
-    ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    ui.result = null; ui.charDrafts = {};
     persist(); render();
     toast('Data contoh ditambahkan: 1 produk dan 1 character ke bank, serta project contoh “' + sp.name + '” (DATA CONTOH: periksa dan sesuaikan).');
   }
@@ -1618,7 +1618,7 @@
     var p = VP.createProject({ name: name, code: code, activeTemplateId: data.library.templates[0] ? data.library.templates[0].id : null, steps: VP.defaultFlowSteps(data) }); // alur bawaan tiga langkah; character & produk dipilih pengguna
     data.projects.push(p);
     data.activeProjectId = p.id;
-    ui.page = 'generator'; ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    ui.page = 'generator'; ui.result = null; ui.charDrafts = {};
     persist(); closeTopModal(); render();
     toast('Project “' + name + '” dibuat dengan alur tiga langkah. Pilih character dan produk di bagian Bahan project.');
   }
@@ -1646,7 +1646,7 @@
     var copy = VP.duplicateProject(data, p);
     data.projects.push(copy);
     data.activeProjectId = copy.id;
-    ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    ui.result = null; ui.charDrafts = {};
     persist(); closeTopModal(); render();
     toast('Project diduplikat sebagai “' + copy.name + '” (ID baru; character, produk, dan template tetap merujuk bank yang sama; riwayat tidak disalin).');
   }
@@ -1661,7 +1661,7 @@
     }).then(function (ok) {
       if (!ok) return;
       VP.deleteProject(data, p.id);
-      ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.page = 'generator';
+      ui.result = null; ui.charDrafts = {}; ui.page = 'generator';
       persist(); render();
       toast('Project “' + p.name + '” dihapus. Isi bank tetap ada.');
     });
@@ -1673,7 +1673,7 @@
       return;
     }
     data.activeProjectId = id;
-    ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.charId = null; ui.page = 'generator';
+    ui.result = null; ui.charDrafts = {}; ui.charId = null; ui.page = 'generator';
     ui.drawer = false; syncDrawer();
     persist(); render();
   }
@@ -1709,10 +1709,10 @@
     'ai-key-clear': function () { aiKeyClear(); },
     'bank-tab': function (id) {
       if (id !== ui.bankTab && drafCharacterKotor()) {
-        konfirmasiBuangDraf(function () { ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render(); });
+        konfirmasiBuangDraf(function () { ui.bankTab = id; ui.charDrafts = {}; render(); });
         return;
       }
-      ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render();
+      ui.bankTab = id; ui.charDrafts = {}; render();
     },
     'character-new': function () { charBaruUntukProject = false; openNewCharacter(); },
     'char-row-remove': function (id) {
@@ -1735,7 +1735,7 @@
       var ta = document.querySelector('[data-char="' + key + '"]');
       if (!ta) return;
       ta.value = btn.getAttribute('data-marker');
-      ui.charDraft[key] = ta.value;
+      if (ui.charDrafts[ui.charId]) ui.charDrafts[ui.charId][key] = ta.value;
       ta.dispatchEvent(new Event('input', { bubbles: true }));
     },
     'product-new': function () { openProductEditor(null); },
@@ -1864,8 +1864,9 @@
       st3.hasil = t.value;
       touch(p3); schedulePersist();
     } else if (t.matches('[data-char]')) {
-      if (!ui.charDraft) ui.charDraft = {};
-      ui.charDraft[t.getAttribute('data-char')] = t.value;
+      var dChar = ui.charDrafts[ui.charId];
+      if (!dChar) return;
+      dChar[t.getAttribute('data-char')] = t.value;
       var lab = t.closest('.field'); if (lab) lab.classList.toggle('missing', VP.isBlank(t.value));
     }
   });
@@ -1939,5 +1940,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // untuk pengujian otomatis
-  window.__vidprompt = { getData: function () { return data; }, getUi: function () { return ui; }, setData: function (d) { data = d; ui.result = null; ui.charEditing = false; ui.charDraft = null; render(); } };
+  window.__vidprompt = { getData: function () { return data; }, getUi: function () { return ui; }, setData: function (d) { data = d; ui.result = null; ui.charDrafts = {}; render(); } };
 }());

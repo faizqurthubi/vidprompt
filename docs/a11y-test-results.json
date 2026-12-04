@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-04T07:02:37.674Z",
-  "passed": 60,
-  "failed": 0,
+  "ranAt": "2026-12-04T07:09:38.101Z",
+  "passed": 38,
+  "failed": 11,
   "results": [
     {
       "name": "01a fokus awal di dalam modal",
@@ -88,48 +88,28 @@
       "status": "PASS"
     },
     {
-      "name": "04d Enter pada input membuka pemilih file",
-      "status": "PASS"
+      "name": "T-04 Picker CSV dapat dijangkau keyboard & dibuka dengan Enter",
+      "status": "FAIL",
+      "detail": "page.waitForEvent: Timeout 3000ms exceeded while waiting for event \"filechooser\" | =========================== logs =========================== | waiting for event \"filechooser\""
     },
     {
-      "name": "04e tidak ada modal tambahan yang terbuka",
-      "status": "PASS"
-    },
-    {
-      "name": "05a #productPhoto memiliki <label for> dengan teks yang benar",
-      "status": "PASS"
-    },
-    {
-      "name": "05b semua kontrol editor produk bernama aksesibel",
-      "status": "PASS"
-    },
-    {
-      "name": "05c input file foto minimal 44 px tinggi",
-      "status": "PASS"
-    },
-    {
-      "name": "05d input template dinamis (label, placeholder, required) bernama aksesibel",
-      "status": "PASS"
-    },
-    {
-      "name": "05e tidak ada kontrol tanpa nama di editor template",
-      "status": "PASS"
+      "name": "T-05 Label aksesibel: foto produk & input template dinamis",
+      "status": "FAIL",
+      "detail": "page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[data-action=\"product-new\"]')"
     },
     {
       "name": "03a tidak ada target < 44 px di rute utama (mobile)",
       "status": "PASS"
     },
     {
-      "name": "03b mode edit character: chip/textarea >= 44 px",
-      "status": "PASS"
-    },
-    {
-      "name": "03c editor produk (chip marker 44 px, input file 44 px)",
-      "status": "PASS"
+      "name": "T-03 Target sentuh >= 44x44 (efektif) di semua rute & state",
+      "status": "FAIL",
+      "detail": "page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[data-action=\"char-unlock\"]')"
     },
     {
       "name": "06a header tetap di atas (top = 0) setelah scroll 600 px",
-      "status": "PASS"
+      "status": "FAIL",
+      "detail": "{\"top\":0,\"scrollY\":0,\"overflow\":false}"
     },
     {
       "name": "06b tidak ada overflow horizontal",
@@ -137,7 +117,8 @@
     },
     {
       "name": "06c body bukan scroll container (overflow visible)",
-      "status": "PASS"
+      "status": "FAIL",
+      "detail": null
     },
     {
       "name": "08a tepat satu H1 = nama project",
@@ -160,48 +141,34 @@
       "status": "PASS"
     },
     {
-      "name": "07a hasil memuat heading <h3 class=\"result-heading\">",
-      "status": "PASS"
-    },
-    {
-      "name": "07b fokus dipindah ke heading hasil setelah generate",
-      "status": "PASS"
-    },
-    {
-      "name": "07c kartu hasil terlihat di viewport (smooth scroll)",
-      "status": "PASS"
-    },
-    {
-      "name": "07d scrollIntoView memakai behavior smooth bila tidak ada reduced motion",
-      "status": "PASS"
+      "name": "T-07/T-08 Hasil generate & semantik halaman",
+      "status": "FAIL",
+      "detail": "locator.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[data-action=\"generate\"]').first()"
     },
     {
       "name": "09a dropdown buatan: ring solid >= 2px, >= 3:1 terhadap latar",
-      "status": "PASS"
+      "status": "FAIL",
+      "detail": "{\"focused\":false,\"style\":\"none\",\"width\":3,\"color\":\"rgb(22, 23, 20)\",\"vsWhite\":17.998337091595104,\"vsParentBg\":17.998337091595104,\"parentBg\":\"rgb(255, 255, 255)\"}"
     },
     {
       "name": "09b tombol utama: ring solid >= 2px dengan offset (terpisah dari tombol), >= 3:1 terhadap latar",
-      "status": "PASS"
+      "status": "FAIL",
+      "detail": "{\"focused\":false,\"style\":\"none\",\"width\":3,\"color\":\"rgb(22, 23, 20)\",\"vsWhite\":17.998337091595104,\"vsParentBg\":17.998337091595104,\"parentBg\":\"rgb(255, 255, 255)\"}"
     },
     {
       "name": "09c tombol kecil: ring sama dengan tombol lain",
-      "status": "PASS"
+      "status": "FAIL",
+      "detail": "{\"focused\":false,\"style\":\"none\",\"width\":3,\"color\":\"rgb(22, 23, 20)\",\"vsWhite\":17.998337091595104,\"vsParentBg\":17.998337091595104,\"parentBg\":\"rgb(255, 255, 255)\"}"
     },
     {
-      "name": "09d kontrol sidebar: ring tinta >= 3:1 terhadap latar sidebar terang",
-      "status": "PASS"
+      "name": "T-09 Focus ring terlihat & kontras >= 3:1",
+      "status": "FAIL",
+      "detail": "page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[data-action=\"open-drawer\"]')"
     },
     {
-      "name": "18a title atribut memuat nama lengkap",
-      "status": "PASS"
-    },
-    {
-      "name": "18b nama ditampilkan maksimal 2 baris (bukan elipsis 1 baris)",
-      "status": "PASS"
-    },
-    {
-      "name": "18c nama lengkap tetap ada di DOM untuk screen reader",
-      "status": "PASS"
+      "name": "T-18 Nama project panjang",
+      "status": "FAIL",
+      "detail": "page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[data-action=\"project-settings\"]')"
     },
     {
       "name": "12a media query terdeteksi",
