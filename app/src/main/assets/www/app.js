@@ -1245,9 +1245,9 @@
     html += '<section class="card"><h3>Asisten AI (opsional)</h3><p class="muted small">Dipakai tombol <b>Susun dengan AI</b> di layar Generator. Kunci API disimpan di perangkat ini saja dan tidak ikut file backup. Tanpa kunci, semua fitur tetap berjalan offline.</p>' +
       '<div class="form"><label class="field"><span>Penyedia</span>' + cselectHtml('id="aiProvider"', [{ value: 'gemini', label: 'Google Gemini' }, { value: 'openai', label: 'OpenAI (GPT)' }], aiSt.provider || 'gemini', 'Pilih penyedia', false) + '</label>' +
       '<label class="field"><span>Nama model</span><input id="aiModel" value="' + esc(aiSt.model || '') + '" placeholder="kosongkan untuk model bawaan"></label>' +
-      '<label class="field"><span>Kunci API</span><input id="aiKey" type="password" value="' + esc(aiSt.apiKey || '') + '" placeholder="AIza… (Gemini) atau sk-… (OpenAI)" autocomplete="off"></label>' +
-      '<div class="row-actions"><button class="btn" data-action="ai-key-save">' + icon('save') + 'Simpan kunci</button>' + (aiSt.apiKey ? '<button class="btn ghost" data-action="ai-key-clear">Hapus kunci</button>' : '') + '</div>' +
-      '<div id="aiKeyStatus">' + (aiSt.apiKey ? '<div class="status ok">Kunci tersimpan di perangkat ini.</div>' : '<div class="status warn">Belum ada kunci. Dapatkan di Google AI Studio (aistudio.google.com) atau platform.openai.com.</div>') + '</div></div></section>';
+      '<label class="field"><span>Kunci API</span><input id="aiKey" type="password" value="" placeholder="' + (aiSt.apiKeyTersedia ? 'Tersimpan (akhiran: ' + esc(aiSt.apiKeyEkor) + ') \u2014 isi untuk mengganti' : 'AIza\u2026 (Gemini) atau sk-\u2026 (OpenAI)') + '" autocomplete="off"><small class="hint">Kunci disimpan terenkripsi di perangkat dan tidak pernah ditampilkan kembali.</small></label>' +
+      '<div class="row-actions"><button class="btn" data-action="ai-key-save">' + icon('save') + 'Simpan kunci</button>' + (aiSt.apiKeyTersedia ? '<button class="btn ghost" data-action="ai-key-clear">Hapus kunci</button>' : '') + '</div>' +
+      '<div id="aiKeyStatus">' + (aiSt.apiKeyTersedia ? '<div class="status ok">Kunci tersimpan di perangkat ini (akhiran: ' + esc(aiSt.apiKeyEkor) + ').</div>' : '<div class="status warn">Belum ada kunci. Dapatkan di Google AI Studio (aistudio.google.com) atau platform.openai.com.</div>') + '</div></div></section>';
     html += '<section class="card"><h3>Pembaruan</h3><p class="muted small">Versi terpasang: ' + esc(appVersion()) + '. Cek dan pasang pembaruan langsung dari aplikasi.</p>' +
       '<div class="row-actions"><button class="btn" data-action="cek-pembaruan">' + icon('download') + 'Cek pembaruan</button></div>' +
       '<div id="updateStatus"></div></section>';
@@ -1302,21 +1302,30 @@
     '- Hindari gaya bahasa berlebihan (tanpa tanda seru promosi, tanpa kata klise “komprehensif/seamless/optimal”).',
     '- Output HANYA teks prompt hasil penyusunan, tanpa komentar dan tanpa pembungkus kode.'
   ].join('\n');
+  /* Status Asisten AI. Di aplikasi Android, kunci utuh TIDAK PERNAH sampai ke JS —
+     hanya provider, model, apiKeyTersedia, dan 4 karakter terakhir. Pratinjau web
+     menyimpan di localStorage (hanya untuk uji; di aplikasi asli kunci terenkripsi). */
   function aiSettings() {
-    var dflt = { provider: 'gemini', model: '', apiKey: '' };
+    var dflt = { provider: 'gemini', model: '', apiKeyTersedia: false, apiKeyEkor: '' };
     try {
       if (native && native.kunciAi) {
         var raw = native.kunciAi();
         return raw ? Object.assign(dflt, JSON.parse(raw)) : dflt;
       }
       var ls = localStorage.getItem('vpAi');
-      if (ls) return Object.assign(dflt, JSON.parse(ls));
+      if (ls) {
+        var s = JSON.parse(ls);
+        return Object.assign(dflt, s, { apiKeyTersedia: !!s.apiKey, apiKeyEkor: s.apiKey ? (String(s.apiKey).slice(-4) || '****') : '' });
+      }
     } catch (e) {}
     return dflt;
   }
   function saveAiSettings(s) {
     try {
       if (native && native.simpanKunciAi) { native.simpanKunciAi(JSON.stringify(s)); return; }
+      var lama = {};
+      try { lama = JSON.parse(localStorage.getItem('vpAi') || '{}'); } catch (e2) {}
+      if (!s.apiKey) s.apiKey = lama.apiKey || '';
       localStorage.setItem('vpAi', JSON.stringify(s));
     } catch (e) {}
   }
@@ -1327,14 +1336,19 @@
     var key = root.querySelector('#aiKey');
     st.provider = prov ? prov.value : st.provider;
     st.model = model ? VP.trim(model.value) : '';
-    st.apiKey = key ? VP.trim(key.value) : '';
-    if (!st.apiKey) { if (key) setFieldError(key, 'Kunci API wajib diisi untuk memakai Asisten AI.'); return; }
+    st.apiKey = key ? VP.trim(key.value) : ''; // kosong = kunci lama tidak diubah
+    if (!st.apiKey && !st.apiKeyTersedia && !(!native && localStorage.getItem('vpAi'))) {
+      if (key) setFieldError(key, 'Kunci API wajib diisi untuk memakai Asisten AI.');
+      return;
+    }
     saveAiSettings(st);
     persist(); render();
-    toast('Kunci API disimpan di perangkat ini (tidak ikut backup).');
+    toast('Setelan Asisten AI disimpan di perangkat ini (kunci terenkripsi, tidak ikut backup).');
   }
   function aiKeyClear() {
+    if (native && native.hapusKunciAi) native.hapusKunciAi();
     saveAiSettings({ provider: 'gemini', model: '', apiKey: '' });
+    try { localStorage.removeItem('vpAi'); } catch (e) {}
     persist(); render();
     toast('Kunci API dihapus dari perangkat ini.');
   }
@@ -1357,16 +1371,20 @@
     if (!base) return;
     if (box) box.innerHTML = '<div class="status">Menyusun prompt dengan AI…</div>';
     ui.aiBusy = step.id;
-    var payload = { provider: st.provider, model: st.model, apiKey: st.apiKey, system: AI_SYSTEM, user: base.content };
+    // Kunci tidak ikut payload: sisi Android membacanya dari penyimpanan terenkripsi.
+    var payload = { provider: st.provider, model: st.model, system: AI_SYSTEM, user: base.content };
     if (native && native.aiSusun) { native.aiSusun(JSON.stringify(payload)); return; }
     webAiSusun(payload); // pratinjau web
   }
   function webAiSusun(payload) {
     function fail(e) { window.__vpNative.onAiSusun('', (e && e.message) ? e.message : 'gagal menghubungi API'); }
+    var kunci = '';
+    try { kunci = (JSON.parse(localStorage.getItem('vpAi') || '{}').apiKey) || ''; } catch (e2) {}
+    if (!kunci) { window.__vpNative.onAiSusun('', 'kunci API belum diisi di Setelan'); return; }
     if (payload.provider === 'openai') {
       fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + payload.apiKey },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + kunci },
         body: JSON.stringify({ model: payload.model || 'gpt-5.6-luna', messages: [{ role: 'system', content: payload.system }, { role: 'user', content: payload.user }] })
       }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); })
         .then(function (j) {
@@ -1375,9 +1393,9 @@
         }).catch(fail);
     } else {
       var model = payload.model || 'gemini-3.8-flash';
-      fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(payload.apiKey), {
+      fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: payload.user }] }], systemInstruction: { parts: [{ text: payload.system }] } })
       }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); })
         .then(function (j) {
