@@ -462,7 +462,7 @@
       '<span class="cselect-caret">' + icon('chevron-down') + '</span></button>';
     html += '<ul class="cselect-list" role="listbox" id="' + id + '" hidden>';
     options.forEach(function (o) {
-      html += '<li role="option" tabindex="-1" data-value="' + esc(o.value) + '" aria-selected="' + (cur && o.value === cur.value ? 'true' : 'false') + '">' + esc(o.label) + '<span class="cselect-centang">' + icon('check') + '</span></li>';
+      html += '<li role="option" tabindex="-1" data-value="' + esc(o.value) + '" aria-selected="' + (cur && o.value === cur.value ? 'true' : 'false') + '"><span class="cselect-teks">' + (o.icon ? icon(o.icon) : '') + esc(o.label) + '</span><span class="cselect-centang">' + icon('check') + '</span></li>';
     });
     return html + '</ul></div>';
   }
@@ -539,20 +539,23 @@
     var others = p.characterIds.filter(function (x, j) { return j !== i; });
     var opts = data.library.characters.filter(function (c) { return others.indexOf(c.id) === -1; })
       .map(function (c) { return { value: c.id, label: charName(c) }; });
-    opts.push({ value: '__baru__', label: '+ Character baru\u2026' });
+    opts.push({ value: '__baru__', label: 'Character baru\u2026', icon: 'plus' });
     var c = VP.getCharacter(data, cid);
     return '<div class="char-row">' +
       cselectHtml('data-char-row="' + i + '"', opts, cid, c ? charName(c) : 'Pilih character\u2026', false) +
-      '<button class="btn small icon-only ghost" data-action="char-row-remove" data-id="' + i + '" aria-label="Lepas character ' + esc(c ? charName(c) : '') + '" title="Lepas dari project">' + icon('close') + '</button>' +
+      '<button class="btn icon-only ghost char-row-x" data-action="char-row-remove" data-id="' + i + '" aria-label="Lepas character ' + esc(c ? charName(c) : '') + '" title="Lepas dari project">' + icon('close') + '</button>' +
       '</div>';
   }
   function charRowAddHtml(p) {
     var dipakai = p.characterIds.slice();
     var sisa = data.library.characters.filter(function (c) { return dipakai.indexOf(c.id) === -1; });
-    var opts = [{ value: '', label: sisa.length ? 'Tambah character\u2026' : 'Semua character sudah dipilih' }]
+    var opts = [{ value: '', label: 'Tambah character\u2026' }]
       .concat(sisa.map(function (c) { return { value: c.id, label: charName(c) }; }))
-      .concat([{ value: '__baru__', label: '+ Character baru\u2026' }]);
-    return '<div class="char-row char-row-add">' + cselectHtml('data-char-add', opts, '', opts[0].label, false) + '</div>';
+      .concat([{ value: '__baru__', label: 'Character baru\u2026', icon: 'plus' }]);
+    // Semua character sudah terpilih -> selector nonaktif (keputusan pemilik 4 Des 2026);
+    // bank kosong tetap aktif agar "Character baru..." bisa membuat karakter pertama.
+    var mati = data.library.characters.length > 0 && !sisa.length;
+    return '<div class="char-row char-row-add">' + cselectHtml('data-char-add', opts, '', 'Tambah character\u2026', mati) + '</div>';
   }
   function pageGenerator(p) {
     var product = VP.getActiveProduct(data, p);
