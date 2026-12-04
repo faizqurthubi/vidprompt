@@ -57,7 +57,7 @@ vidprompt/
 ├── audit/                              # bukti audit UI: laporan before/after, data mentah, screenshot, skrip ukur
 ├── ROADMAP.md                          # acuan perbaikan: semua kritik terkodifikasi + status ceklis
 ├── docs/
-│   ├── DESIGN.md                    # salinan DESIGN.md pemilik (Drive, draft-v1): token & aturan desain yang diterapkan
+│   ├── DESIGN.md                    # salinan DESIGN.md pemilik (draf): token & aturan desain yang diterapkan
 │   ├── TEST-REPORT.md                # daftar ceklis + bukti uji
 │   └── ui-test-results.json          # hasil terakhir uji UI
 ├── dist/                             # APK release (biner) — hasil build
@@ -192,13 +192,8 @@ Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADM
 - Font: Plus Jakarta Sans (tokotype) & JetBrains Mono (JetBrains) — SIL OFL 1.1 (`app/src/main/assets/www/fonts/OFL-*.txt`).
 - Ikon perintah & navigasi: **with-icons-brutal** v0.6.0 — MIT (`app/src/main/assets/www/licenses/with-icons-brutal.txt`), 35 ikon terpilih dari paket neo-brutalism milik pemilik, digambar inline tanpa CDN.
 
-## 9. Repositori & deploy key
+## 9. Repositori & rilis
 
-Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (terbaru **v1.1.1**: https://github.com/faizqurthubi/vidprompt/releases/tag/v1.1.1 · catatan rilis: `docs/RELEASE-NOTES-v1.0.0.md`, `docs/RELEASE-NOTES-v1.0.1.md`, `docs/RELEASE-NOTES-v1.1.0.md`, `docs/RELEASE-NOTES-v1.1.1.md`, `docs/RELEASE-NOTES-v1.0.2.md`, `docs/RELEASE-NOTES-v1.0.3.md`)
+Repositori: https://github.com/faizqurthubi/vidprompt · Rilis & APK: https://github.com/faizqurthubi/vidprompt/releases (catatan rilis per versi ada di `docs/RELEASE-NOTES-*.md`).
 
-Deploy key (SSH ed25519, khusus repositori ini) dibuat di luar repositori; **kunci privat tidak pernah dibagikan lewat chat**. Tambahkan kunci publik di GitHub → *Settings → Deploy keys → Add deploy key* (centang *Allow write access* bila dipakai untuk push), lalu:
-
-```bash
-git remote set-url origin git@github.com:faizqurthubi/vidprompt.git
-git push -u origin main
-```
+Alur kontribusi dan pemeliharaan dicatat secara terpisah di luar repositori.
