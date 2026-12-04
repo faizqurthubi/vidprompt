@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-04T06:39:35.217Z",
-  "passed": 161,
+  "ranAt": "2026-12-04T06:42:35.262Z",
+  "passed": 168,
   "failed": 0,
   "results": [
     {
@@ -645,6 +645,34 @@
     },
     {
       "name": "F3 tidak ada error JS di konsol (perlindungan draf)",
+      "status": "PASS"
+    },
+    {
+      "name": "G1a Back menutup modal lebih dulu",
+      "status": "PASS"
+    },
+    {
+      "name": "G1b Back menutup drawer",
+      "status": "PASS"
+    },
+    {
+      "name": "G1c dari Bank, Back kembali ke layar project terakhir",
+      "status": "PASS"
+    },
+    {
+      "name": "G1d dari Backup, Back kembali ke layar project terakhir",
+      "status": "PASS"
+    },
+    {
+      "name": "G1e dari Riwayat, Back kembali ke Generator",
+      "status": "PASS"
+    },
+    {
+      "name": "G1f dari Generator, Back tidak dikonsumsi (Android menutup aplikasi)",
+      "status": "PASS"
+    },
+    {
+      "name": "G2 tidak ada error JS di konsol (tombol Back)",
       "status": "PASS"
     }
   ]

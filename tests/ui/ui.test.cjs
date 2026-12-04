@@ -720,6 +720,29 @@ const NL = String.fromCharCode(10);
     await ctx.close();
   }
 
+  /* ====================== G. Urutan tombol Back sistem (temuan S-6 / T-6) ========== */
+  console.log('\n== G. Urutan tombol Back sistem (S-6) ==');
+  {
+    const { ctx, page } = await newPage({ width: 390, height: 844 });
+    await siapkanContoh(page);
+    await step('G1 Urutan Back: modal → drawer → Bank/Backup → Riwayat → Generator → keluar', async () => {
+      await page.click('[data-action="project-settings"]'); await page.waitForSelector('.modal');
+      ok('G1a Back menutup modal lebih dulu', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.locator('.modal').count()) === 0);
+      await page.click('[data-action="open-drawer"]'); await sleep(350);
+      ok('G1b Back menutup drawer', (await page.evaluate(() => window.VPApp.handleBack())) === true && !(await page.evaluate(() => document.body.classList.contains('drawer-open'))));
+      await openSide(page, 'bank'); await sleep(120);
+      ok('G1c dari Bank, Back kembali ke layar project terakhir', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.locator('.tabs [data-nav="generator"]').count()) === 1);
+      await openSide(page, 'backup'); await sleep(120);
+      ok('G1d dari Backup, Back kembali ke layar project terakhir', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.locator('.tabs [data-nav="generator"]').count()) === 1);
+      await goNav(page, 'history'); await sleep(100);
+      ok('G1e dari Riwayat, Back kembali ke Generator', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.evaluate(() => document.querySelector('.tabs [data-nav="generator"]').classList.contains('active'))));
+      ok('G1f dari Generator, Back tidak dikonsumsi (Android menutup aplikasi)', (await page.evaluate(() => window.VPApp.handleBack())) === false);
+    });
+    ok('G2 tidak ada error JS di konsol (tombol Back)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
   await browser.close();
   server.close();
   console.log(`\

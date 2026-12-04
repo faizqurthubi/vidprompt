@@ -255,13 +255,20 @@
     });
   }
   function updateBackFlag() {
-    var flag = ui.drawer || ui.modals.length > 0;
+    // Flag Back sistem (S-6): aktif selama masih ada yang bisa ditutup/dikembalikan.
+    var flag = ui.drawer || ui.modals.length > 0 ||
+      ui.page === 'bank' || ui.page === 'backup' || ui.page === 'history';
     if (native && native.setBackFlag) { try { native.setBackFlag(flag); } catch (e) { /* abaikan */ } }
   }
+  /* Urutan Back sistem (S-6): tutup modal → tutup drawer → dari Bank/Backup kembali ke
+     layar project terakhir → dari Riwayat kembali ke Generator → dari Generator/Mulai
+     biarkan Android keluar aplikasi. */
   window.VPApp = {
     handleBack: function () {
       if (ui.modals.length) { closeTopModal(); return true; }
       if (ui.drawer) { closeDrawer(); return true; }
+      if (ui.page === 'bank' || ui.page === 'backup') { navigate(ui.lastProjectPage || 'generator'); return true; }
+      if (ui.page === 'history') { navigate('generator'); return true; }
       return false;
     }
   };
