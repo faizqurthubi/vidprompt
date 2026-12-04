@@ -73,9 +73,11 @@ const NL = String.fromCharCode(10);
   const charOf = (d, p) => d.library.characters.find(c => c.id === p.characterId);
   async function openSide(page, nav) {
     const link = `.side-link[data-nav="${nav}"]`;
-    const visible = await page.isVisible(link);
-    const inView = visible && (await page.locator(link).boundingBox()).x >= 0;
-    if (!inView) await page.click('[data-action="open-drawer"]');
+    // Keputusan deterministik berbasis kelas drawer (bukan geometri — saat animasi
+    // menutup, kotak elemen sempat berada di layar dan mengecoh deteksi geometris).
+    const perluDrawer = await page.evaluate(() =>
+      window.matchMedia('(max-width: 1023px)').matches && !document.body.classList.contains('drawer-open'));
+    if (perluDrawer) { await page.click('[data-action="open-drawer"]'); await sleep(320); }
     await page.click(link);
   }
   /* Navigasi v1.1.0: tab atas = generator|history; sidebar = bank|backup; bagian bank = products|characters|templates. */
@@ -739,6 +741,30 @@ const NL = String.fromCharCode(10);
       ok('G1f dari Generator, Back tidak dikonsumsi (Android menutup aplikasi)', (await page.evaluate(() => window.VPApp.handleBack())) === false);
     });
     ok('G2 tidak ada error JS di konsol (tombol Back)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
+  /* ======================== H. Content-Security-Policy (temuan S-4) ============== */
+  console.log('\n== H. Content-Security-Policy (S-4) ==');
+  {
+    const { ctx, page } = await newPage({ width: 390, height: 844 });
+    await siapkanContoh(page);
+    await step('H1 CSP aktif dan hanya mengizinkan sumber lokal', async () => {
+      const meta = await page.evaluate(() => {
+        const m = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+        return m ? m.getAttribute('content') : null;
+      });
+      ok('H1a meta CSP ada dan memuat default-src none + script-src self', !!meta && /default-src 'none'/.test(meta) && /script-src 'self'/.test(meta), meta);
+      ok('H1b font & gaya tetap termuat setelah CSP (cek font Sora terpakai)', await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "Sora"', 'Buat prompt'); }));
+    });
+    ok('H2 tidak ada error JS di konsol saat CSP aktif', errors.length === 0, errors.join(' || '));
+    await step('H3 request ke luar aplikasi dibuktikan diblokir CSP', async () => {
+      const diblokir = await page.evaluate(async () => {
+        try { await fetch('https://example.com/x'); return false; } catch (e) { return true; }
+      });
+      ok('H3a fetch ke host luar diblokir (connect-src none)', diblokir === true);
+    });
     errors.length = 0;
     await ctx.close();
   }

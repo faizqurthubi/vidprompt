@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-04T06:42:35.262Z",
-  "passed": 168,
+  "ranAt": "2026-12-04T06:59:01.487Z",
+  "passed": 172,
   "failed": 0,
   "results": [
     {
@@ -673,6 +673,22 @@
     },
     {
       "name": "G2 tidak ada error JS di konsol (tombol Back)",
+      "status": "PASS"
+    },
+    {
+      "name": "H1a meta CSP ada dan memuat default-src none + script-src self",
+      "status": "PASS"
+    },
+    {
+      "name": "H1b font & gaya tetap termuat setelah CSP (cek font Sora terpakai)",
+      "status": "PASS"
+    },
+    {
+      "name": "H2 tidak ada error JS di konsol saat CSP aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "H3a fetch ke host luar diblokir (connect-src none)",
       "status": "PASS"
     }
   ]
