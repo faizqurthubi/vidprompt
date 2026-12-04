@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-04T07:06:03.415Z",
-  "passed": 174,
+  "ranAt": "2026-12-04T07:35:41.649Z",
+  "passed": 175,
   "failed": 0,
   "results": [
     {
@@ -112,7 +112,7 @@
       "status": "PASS"
     },
     {
-      "name": "A6a2 kartu bank: 2 character, \"Dipakai project ini\", terkunci",
+      "name": "A6a2 kartu bank: 2 character, chip relasi \"Dipakai 1 project\", terkunci",
       "status": "PASS"
     },
     {
@@ -633,6 +633,10 @@
     },
     {
       "name": "F1c kembali ke character pertama: draf masih utuh (tidak dibuang diam-diam)",
+      "status": "PASS"
+    },
+    {
+      "name": "F1d penanda S-11: \"Sedang diedit\" + project mengikuti versi terbaru setelah disimpan",
       "status": "PASS"
     },
     {

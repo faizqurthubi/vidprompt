@@ -94,7 +94,7 @@ vidprompt/
                   "history": [ { "id": "…", "at": "ISO", "productName": "…", "templateName": "…", "content": "…", "isDemo": true } ] } ] }
 ```
 
-Struktur ini tidak bergantung pada UI; integrasi model AI (mis. Gemini) dapat ditambahkan sebagai modul terpisah yang membaca `project` dan `VP.buildPrompt()` tanpa mengubah skema.
+Struktur ini tidak bergantung pada UI; integrasi model AI (Gemini/OpenAI pada fitur Asisten AI) berjalan sebagai modul terpisah yang membaca `project` dan `VP.buildPrompt()` tanpa mengubah skema.
 
 ---
 

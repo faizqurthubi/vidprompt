@@ -169,7 +169,7 @@ const NL = String.fromCharCode(10);
     await step('A6 Character (di Bank): terkunci → konfirmasi → batal → buka → ubah → simpan & kunci (log)', async () => {
       await goNav(page, 'characters');
       ok('A6a label Terkunci & tombol Buka Kunci', (await page.textContent('#charEditor .card-head .pill')).includes('Terkunci') && await page.isVisible('[data-action="char-unlock"]'));
-      ok('A6a2 kartu bank: 2 character, "Dipakai project ini", terkunci', (await page.locator('.cards .item-card').count()) === 2 && /Dipakai project ini/.test(await page.textContent('.cards .item-card')) && /Terkunci/.test(await page.textContent('.cards .item-card')));
+      ok('A6a2 kartu bank: 2 character, chip relasi "Dipakai 1 project", terkunci', (await page.locator('.cards .item-card').count()) === 2 && /Dipakai 1 project/.test(await page.textContent('.cards .item-card')) && /Terkunci/.test(await page.textContent('.cards .item-card')));
       ok('A6b field tidak dapat diedit (read-only)', (await page.locator('[data-char]').count()) === 0);
       const logBefore = (await page.locator('.log li').count());
       await page.click('[data-action="char-unlock"]');
@@ -385,7 +385,11 @@ const NL = String.fromCharCode(10);
       ok('A14c file export valid: format, versi 2, jenis all, 2 project, bank lengkap', backup.format === 'vidprompt-backup' && backup.version === 2 && backup.kind === 'all' && backup.projects.length === 2 && backup.library.products.length === 3 && backup.library.characters.length === 2 && backup.library.templates.length === 7);
       ok('A14c2 project dalam backup tidak menyalin entitas (hanya rujukan)', backup.projects.every(pr => pr.products === undefined && pr.templates === undefined && (pr.characterId === null || typeof pr.characterId === 'string')));
       ok('A14d nama file .json', /[.]json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
-      const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="project"]')]);
+      if (!(await page.isVisible('#moreBtn'))) { await page.click('#backBtn'); await sleep(150); }
+      await page.click('[data-action="project-settings"]');
+      const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('.modal [data-action="backup-export"][data-kind="project"]')]);
+      await page.click('.modal [data-action="modal-close"]');
+      await openSide(page, 'backup'); await sleep(120);
       const bk1 = JSON.parse(fs.readFileSync(await dl2.path(), 'utf8'));
       ok('A14d2 export project hanya membawa entitas bank yang dirujuk (mandiri)', bk1.kind === 'project' && bk1.projects.length === 1 && bk1.library.characters.length === 2 && bk1.library.products.length === 1 && bk1.library.templates.length >= 1);
       // import sebagai salinan
@@ -499,7 +503,11 @@ const NL = String.fromCharCode(10);
     });
     await step('B4 Import project ke target (ganti) meminta konfirmasi tambahan', async () => {
       await goNav(page, 'backup');
-      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="project"]')]);
+      if (!(await page.isVisible('#moreBtn'))) { await page.click('#backBtn'); await sleep(150); }
+      await page.click('[data-action="project-settings"]');
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.modal [data-action="backup-export"][data-kind="project"]')]);
+      await page.click('.modal [data-action="modal-close"]');
+      await openSide(page, 'backup'); await sleep(120);
       const p = await dl.path();
       const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-action="backup-import"][data-kind="project"]')]);
       await fc.setFiles(p);
@@ -704,6 +712,7 @@ const NL = String.fromCharCode(10);
       ok('F1b penanda "Belum disimpan" tampil di kartu character yang sedang diedit', /Belum disimpan/.test(await page.textContent('.cards')));
       await page.locator('.cards .item-card [data-action="character-select"]').first().click(); await sleep(150);
       ok('F1c kembali ke character pertama: draf masih utuh (tidak dibuang diam-diam)', (await page.inputValue('[data-char="name"]')) === 'Raka Belum Simpan');
+      ok('F1d penanda S-11: "Sedang diedit" + project mengikuti versi terbaru setelah disimpan', /Sedang diedit/.test(await page.textContent('#charEditor')) && /mengikuti versi terbaru/.test(await page.textContent('#charEditor')));
     });
     await step('F2 Dua character bisa punya draf terbuka bersamaan; meninggalkan layar minta konfirmasi', async () => {
       await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
