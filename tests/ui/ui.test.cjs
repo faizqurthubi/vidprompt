@@ -637,6 +637,56 @@ const NL = String.fromCharCode(10);
     await ctx.close();
   }
 
+  /* ====================== E. Kontrak pembaruan (temuan S-2 / T-2) ================ */
+  console.log('\n== E. Kontrak unduh pembaruan (S-2) ==');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID' });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    await page.addInitScript(() => {
+      window.__mockNative = { unduhArgs: null, dipanggil: 0 };
+      window.VidPromptNative = {
+        getAppInfo: () => JSON.stringify({ packageName: 'id.vidprompt.app', versionName: '1.0.0', versionCode: 1, platform: 'android' }),
+        saveData: () => 'ok',
+        loadData: () => '',
+        kunciAi: () => JSON.stringify({ provider: 'gemini', model: '', apiKeyTersedia: false, apiKeyEkor: '' }),
+        simpanKunciAi: () => {},
+        hapusKunciAi: () => {},
+        cekPembaruan: function () {
+          setTimeout(function () {
+            window.__vpNative.onCekPembaruan(JSON.stringify({
+              versi: '9.9.9', catatan: 'uji kontrak',
+              url: 'https://github.com/faizqurthubi/vidprompt/releases/download/v9.9.9/VidPrompt-9.9.9-release.apk',
+              ukuran: 1234567,
+              checksum: 'SHA-256 cocok dengan SHA256SUMS.txt'
+            }), '');
+          }, 10);
+        },
+        unduhDanPasang: function () {
+          window.__mockNative.dipanggil++;
+          window.__mockNative.unduhArgs = Array.prototype.slice.call(arguments);
+        }
+      };
+    });
+    await page.goto(BASE + '/index.html', { waitUntil: 'load' });
+    await page.waitForSelector('#pageTitle');
+    await step('E1 Kontrak unduh pembaruan (S-2): URL tidak lagi dikirim dari JS', async () => {
+      await openSide(page, 'backup'); await sleep(120);
+      await page.click('[data-action="cek-pembaruan"]');
+      await page.waitForSelector('[data-action="unduh-pembaruan"]');
+      ok('E1a tombol Unduh dan pasang muncul TANPA atribut data-url', (await page.locator('[data-action="unduh-pembaruan"]').count()) === 1 && (await page.getAttribute('[data-action="unduh-pembaruan"]', 'data-url')) === null);
+      ok('E1b status verifikasi checksum ditampilkan', /SHA-256/.test(await page.textContent('#updateStatus')));
+      await page.click('[data-action="unduh-pembaruan"]');
+      await sleep(150);
+      const panggil = await page.evaluate(() => ({ n: window.__mockNative.dipanggil, args: window.__mockNative.unduhArgs }));
+      ok('E1c native.unduhDanPasang dipanggil tanpa argumen (sumber unduhan milik native)', panggil.n === 1 && Array.isArray(panggil.args) && panggil.args.length === 0, JSON.stringify(panggil));
+    });
+    ok('E2 tidak ada error JS di konsol (kontrak pembaruan)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
   await browser.close();
   server.close();
   console.log(`\

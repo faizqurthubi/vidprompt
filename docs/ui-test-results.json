@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-04T06:32:22.918Z",
-  "passed": 151,
+  "ranAt": "2026-12-04T06:36:22.291Z",
+  "passed": 155,
   "failed": 0,
   "results": [
     {
@@ -605,6 +605,22 @@
     },
     {
       "name": "D11 tidak ada error JS di konsol (DESIGN.md)",
+      "status": "PASS"
+    },
+    {
+      "name": "E1a tombol Unduh dan pasang muncul TANPA atribut data-url",
+      "status": "PASS"
+    },
+    {
+      "name": "E1b status verifikasi checksum ditampilkan",
+      "status": "PASS"
+    },
+    {
+      "name": "E1c native.unduhDanPasang dipanggil tanpa argumen (sumber unduhan milik native)",
+      "status": "PASS"
+    },
+    {
+      "name": "E2 tidak ada error JS di konsol (kontrak pembaruan)",
       "status": "PASS"
     }
   ]

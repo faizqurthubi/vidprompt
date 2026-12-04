@@ -64,9 +64,10 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun cekPembaruan() = activity.cekPembaruan()
 
-    /** Mengunduh APK pembaruan lalu membuka pemasang sistem; status via onUnduhPembaruan. */
+    /** Mengunduh dan memasang pembaruan dari hasil cek TERSIMPAN di sisi native;
+        URL dari JS diabaikan dan berkas diverifikasi ukuran + SHA-256 sebelum dipasang. */
     @JavascriptInterface
-    fun unduhDanPasang(urlApk: String) = activity.unduhDanPasang(urlApk)
+    fun unduhDanPasang() = activity.unduhDanPasang()
 
     /** Membuka setelan izin pemasangan aplikasi (untuk kasus izin belum diberikan). */
     @JavascriptInterface

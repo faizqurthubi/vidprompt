@@ -533,6 +533,31 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) { "" }
     }
 
+    /* Hasil cek rilis yang disimpan di sisi native (S-2). Unduhan HANYA memakai data ini;
+       URL dari JavaScript diabaikan. Sumber diterima bila https ke host GitHub resmi. */
+    private val lockRilis = Any()
+    private var rilisUrl = ""
+    private var rilisUkuran = 0L
+    private var rilisSha256 = ""
+
+    private fun hostDiizinkan(url: String): Boolean {
+        val u = runCatching { URL(url) }.getOrNull() ?: return false
+        return u.protocol == "https" && (u.host == "github.com" || u.host == "objects.githubusercontent.com")
+    }
+
+    private fun hitungSha256(file: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buf = ByteArray(65536)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
     internal fun cekPembaruan() {
         Thread {
             try {
@@ -547,20 +572,45 @@ class MainActivity : ComponentActivity() {
                 val json = JSONObject(body)
                 var urlApk = ""
                 var ukuran = 0L
+                var urlSums = ""
                 val assets = json.optJSONArray("assets")
                 if (assets != null) for (i in 0 until assets.length()) {
                     val a = assets.getJSONObject(i)
-                    if (a.optString("name").endsWith("-release.apk")) {
+                    val nama = a.optString("name")
+                    if (nama.endsWith("-release.apk")) {
                         urlApk = a.optString("browser_download_url")
                         ukuran = a.optLong("size")
-                        break
+                    } else if (nama.equals("SHA256SUMS.txt", ignoreCase = true)) {
+                        urlSums = a.optString("browser_download_url")
                     }
                 }
+                if (urlApk.isBlank()) throw IllegalStateException("Rilis terbaru tidak memuat APK.")
+                if (!hostDiizinkan(urlApk)) throw IllegalStateException("Sumber pembaruan tidak dikenal; cek dibatalkan.")
+                // Cocokkan nanti dengan SHA256SUMS.txt pada rilis; ambil isinya sekarang (berkas kecil).
+                var sha = ""
+                if (urlSums.isNotBlank() && hostDiizinkan(urlSums)) {
+                    runCatching {
+                        val c2 = (URL(urlSums).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 15000
+                            readTimeout = 20000
+                            setRequestProperty("User-Agent", "VidPrompt-Android")
+                        }
+                        val teks = c2.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                        c2.disconnect()
+                        val namaApk = urlApk.substringAfterLast('/')
+                        teks.lines().forEach { line ->
+                            val bagian = line.trim().split(Regex("\\s+"))
+                            if (bagian.size >= 2 && bagian[1].removePrefix("*") == namaApk) sha = bagian[0].lowercase()
+                        }
+                    }
+                }
+                synchronized(lockRilis) { rilisUrl = urlApk; rilisUkuran = ukuran; rilisSha256 = sha }
                 val payload = JSONObject()
                     .put("versi", json.optString("tag_name").removePrefix("v"))
                     .put("catatan", json.optString("body"))
-                    .put("url", urlApk)
+                    .put("url", urlApk) // hanya untuk tautan unduh di pratinjau web; Android mengabaikannya
                     .put("ukuran", ukuran)
+                    .put("checksum", if (sha.isNotBlank()) "SHA-256 cocok dengan SHA256SUMS.txt" else "SHA-256 tidak tersedia di rilis (hanya ukuran yang dicocokkan)")
                     .toString()
                 runJs("window.__vpNative&&window.__vpNative.onCekPembaruan(${JSONObject.quote(payload)},'')")
             } catch (e: Exception) {
@@ -570,10 +620,15 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
-    /** Mengunduh APK pembaruan ke cache lalu membuka pemasang sistem. */
-    internal fun unduhDanPasang(urlApk: String) {
+    /** Mengunduh APK pembaruan dari hasil cek tersimpan (URL JS diabaikan), memverifikasi
+        ukuran + SHA-256 terhadap SHA256SUMS.txt rilis, lalu membuka pemasang sistem.
+        Berkas dihapus bila verifikasi gagal. */
+    internal fun unduhDanPasang() {
         Thread {
             try {
+                val (urlApk, ukuranRilis, shaRilis) = synchronized(lockRilis) { Triple(rilisUrl, rilisUkuran, rilisSha256) }
+                if (urlApk.isBlank()) throw IllegalStateException("Belum ada hasil cek pembaruan. Tekan \u201cCek pembaruan\u201d dulu.")
+                if (!hostDiizinkan(urlApk)) throw IllegalStateException("Sumber unduhan tidak dikenal; pembaruan dibatalkan.")
                 val dir = File(cacheDir, "pembaruan").apply { mkdirs() }
                 val target = File(dir, "vidprompt-update.apk")
                 val conn = (URL(urlApk).openConnection() as HttpURLConnection).apply {
@@ -600,6 +655,19 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 conn.disconnect()
+                // Verifikasi integritas (S-2): ukuran harus sama dengan aset rilis; bila
+                // SHA256SUMS.txt tersedia, hash berkas harus cocok. Gagal = berkas dibuang.
+                if (ukuranRilis > 0 && target.length() != ukuranRilis) {
+                    target.delete()
+                    throw IllegalStateException("Ukuran berkas tidak cocok dengan rilis; unduhan dibuang.")
+                }
+                if (shaRilis.isNotBlank()) {
+                    val hitung = hitungSha256(target)
+                    if (hitung != shaRilis) {
+                        target.delete()
+                        throw IllegalStateException("Checksum SHA-256 tidak cocok dengan SHA256SUMS.txt; unduhan dibuang.")
+                    }
+                }
                 pasangApk(target)
             } catch (e: Exception) {
                 Log.w("VidPrompt", "unduhDanPasang gagal", e)

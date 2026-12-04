@@ -1426,11 +1426,12 @@
       statusPembaruan('<p class="status ok"><b>Versi terbaru sudah terpasang</b> (' + esc(versiTerpasang()) + ').</p>');
       return;
     }
-    var tombol = (native && native.unduhDanPasang && info.url)
-      ? '<button class="btn primary" data-action="unduh-pembaruan" data-url="' + esc(info.url) + '">' + icon('download') + 'Unduh dan pasang</button>'
+    var tombol = (native && native.unduhDanPasang)
+      ? '<button class="btn primary" data-action="unduh-pembaruan">' + icon('download') + 'Unduh dan pasang</button>'
       : (info.url ? '<a class="btn" href="' + esc(info.url) + '">' + icon('download') + 'Unduh APK</a>' : '');
     statusPembaruan('<div class="status ok"><b>Pembaruan tersedia: ' + esc(info.versi) + '</b>' +
       (info.ukuran ? ' (' + Math.round(info.ukuran / 104857.6) / 10 + ' MB)' : '') +
+      (info.checksum ? '<div class="muted small">' + esc(info.checksum) + ' Unduhan diverifikasi sebelum dipasang.</div>' : '') +
       '<div class="row-actions">' + tombol + '</div></div>');
   }
   function cekPembaruan() {
@@ -1737,11 +1738,12 @@
     'backup-do-import': function (id, btn) { doBackupImport(btn.closest('.modal-layer')); },
     'backup-sample': function () { addSample(); },
     'cek-pembaruan': function () { cekPembaruan(); },
-    'unduh-pembaruan': function (id, btn) {
-      var url = btn.getAttribute('data-url');
-      if (native && native.unduhDanPasang && url) {
+    'unduh-pembaruan': function () {
+      // Kontrak S-2: URL tidak lagi dikirim dari JS; sisi Android memakai hasil ceknya
+      // sendiri dan memverifikasi ukuran + SHA-256 sebelum memasang.
+      if (native && native.unduhDanPasang) {
         statusPembaruan('<p class="muted small">Mengunduh pembaruan…</p>');
-        native.unduhDanPasang(url);
+        native.unduhDanPasang();
       } else {
         statusPembaruan('<p class="status warn">Pemasangan otomatis hanya tersedia di aplikasi Android.</p>');
       }
