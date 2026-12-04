@@ -17,7 +17,7 @@
   var saveTimer = null;
   var pendingImportCb = null;
   var migrationReport = null; // ringkasan migrasi v1 -> v2; ditampilkan sekali setelah aplikasi dibuka
-  var ui = { page: 'mulai', bankTab: 'products', charId: null, drawer: false, result: null, results: {}, aiBusy: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
+  var ui = { page: 'mulai', bankTab: 'products', charId: null, drawer: false, result: null, results: {}, aiBusy: null, charDrafts: {}, modals: [], pageScroll: {} };
   var charBaruUntukProject = false; // character baru dibuat dari dropdown Generator -> langsung dipakai project aktif
 
   /* ------------------------------------------------------------ helpers */
@@ -86,6 +86,8 @@
   }
   function charName(c) { return c ? (VP.characterLabel(c) + (c.isSample ? ' (contoh)' : '')) : 'Belum ada character'; }
   function usageText(n) { return n ? ('Dipakai ' + n + ' project') : 'Belum dipakai project mana pun'; }
+  /* Relasi antar-entitas ditampilkan sebagai chip (S-8), bukan aksi berkonteks project. */
+  function chipRelasi(n) { return '<span class="pill">' + (n ? 'Dipakai ' + n + ' project' : 'Belum dipakai') + '</span>'; }
 
   /* --------------------------------------------------------- persistence */
   function persist() {
@@ -255,13 +257,20 @@
     });
   }
   function updateBackFlag() {
-    var flag = ui.drawer || ui.modals.length > 0;
+    // Flag Back sistem (S-6): aktif selama masih ada yang bisa ditutup/dikembalikan.
+    var flag = ui.drawer || ui.modals.length > 0 ||
+      ui.page === 'bank' || ui.page === 'backup' || ui.page === 'history';
     if (native && native.setBackFlag) { try { native.setBackFlag(flag); } catch (e) { /* abaikan */ } }
   }
+  /* Urutan Back sistem (S-6): tutup modal → tutup drawer → dari Bank/Backup kembali ke
+     layar project terakhir → dari Riwayat kembali ke Generator → dari Generator/Mulai
+     biarkan Android keluar aplikasi. */
   window.VPApp = {
     handleBack: function () {
       if (ui.modals.length) { closeTopModal(); return true; }
       if (ui.drawer) { closeDrawer(); return true; }
+      if (ui.page === 'bank' || ui.page === 'backup') { navigate(ui.lastProjectPage || 'generator'); return true; }
+      if (ui.page === 'history') { navigate('generator'); return true; }
       return false;
     }
   };
@@ -381,7 +390,11 @@
     if (page === 'character') { ui.bankTab = 'characters'; var ap = activeProject(); ui.charId = ap && ap.characterIds ? ap.characterIds[0] : null; page = 'bank'; }
     else if (page === 'products') { ui.bankTab = 'products'; page = 'bank'; }
     else if (page === 'templates') { ui.bankTab = 'templates'; page = 'bank'; }
-    if (ui.page !== page) { ui.charEditing = false; ui.charDraft = null; }
+    if (ui.page !== page && drafCharacterKotor()) {
+      konfirmasiBuangDraf(function () { navigate(page); });
+      return;
+    }
+    if (ui.page !== page) { ui.charDrafts = {}; }
     ui.page = page;
     if (page === 'generator' || page === 'history' || page === 'mulai') ui.lastProjectPage = page;
     ui.drawer = false;
@@ -756,13 +769,12 @@
     html += '<p class="muted">Prompt baru memakai character yang <b>lengkap</b> dan <b>terkunci</b>.</p>';
     if (!chars.length) html += '<div class="placeholder"><p>Belum ada character di bank. Tambah dengan tombol di atas.</p></div>';
     else html += '<ul class="cards">' + chars.map(function (c) {
-      var cs = VP.characterStatus(c), used = VP.characterUsage(data, c.id).length, isSel = !!(sel && c.id === sel.id), inProject = (p.characterIds || []).indexOf(c.id) !== -1;
-      return '<li class="item-card' + (isSel ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(charName(c)) + '</b>' + (inProject ? ' <span class="pill ok">Dipakai project ini</span>' : '') + (c.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (c.possibleDuplicate ? possibleDuplicatePill() : '') +
-        '<div class="muted small">' + esc(usageText(used)) + '</div></div>' +
+      var cs = VP.characterStatus(c), used = VP.characterUsage(data, c.id).length, isSel = !!(sel && c.id === sel.id);
+      return '<li class="item-card' + (isSel ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(charName(c)) + '</b>' + (ui.charDrafts[c.id] ? ' <span class="pill warn">Belum disimpan</span>' : '') + (c.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (c.possibleDuplicate ? possibleDuplicatePill() : '') +
+        '<div class="muted small">' + chipRelasi(used) + '</div></div>' +
         '<span class="pill ' + (cs.locked && cs.complete ? 'ok' : 'warn') + '">' + (cs.locked ? icon('lock') + 'Terkunci' : icon('unlock') + 'Belum dikunci') + '</span></div>' +
         (cs.complete ? '' : '<ul class="missing-list small">' + cs.missing.map(function (m) { return '<li>' + esc(m) + ' belum diisi</li>'; }).join('') + '</ul>') +
         '<div class="row-actions">' + (isSel ? '' : '<button class="btn small" data-action="character-select" data-id="' + esc(c.id) + '">' + icon('eye') + 'Buka</button>') +
-        '<button class="btn small" data-action="character-use" data-id="' + esc(c.id) + '">' + icon('circle-check-big') + (inProject ? 'Lepas dari project ini' : 'Pakai di project ini') + '</button>' +
         '<button class="btn small icon-only danger ghost" data-action="character-delete" data-id="' + esc(c.id) + '" aria-label="Hapus character ' + esc(charName(c)) + '" title="Hapus character ' + esc(charName(c)) + '">' + icon('trash-2') + '</button></div></li>';
     }).join('') + '</ul>';
     html += '</section>';
@@ -771,14 +783,17 @@
   }
   function characterEditorHtml(c) {
     var cs = VP.characterStatus(c);
-    var editing = ui.charEditing || !c.locked;
-    if (editing && !ui.charDraft) ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+    // Opsi A (S-9): draf disimpan per ID character — tiap character punya
+    // status edit & tombol kuncinya sendiri-sendiri.
+    if (!ui.charDrafts[c.id] && !c.locked) ui.charDrafts[c.id] = JSON.parse(JSON.stringify(c.fields));
+    var editing = !!ui.charDrafts[c.id];
     var html = '<section class="card" id="charEditor"><h2 tabindex="-1" id="charEditorHeading">Character: ' + esc(charName(c)) + '</h2>';
     html += '<div class="card-head"><h3>Character Bible</h3><span class="pill ' + (c.locked ? 'ok' : 'warn') + '">' + (c.locked ? icon('lock') + 'Terkunci' : icon('unlock') + (editing ? 'Terbuka, sedang diedit' : 'Belum dikunci')) + '</span></div>';
+    if (editing) html += '<div class="status warn small"><b>Sedang diedit.</b> Prompt project memakai versi terakhir yang tersimpan; setelah disimpan, semua project otomatis mengikuti versi terbaru.</div>';
     if (!cs.complete) html += '<div class="status warn">Field yang belum diisi: ' + cs.missing.map(esc).join(', ') + '. Field yang tidak relevan dapat diisi secara eksplisit dengan “Tidak berlaku”.</div>';
     html += '<div class="char-form">';
     VP.CHAR_FIELDS.forEach(function (f, idx) {
-      var v = editing ? (ui.charDraft[f.key] || '') : (c.fields[f.key] || '');
+      var v = editing ? (ui.charDrafts[c.id][f.key] || '') : (c.fields[f.key] || '');
       html += '<label class="field' + (VP.isBlank(v) ? ' missing' : '') + '" data-char-field="' + f.key + '"><span>' + (idx + 1) + '. ' + esc(f.label) + '</span>';
       if (editing) {
         html += '<textarea rows="2" data-char="' + f.key + '">' + esc(v) + '</textarea>';
@@ -804,6 +819,27 @@
     html += '</section>';
     return html;
   }
+  /* S-10: perubahan character yang belum disimpan tidak boleh hilang diam-diam. */
+  function drafCharacterKotor() {
+    return Object.keys(ui.charDrafts).some(function (id) {
+      var d = ui.charDrafts[id], c = VP.getCharacter(data, id);
+      if (!c) return true;
+      return VP.CHAR_FIELDS.some(function (f) { return (d[f.key] || '') !== (c.fields[f.key] || ''); });
+    });
+  }
+  function konfirmasiBuangDraf(lanjut) {
+    if (!drafCharacterKotor()) { lanjut(); return; }
+    confirmDialog({
+      title: 'Buang perubahan character?',
+      message: 'Perubahan pada character yang sedang diedit belum disimpan. Tinggalkan dan buang perubahan?',
+      detail: 'Pilih “Tetap di sini” untuk kembali mengedit; “Buang perubahan” bila memang ingin meninggalkannya.',
+      confirmLabel: 'Buang perubahan', cancelLabel: 'Tetap di sini', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      ui.charDrafts = {};
+      lanjut();
+    });
+  }
   function selectedCharacter() { return VP.getCharacter(data, ui.charId) || VP.getCharacters(data, activeProject())[0] || data.library.characters[0] || null; }
   function openNewCharacter() {
     openModal({
@@ -818,7 +854,7 @@
     if (!name) { setFieldError(el.querySelector('#cnName'), 'Nama wajib diisi. Bila belum tersedia, tulis “Belum diketahui”.'); return; }
     var c = VP.createCharacter({ fields: { name: name } });
     data.library.characters.push(c);
-    ui.charId = c.id; ui.charEditing = true; ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+    ui.charId = c.id; ui.charDrafts[c.id] = JSON.parse(JSON.stringify(c.fields));
     ui.page = 'bank'; ui.bankTab = 'characters';
     persist(); closeTopModal(); render();
     focusEl($('#charEditorHeading'));
@@ -826,23 +862,11 @@
   }
   function characterSelect(id) {
     if (!VP.getCharacter(data, id)) return;
-    ui.charId = id; ui.charEditing = false; ui.charDraft = null;
+    // S-9 Opsi A: draf melekat per character — berpindah character aman,
+    // perubahan yang belum disimpan tetap tersimpan sementara (ada penanda di kartu).
+    ui.charId = id;
     render();
     focusEl($('#charEditorHeading'));
-  }
-  function characterUse(id) {
-    var p = activeProject();
-    if (!VP.getCharacter(data, id)) return;
-    var i = p.characterIds.indexOf(id);
-    if (i === -1) {
-      p.characterIds.push(id);
-      toast('Character ditambahkan ke project “' + p.name + '”. Project boleh memakai beberapa karakter sekaligus.');
-    } else {
-      p.characterIds.splice(i, 1);
-      toast('Character dilepas dari project “' + p.name + '”.');
-    }
-    p.characterId = p.characterIds[0] || null;
-    touch(p); persist(); render();
   }
   function charUnlock() {
     var c = selectedCharacter(); if (!c) return;
@@ -853,21 +877,20 @@
       confirmLabel: 'Ya, buka kunci', cancelLabel: 'Batal'
     }).then(function (ok) {
       if (!ok) return;
-      ui.charEditing = true;
-      ui.charDraft = JSON.parse(JSON.stringify(c.fields));
+      ui.charDrafts[c.id] = JSON.parse(JSON.stringify(c.fields));
       render();
       toast('Character dibuka. Simpan dan kunci lagi setelah selesai.');
     });
   }
   function charSave() {
     var c = selectedCharacter(); if (!c) return;
-    var res = VP.saveCharacter(c, ui.charDraft);
+    var res = VP.saveCharacter(c, ui.charDrafts[c.id] || JSON.parse(JSON.stringify(c.fields)));
     if (!res.ok) {
       toast('Character belum lengkap: ' + res.missing.join(', ') + '. Isi field atau tulis “Tidak berlaku”.', 'error', 8000);
       var first = $('.char-form .field.missing [data-char]'); if (first) focusEl(first); // error juga ditandai di bawah tiap field (class .missing)
       return;
     }
-    ui.charEditing = false; ui.charDraft = null;
+    delete ui.charDrafts[c.id];
     var p = activeProject();
     var autoSelected = false;
     if (charBaruUntukProject) {
@@ -881,7 +904,7 @@
     else toast('Tidak ada perubahan field. Character tetap terkunci (tanpa catatan baru).');
   }
   function charCancel() {
-    ui.charEditing = false; ui.charDraft = null;
+    var c = selectedCharacter(); if (c) delete ui.charDrafts[c.id];
     render();
     toast('Perubahan character dibatalkan.');
   }
@@ -893,7 +916,7 @@
       if (!ok) return;
       VP.removeCharacter(data, id);
       if (ui.charId === id) ui.charId = data.library.characters[0] ? data.library.characters[0].id : null;
-      ui.charEditing = false; ui.charDraft = null;
+      ui.charDrafts = {};
       persist(); render();
       toast('Character dihapus dari bank.');
     });
@@ -907,11 +930,11 @@
     if (!data.library.products.length) html += '<div class="placeholder"><p>Belum ada produk di Product Bank. Tambah satu per satu atau impor CSV dengan tombol di atas.</p></div>';
     else html += '<ul class="cards">' + data.library.products.map(function (pr) {
       var st = VP.productStatus(pr, template), active = pr.id === p.activeProductId, used = VP.productUsage(data, pr.id).length;
-      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(pr.name) + '</b>' + (active ? ' <span class="pill ok">Dipakai project ini</span>' : '') + (pr.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (pr.possibleDuplicate ? possibleDuplicatePill() : '') + '<div class="muted small">' + esc(pr.category || 'Kategori belum diisi') + ', ' + esc(usageText(used)) + '</div></div>' +
+      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(pr.name) + '</b>' + (pr.isSample ? ' <span class="pill demo">DATA CONTOH</span>' : '') + (pr.possibleDuplicate ? possibleDuplicatePill() : '') + '<div class="muted small">' + esc(pr.category || 'Kategori belum diisi') + '</div><div class="muted small">' + chipRelasi(used) + '</div></div>' +
         '<span class="pill ' + (st.complete ? 'ok' : 'warn') + '">BAHAN ' + (st.complete ? 'lengkap' : 'belum lengkap') + '</span></div>' +
         (st.complete ? '' : '<ul class="missing-list small">' + st.missing.map(function (m) { return '<li>' + esc(m.label) + ': ' + esc(m.reason) + '</li>'; }).join('') + '</ul>') +
         '<div class="muted small">Foto referensi: ' + (pr.referencePhoto ? icon('camera') + ' ' + esc(pr.referencePhoto.name) : 'tidak ada') + ', link: ' + ((pr.link && !VP.isMarker(pr.link)) ? 'tersedia' : 'belum ada') + '</div>' +
-        '<div class="row-actions">' + (active ? '' : '<button class="btn small" data-action="product-activate" data-id="' + esc(pr.id) + '">' + icon('circle-check-big') + 'Pakai di project ini</button>') +
+        '<div class="row-actions">' +
         '<button class="btn small icon-only" data-action="product-edit" data-id="' + esc(pr.id) + '" aria-label="Ubah produk ' + esc(pr.name) + '" title="Ubah produk ' + esc(pr.name) + '">' + icon('pencil') + '</button><button class="btn small icon-only danger ghost" data-action="product-delete" data-id="' + esc(pr.id) + '" aria-label="Hapus produk ' + esc(pr.name) + '" title="Hapus produk ' + esc(pr.name) + '">' + icon('trash-2') + '</button></div></li>';
     }).join('') + '</ul>';
     html += '</section>';
@@ -1076,8 +1099,8 @@
     html += '<p class="muted">Template adalah instruksi untuk AI lain. Character Bible dan BAHAN produk selalu disisipkan otomatis dan tidak bisa dihapus.</p>';
     if (!data.library.templates.length) html += '<div class="placeholder"><p>Belum ada template di Prompt Bank. Tambah template atau pulihkan template bawaan dengan tombol di atas.</p></div>';
     html += '<ul class="cards">' + data.library.templates.map(function (t) {
-      var active = (p.steps || []).some(function (s) { return s.templateId === t.id; }), used = VP.templateUsage(data, t.id).length;
-      return '<li class="item-card' + (active ? ' active' : '') + '"><div class="item-head"><div><b>' + esc(t.name) + '</b>' + (active ? ' <span class="pill ok">Dipakai langkah project ini</span>' : '') + (t.builtIn ? ' <span class="pill">Bawaan</span>' : '') + (t.possibleDuplicate ? possibleDuplicatePill() : '') + '<div class="muted small">' + esc(usageText(used)) + '</div></div></div>' +
+      var used = VP.templateUsage(data, t.id).length;
+      return '<li class="item-card"><div class="item-head"><div><b>' + esc(t.name) + '</b>' + (t.builtIn ? ' <span class="pill">Bawaan</span>' : '') + (t.possibleDuplicate ? possibleDuplicatePill() : '') + '<div class="muted small">' + chipRelasi(used) + '</div></div></div>' +
         '<div class="kv small"><div><span>Input tambahan:</span> ' + (t.extraInputs.length ? t.extraInputs.map(function (i) { return esc(i.label) + (i.required ? ' (wajib)' : ''); }).join(', ') : 'tidak ada') + '</div>' +
         '<div><span>BAHAN opsional yang dibutuhkan:</span> ' + (t.requiredSoft.length ? t.requiredSoft.map(function (k) { return esc(softLabel(k)); }).join(', ') : 'tidak ada') + '</div></div>' +
         '<div class="row-actions">' +
@@ -1231,9 +1254,9 @@
     var lib = data.library;
     var html = '<section class="card"><h2>Backup & pemulihan</h2><p class="muted">Backup JSON berisi semua project, bank, dan foto referensi.</p>';
     html += '<div class="backup-grid">';
-    html += '<div class="box"><h3>Project aktif</h3><p class="muted small">' + esc(p.name) + ' (' + esc(p.code) + ')</p><div class="row-actions"><button class="btn primary" data-action="backup-export" data-kind="project">' + icon('download') + 'Ekspor project ini</button><button class="btn" data-action="backup-import" data-kind="project">' + icon('upload') + 'Impor ke project…</button></div></div>';
-    html += '<div class="box"><h3>Semua project (' + data.projects.length + ') + bank</h3><p class="muted small">Bank: ' + lib.products.length + ' produk, ' + lib.characters.length + ' character, ' + lib.templates.length + ' template</p><div class="row-actions"><button class="btn" data-action="backup-export" data-kind="all">' + icon('download') + 'Ekspor semua project</button><button class="btn" data-action="backup-import" data-kind="all">' + icon('upload') + 'Impor semua project…</button></div></div>';
-    html += '</div></section>';
+    html += '<div class="box"><h3>Semua project (' + data.projects.length + ') + bank</h3><p class="muted small">Bank: ' + lib.products.length + ' produk, ' + lib.characters.length + ' character, ' + lib.templates.length + ' template</p><div class="row-actions"><button class="btn primary" data-action="backup-export" data-kind="all">' + icon('download') + 'Ekspor semua project</button><button class="btn" data-action="backup-import" data-kind="all">' + icon('upload') + 'Impor semua project…</button><button class="btn" data-action="backup-import" data-kind="project">' + icon('upload') + 'Impor ke project…</button></div></div>';
+    html += '</div>';
+    html += '<p class="muted small">Ekspor satu project ada di menu project (tombol \u2026 di kanan atas) \u2192 <b>Pengaturan project</b>.</p></section>';
     html += '<section class="card"><h3>Penyimpanan</h3><ul class="kv">' +
       '<li><span>Lokasi data</span> ' + (native ? 'file lokal di storage pribadi aplikasi (tidak dibagikan ke aplikasi lain)' : 'localStorage browser (pratinjau web)') + '</li>' +
       '<li><span>Skema data</span> v' + VP.FORMAT_VERSION + ' (bank universal)</li>' +
@@ -1245,9 +1268,9 @@
     html += '<section class="card"><h3>Asisten AI (opsional)</h3><p class="muted small">Dipakai tombol <b>Susun dengan AI</b> di layar Generator. Kunci API disimpan di perangkat ini saja dan tidak ikut file backup. Tanpa kunci, semua fitur tetap berjalan offline.</p>' +
       '<div class="form"><label class="field"><span>Penyedia</span>' + cselectHtml('id="aiProvider"', [{ value: 'gemini', label: 'Google Gemini' }, { value: 'openai', label: 'OpenAI (GPT)' }], aiSt.provider || 'gemini', 'Pilih penyedia', false) + '</label>' +
       '<label class="field"><span>Nama model</span><input id="aiModel" value="' + esc(aiSt.model || '') + '" placeholder="kosongkan untuk model bawaan"></label>' +
-      '<label class="field"><span>Kunci API</span><input id="aiKey" type="password" value="' + esc(aiSt.apiKey || '') + '" placeholder="AIza… (Gemini) atau sk-… (OpenAI)" autocomplete="off"></label>' +
-      '<div class="row-actions"><button class="btn" data-action="ai-key-save">' + icon('save') + 'Simpan kunci</button>' + (aiSt.apiKey ? '<button class="btn ghost" data-action="ai-key-clear">Hapus kunci</button>' : '') + '</div>' +
-      '<div id="aiKeyStatus">' + (aiSt.apiKey ? '<div class="status ok">Kunci tersimpan di perangkat ini.</div>' : '<div class="status warn">Belum ada kunci. Dapatkan di Google AI Studio (aistudio.google.com) atau platform.openai.com.</div>') + '</div></div></section>';
+      '<label class="field"><span>Kunci API</span><input id="aiKey" type="password" value="" placeholder="' + (aiSt.apiKeyTersedia ? 'Tersimpan (akhiran: ' + esc(aiSt.apiKeyEkor) + ') \u2014 isi untuk mengganti' : 'AIza\u2026 (Gemini) atau sk-\u2026 (OpenAI)') + '" autocomplete="off"><small class="hint">Kunci disimpan terenkripsi di perangkat dan tidak pernah ditampilkan kembali.</small></label>' +
+      '<div class="row-actions"><button class="btn" data-action="ai-key-save">' + icon('save') + 'Simpan kunci</button>' + (aiSt.apiKeyTersedia ? '<button class="btn ghost" data-action="ai-key-clear">Hapus kunci</button>' : '') + '</div>' +
+      '<div id="aiKeyStatus">' + (aiSt.apiKeyTersedia ? '<div class="status ok">Kunci tersimpan di perangkat ini (akhiran: ' + esc(aiSt.apiKeyEkor) + ').</div>' : '<div class="status warn">Belum ada kunci. Dapatkan di Google AI Studio (aistudio.google.com) atau platform.openai.com.</div>') + '</div></div></section>';
     html += '<section class="card"><h3>Pembaruan</h3><p class="muted small">Versi terpasang: ' + esc(appVersion()) + '. Cek dan pasang pembaruan langsung dari aplikasi.</p>' +
       '<div class="row-actions"><button class="btn" data-action="cek-pembaruan">' + icon('download') + 'Cek pembaruan</button></div>' +
       '<div id="updateStatus"></div></section>';
@@ -1302,21 +1325,30 @@
     '- Hindari gaya bahasa berlebihan (tanpa tanda seru promosi, tanpa kata klise “komprehensif/seamless/optimal”).',
     '- Output HANYA teks prompt hasil penyusunan, tanpa komentar dan tanpa pembungkus kode.'
   ].join('\n');
+  /* Status Asisten AI. Di aplikasi Android, kunci utuh TIDAK PERNAH sampai ke JS —
+     hanya provider, model, apiKeyTersedia, dan 4 karakter terakhir. Pratinjau web
+     menyimpan di localStorage (hanya untuk uji; di aplikasi asli kunci terenkripsi). */
   function aiSettings() {
-    var dflt = { provider: 'gemini', model: '', apiKey: '' };
+    var dflt = { provider: 'gemini', model: '', apiKeyTersedia: false, apiKeyEkor: '' };
     try {
       if (native && native.kunciAi) {
         var raw = native.kunciAi();
         return raw ? Object.assign(dflt, JSON.parse(raw)) : dflt;
       }
       var ls = localStorage.getItem('vpAi');
-      if (ls) return Object.assign(dflt, JSON.parse(ls));
+      if (ls) {
+        var s = JSON.parse(ls);
+        return Object.assign(dflt, s, { apiKeyTersedia: !!s.apiKey, apiKeyEkor: s.apiKey ? (String(s.apiKey).slice(-4) || '****') : '' });
+      }
     } catch (e) {}
     return dflt;
   }
   function saveAiSettings(s) {
     try {
       if (native && native.simpanKunciAi) { native.simpanKunciAi(JSON.stringify(s)); return; }
+      var lama = {};
+      try { lama = JSON.parse(localStorage.getItem('vpAi') || '{}'); } catch (e2) {}
+      if (!s.apiKey) s.apiKey = lama.apiKey || '';
       localStorage.setItem('vpAi', JSON.stringify(s));
     } catch (e) {}
   }
@@ -1327,14 +1359,19 @@
     var key = root.querySelector('#aiKey');
     st.provider = prov ? prov.value : st.provider;
     st.model = model ? VP.trim(model.value) : '';
-    st.apiKey = key ? VP.trim(key.value) : '';
-    if (!st.apiKey) { if (key) setFieldError(key, 'Kunci API wajib diisi untuk memakai Asisten AI.'); return; }
+    st.apiKey = key ? VP.trim(key.value) : ''; // kosong = kunci lama tidak diubah
+    if (!st.apiKey && !st.apiKeyTersedia && !(!native && localStorage.getItem('vpAi'))) {
+      if (key) setFieldError(key, 'Kunci API wajib diisi untuk memakai Asisten AI.');
+      return;
+    }
     saveAiSettings(st);
     persist(); render();
-    toast('Kunci API disimpan di perangkat ini (tidak ikut backup).');
+    toast('Setelan Asisten AI disimpan di perangkat ini (kunci terenkripsi, tidak ikut backup).');
   }
   function aiKeyClear() {
+    if (native && native.hapusKunciAi) native.hapusKunciAi();
     saveAiSettings({ provider: 'gemini', model: '', apiKey: '' });
+    try { localStorage.removeItem('vpAi'); } catch (e) {}
     persist(); render();
     toast('Kunci API dihapus dari perangkat ini.');
   }
@@ -1357,16 +1394,20 @@
     if (!base) return;
     if (box) box.innerHTML = '<div class="status">Menyusun prompt dengan AI…</div>';
     ui.aiBusy = step.id;
-    var payload = { provider: st.provider, model: st.model, apiKey: st.apiKey, system: AI_SYSTEM, user: base.content };
+    // Kunci tidak ikut payload: sisi Android membacanya dari penyimpanan terenkripsi.
+    var payload = { provider: st.provider, model: st.model, system: AI_SYSTEM, user: base.content };
     if (native && native.aiSusun) { native.aiSusun(JSON.stringify(payload)); return; }
     webAiSusun(payload); // pratinjau web
   }
   function webAiSusun(payload) {
     function fail(e) { window.__vpNative.onAiSusun('', (e && e.message) ? e.message : 'gagal menghubungi API'); }
+    var kunci = '';
+    try { kunci = (JSON.parse(localStorage.getItem('vpAi') || '{}').apiKey) || ''; } catch (e2) {}
+    if (!kunci) { window.__vpNative.onAiSusun('', 'kunci API belum diisi di Setelan'); return; }
     if (payload.provider === 'openai') {
       fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + payload.apiKey },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + kunci },
         body: JSON.stringify({ model: payload.model || 'gpt-5.6-luna', messages: [{ role: 'system', content: payload.system }, { role: 'user', content: payload.user }] })
       }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); })
         .then(function (j) {
@@ -1375,9 +1416,9 @@
         }).catch(fail);
     } else {
       var model = payload.model || 'gemini-3.8-flash';
-      fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(payload.apiKey), {
+      fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: payload.user }] }], systemInstruction: { parts: [{ text: payload.system }] } })
       }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); })
         .then(function (j) {
@@ -1408,11 +1449,12 @@
       statusPembaruan('<p class="status ok"><b>Versi terbaru sudah terpasang</b> (' + esc(versiTerpasang()) + ').</p>');
       return;
     }
-    var tombol = (native && native.unduhDanPasang && info.url)
-      ? '<button class="btn primary" data-action="unduh-pembaruan" data-url="' + esc(info.url) + '">' + icon('download') + 'Unduh dan pasang</button>'
+    var tombol = (native && native.unduhDanPasang)
+      ? '<button class="btn primary" data-action="unduh-pembaruan">' + icon('download') + 'Unduh dan pasang</button>'
       : (info.url ? '<a class="btn" href="' + esc(info.url) + '">' + icon('download') + 'Unduh APK</a>' : '');
     statusPembaruan('<div class="status ok"><b>Pembaruan tersedia: ' + esc(info.versi) + '</b>' +
       (info.ukuran ? ' (' + Math.round(info.ukuran / 104857.6) / 10 + ' MB)' : '') +
+      (info.checksum ? '<div class="muted small">' + esc(info.checksum) + ' Unduhan diverifikasi sebelum dipasang.</div>' : '') +
       '<div class="row-actions">' + tombol + '</div></div>');
   }
   function cekPembaruan() {
@@ -1526,7 +1568,7 @@
     function run() {
       try {
         var res = VP.applyBackup(data, obj, { mode: mode, targetProjectId: targetId });
-        ui.result = null; ui.charEditing = false; ui.charDraft = null;
+        ui.result = null; ui.charDrafts = {};
         persist(); closeTopModal(); render();
         toast(mode === 'replace' ? 'Data diganti: ' + res.replaced + ' project.' : 'Import selesai: ' + res.added + ' project ditambahkan' + (res.libraryAdded ? ' (' + res.libraryAdded + ' entitas bank baru)' : '') + '.');
       } catch (e) { toast('Import gagal: ' + e.message + ' Data lama tidak diubah.', 'error', 7000); }
@@ -1542,7 +1584,7 @@
   function addSample() {
     var sp = VP.addSampleData(data);
     if (sp && sp.id) { data.activeProjectId = sp.id; ui.page = 'generator'; }
-    ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    ui.result = null; ui.charDrafts = {};
     persist(); render();
     toast('Data contoh ditambahkan: 1 produk dan 1 character ke bank, serta project contoh “' + sp.name + '” (DATA CONTOH: periksa dan sesuaikan).');
   }
@@ -1564,7 +1606,7 @@
     var p = VP.createProject({ name: name, code: code, activeTemplateId: data.library.templates[0] ? data.library.templates[0].id : null, steps: VP.defaultFlowSteps(data) }); // alur bawaan tiga langkah; character & produk dipilih pengguna
     data.projects.push(p);
     data.activeProjectId = p.id;
-    ui.page = 'generator'; ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    ui.page = 'generator'; ui.result = null; ui.charDrafts = {};
     persist(); closeTopModal(); render();
     toast('Project “' + name + '” dibuat dengan alur tiga langkah. Pilih character dan produk di bagian Bahan project.');
   }
@@ -1575,7 +1617,8 @@
       title: 'Pengaturan project',
       body: '<div class="form"><label class="field"><span>Nama project</span><input id="pjName" value="' + esc(p.name) + '"></label><label class="field"><span>Kode project</span><input id="pjCode" value="' + esc(p.code) + '"></label>' +
         (p.isSample ? '<div class="status warn">Project ini berisi <b>DATA CONTOH</b>: periksa dan sesuaikan sebelum digunakan. Anda dapat mengubah atau menghapusnya.</div>' : '') +
-        '<ul class="kv small"><li><span>Produk</span> ' + esc(prod ? prod.name : 'Belum dipilih') + '</li><li><span>Character</span> ' + esc(chs.length ? chs.map(charName).join(', ') : 'Belum dipilih') + '</li><li><span>Langkah</span> ' + p.steps.map(function (s) { return esc(s.nama); }).join(' \u2192 ') + '</li><li><span>Riwayat</span> ' + p.history.length + '</li><li><span>ID project</span> <code>' + esc(p.id) + '</code></li></ul></div>',
+        '<ul class="kv small"><li><span>Produk</span> ' + esc(prod ? prod.name : 'Belum dipilih') + '</li><li><span>Character</span> ' + esc(chs.length ? chs.map(charName).join(', ') : 'Belum dipilih') + '</li><li><span>Langkah</span> ' + p.steps.map(function (s) { return esc(s.nama); }).join(' \u2192 ') + '</li><li><span>Riwayat</span> ' + p.history.length + '</li><li><span>ID project</span> <code>' + esc(p.id) + '</code></li></ul>' +
+        '<div class="row-actions"><button class="btn" data-action="backup-export" data-kind="project">' + icon('download') + 'Ekspor project ini</button></div></div>',
       footer: '<button class="btn icon-only ghost danger kiri" data-action="pj-delete" aria-label="Hapus project" title="Hapus project">' + icon('trash-2') + '</button><button class="btn" data-action="pj-duplicate">' + icon('copy') + 'Duplikat</button><button class="btn primary" data-action="pj-save">' + icon('save') + 'Simpan</button>'
     });
   }
@@ -1592,7 +1635,7 @@
     var copy = VP.duplicateProject(data, p);
     data.projects.push(copy);
     data.activeProjectId = copy.id;
-    ui.result = null; ui.charEditing = false; ui.charDraft = null;
+    ui.result = null; ui.charDrafts = {};
     persist(); closeTopModal(); render();
     toast('Project diduplikat sebagai “' + copy.name + '” (ID baru; character, produk, dan template tetap merujuk bank yang sama; riwayat tidak disalin).');
   }
@@ -1607,15 +1650,19 @@
     }).then(function (ok) {
       if (!ok) return;
       VP.deleteProject(data, p.id);
-      ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.page = 'generator';
+      ui.result = null; ui.charDrafts = {}; ui.page = 'generator';
       persist(); render();
       toast('Project “' + p.name + '” dihapus. Isi bank tetap ada.');
     });
   }
   function switchProject(id) {
     if (!VP.getProject(data, id)) return;
+    if (drafCharacterKotor()) {
+      konfirmasiBuangDraf(function () { switchProject(id); });
+      return;
+    }
     data.activeProjectId = id;
-    ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.charId = null; ui.page = 'generator';
+    ui.result = null; ui.charDrafts = {}; ui.charId = null; ui.page = 'generator';
     ui.drawer = false; syncDrawer();
     persist(); render();
   }
@@ -1649,7 +1696,13 @@
     'ai-susun': function (id) { aiSusun(id); },
     'ai-key-save': function (id, btn) { aiKeySave(btn.closest('.modal-layer') || document); },
     'ai-key-clear': function () { aiKeyClear(); },
-    'bank-tab': function (id) { ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render(); },
+    'bank-tab': function (id) {
+      if (id !== ui.bankTab && drafCharacterKotor()) {
+        konfirmasiBuangDraf(function () { ui.bankTab = id; ui.charDrafts = {}; render(); });
+        return;
+      }
+      ui.bankTab = id; ui.charDrafts = {}; render();
+    },
     'character-new': function () { charBaruUntukProject = false; openNewCharacter(); },
     'char-row-remove': function (id) {
       var p = activeProject();
@@ -1661,7 +1714,6 @@
     },
     'cn-create': function (id, btn) { createCharacterFromModal(btn.closest('.modal-layer')); },
     'character-select': function (id) { characterSelect(id); },
-    'character-use': function (id) { characterUse(id); },
     'character-delete': function (id) { characterDelete(id); },
     'char-unlock': function () { charUnlock(); },
     'char-save': function () { charSave(); },
@@ -1671,12 +1723,11 @@
       var ta = document.querySelector('[data-char="' + key + '"]');
       if (!ta) return;
       ta.value = btn.getAttribute('data-marker');
-      ui.charDraft[key] = ta.value;
+      if (ui.charDrafts[ui.charId]) ui.charDrafts[ui.charId][key] = ta.value;
       ta.dispatchEvent(new Event('input', { bubbles: true }));
     },
     'product-new': function () { openProductEditor(null); },
     'product-edit': function (id) { openProductEditor(id); },
-    'product-activate': function (id) { var p = activeProject(); if (!VP.getProduct(data, id)) return; p.activeProductId = id; touch(p); persist(); render(); toast('Produk dipilih untuk project “' + p.name + '”. Character tidak berubah.'); },
     'product-delete': function (id) { productDelete(id); },
     'product-csv': function () { openCsvImport(); },
     'pf-marker': function (id, btn) {
@@ -1719,11 +1770,12 @@
     'backup-do-import': function (id, btn) { doBackupImport(btn.closest('.modal-layer')); },
     'backup-sample': function () { addSample(); },
     'cek-pembaruan': function () { cekPembaruan(); },
-    'unduh-pembaruan': function (id, btn) {
-      var url = btn.getAttribute('data-url');
-      if (native && native.unduhDanPasang && url) {
+    'unduh-pembaruan': function () {
+      // Kontrak S-2: URL tidak lagi dikirim dari JS; sisi Android memakai hasil ceknya
+      // sendiri dan memverifikasi ukuran + SHA-256 sebelum memasang.
+      if (native && native.unduhDanPasang) {
         statusPembaruan('<p class="muted small">Mengunduh pembaruan…</p>');
-        native.unduhDanPasang(url);
+        native.unduhDanPasang();
       } else {
         statusPembaruan('<p class="status warn">Pemasangan otomatis hanya tersedia di aplikasi Android.</p>');
       }
@@ -1799,8 +1851,9 @@
       st3.hasil = t.value;
       touch(p3); schedulePersist();
     } else if (t.matches('[data-char]')) {
-      if (!ui.charDraft) ui.charDraft = {};
-      ui.charDraft[t.getAttribute('data-char')] = t.value;
+      var dChar = ui.charDrafts[ui.charId];
+      if (!dChar) return;
+      dChar[t.getAttribute('data-char')] = t.value;
       var lab = t.closest('.field'); if (lab) lab.classList.toggle('missing', VP.isBlank(t.value));
     }
   });
@@ -1874,5 +1927,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // untuk pengujian otomatis
-  window.__vidprompt = { getData: function () { return data; }, getUi: function () { return ui; }, setData: function (d) { data = d; ui.result = null; ui.charEditing = false; ui.charDraft = null; render(); } };
+  window.__vidprompt = { getData: function () { return data; }, getUi: function () { return ui; }, setData: function (d) { data = d; ui.result = null; ui.charDrafts = {}; render(); } };
 }());

@@ -39,13 +39,18 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun importFile(mimes: String) = activity.importFile(mimes)
 
-    /** Menyimpan setelan Asisten AI (JSON: provider, model, apiKey) ke penyimpanan pribadi; tidak ikut backup. */
+    /** Menyimpan setelan Asisten AI (JSON: provider, model, apiKey). Kunci disimpan TERENKRIPSI
+        di Android Keystore; apiKey kosong berarti kunci tidak diubah. */
     @JavascriptInterface
     fun simpanKunciAi(json: String) = activity.simpanKunciAi(json)
 
-    /** Membaca setelan Asisten AI (JSON) atau "" bila belum pernah disimpan. */
+    /** Status setelan Asisten AI (provider, model, apiKeyTersedia, apiKeyEkor) — TANPA kunci utuh. */
     @JavascriptInterface
     fun kunciAi(): String = activity.kunciAi()
+
+    /** Menghapus kunci API yang tersimpan. */
+    @JavascriptInterface
+    fun hapusKunciAi() = activity.hapusKunciAi()
 
     /** Menyusun prompt dengan AI (payload JSON: provider, model, apiKey, system, user). Hasil/kesalahan dikirim ke window.__vpNative.onAiSusun. */
     @JavascriptInterface
@@ -59,9 +64,10 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun cekPembaruan() = activity.cekPembaruan()
 
-    /** Mengunduh APK pembaruan lalu membuka pemasang sistem; status via onUnduhPembaruan. */
+    /** Mengunduh dan memasang pembaruan dari hasil cek TERSIMPAN di sisi native;
+        URL dari JS diabaikan dan berkas diverifikasi ukuran + SHA-256 sebelum dipasang. */
     @JavascriptInterface
-    fun unduhDanPasang(urlApk: String) = activity.unduhDanPasang(urlApk)
+    fun unduhDanPasang() = activity.unduhDanPasang()
 
     /** Membuka setelan izin pemasangan aplikasi (untuk kasus izin belum diberikan). */
     @JavascriptInterface

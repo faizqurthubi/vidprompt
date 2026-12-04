@@ -2,6 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
+  <!-- CSP (temuan S-4): hanya sumber lokal aplikasi yang boleh dimuat.
+       - script/style/gambar/font dari aset aplikasi; gambar boleh data: (favicon & centang).
+       - style inline diizinkan (HTML hasil render memakai atribut style).
+       - connect-src 'none': halaman tidak boleh mengirim request apa pun; jaringan
+         (pembaruan & Asisten AI) hanya lewat sisi Android. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
   <meta name="description" content="VidPrompt: alat menyusun prompt video produk dengan bank universal character, produk, dan template yang bisa dipakai di semua project.">

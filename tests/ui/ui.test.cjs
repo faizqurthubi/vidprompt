@@ -73,9 +73,11 @@ const NL = String.fromCharCode(10);
   const charOf = (d, p) => d.library.characters.find(c => c.id === p.characterId);
   async function openSide(page, nav) {
     const link = `.side-link[data-nav="${nav}"]`;
-    const visible = await page.isVisible(link);
-    const inView = visible && (await page.locator(link).boundingBox()).x >= 0;
-    if (!inView) await page.click('[data-action="open-drawer"]');
+    // Keputusan deterministik berbasis kelas drawer (bukan geometri — saat animasi
+    // menutup, kotak elemen sempat berada di layar dan mengecoh deteksi geometris).
+    const perluDrawer = await page.evaluate(() =>
+      window.matchMedia('(max-width: 1023px)').matches && !document.body.classList.contains('drawer-open'));
+    if (perluDrawer) { await page.click('[data-action="open-drawer"]'); await sleep(320); }
     await page.click(link);
   }
   /* Navigasi v1.1.0: tab atas = generator|history; sidebar = bank|backup; bagian bank = products|characters|templates. */
@@ -167,7 +169,7 @@ const NL = String.fromCharCode(10);
     await step('A6 Character (di Bank): terkunci → konfirmasi → batal → buka → ubah → simpan & kunci (log)', async () => {
       await goNav(page, 'characters');
       ok('A6a label Terkunci & tombol Buka Kunci', (await page.textContent('#charEditor .card-head .pill')).includes('Terkunci') && await page.isVisible('[data-action="char-unlock"]'));
-      ok('A6a2 kartu bank: 2 character, "Dipakai project ini", terkunci', (await page.locator('.cards .item-card').count()) === 2 && /Dipakai project ini/.test(await page.textContent('.cards .item-card')) && /Terkunci/.test(await page.textContent('.cards .item-card')));
+      ok('A6a2 kartu bank: 2 character, chip relasi "Dipakai 1 project", terkunci', (await page.locator('.cards .item-card').count()) === 2 && /Dipakai 1 project/.test(await page.textContent('.cards .item-card')) && /Terkunci/.test(await page.textContent('.cards .item-card')));
       ok('A6b field tidak dapat diedit (read-only)', (await page.locator('[data-char]').count()) === 0);
       const logBefore = (await page.locator('.log li').count());
       await page.click('[data-action="char-unlock"]');
@@ -383,7 +385,11 @@ const NL = String.fromCharCode(10);
       ok('A14c file export valid: format, versi 2, jenis all, 2 project, bank lengkap', backup.format === 'vidprompt-backup' && backup.version === 2 && backup.kind === 'all' && backup.projects.length === 2 && backup.library.products.length === 3 && backup.library.characters.length === 2 && backup.library.templates.length === 7);
       ok('A14c2 project dalam backup tidak menyalin entitas (hanya rujukan)', backup.projects.every(pr => pr.products === undefined && pr.templates === undefined && (pr.characterId === null || typeof pr.characterId === 'string')));
       ok('A14d nama file .json', /[.]json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
-      const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="project"]')]);
+      if (!(await page.isVisible('#moreBtn'))) { await page.click('#backBtn'); await sleep(150); }
+      await page.click('[data-action="project-settings"]');
+      const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('.modal [data-action="backup-export"][data-kind="project"]')]);
+      await page.click('.modal [data-action="modal-close"]');
+      await openSide(page, 'backup'); await sleep(120);
       const bk1 = JSON.parse(fs.readFileSync(await dl2.path(), 'utf8'));
       ok('A14d2 export project hanya membawa entitas bank yang dirujuk (mandiri)', bk1.kind === 'project' && bk1.projects.length === 1 && bk1.library.characters.length === 2 && bk1.library.products.length === 1 && bk1.library.templates.length >= 1);
       // import sebagai salinan
@@ -497,7 +503,11 @@ const NL = String.fromCharCode(10);
     });
     await step('B4 Import project ke target (ganti) meminta konfirmasi tambahan', async () => {
       await goNav(page, 'backup');
-      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup-export"][data-kind="project"]')]);
+      if (!(await page.isVisible('#moreBtn'))) { await page.click('#backBtn'); await sleep(150); }
+      await page.click('[data-action="project-settings"]');
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.modal [data-action="backup-export"][data-kind="project"]')]);
+      await page.click('.modal [data-action="modal-close"]');
+      await openSide(page, 'backup'); await sleep(120);
       const p = await dl.path();
       const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-action="backup-import"][data-kind="project"]')]);
       await fc.setFiles(p);
@@ -634,6 +644,140 @@ const NL = String.fromCharCode(10);
       ok('D12c sub-tab Character: aria-pressed pindah, editor character (h2#charEditorHeading) ada', (await page.getAttribute('.bank-tabs [data-id="characters"]', 'aria-pressed')) === 'true' && (await page.locator('#charEditorHeading').count()) === 1);
     });
     ok('D11 tidak ada error JS di konsol (DESIGN.md)', errors.length === 0, errors.join(' || '));
+    await ctx.close();
+  }
+
+  /* ====================== E. Kontrak pembaruan (temuan S-2 / T-2) ================ */
+  console.log('\n== E. Kontrak unduh pembaruan (S-2) ==');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID' });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    await page.addInitScript(() => {
+      window.__mockNative = { unduhArgs: null, dipanggil: 0 };
+      window.VidPromptNative = {
+        getAppInfo: () => JSON.stringify({ packageName: 'id.vidprompt.app', versionName: '1.0.0', versionCode: 1, platform: 'android' }),
+        saveData: () => 'ok',
+        loadData: () => '',
+        kunciAi: () => JSON.stringify({ provider: 'gemini', model: '', apiKeyTersedia: false, apiKeyEkor: '' }),
+        simpanKunciAi: () => {},
+        hapusKunciAi: () => {},
+        cekPembaruan: function () {
+          setTimeout(function () {
+            window.__vpNative.onCekPembaruan(JSON.stringify({
+              versi: '9.9.9', catatan: 'uji kontrak',
+              url: 'https://github.com/faizqurthubi/vidprompt/releases/download/v9.9.9/VidPrompt-9.9.9-release.apk',
+              ukuran: 1234567,
+              checksum: 'SHA-256 cocok dengan SHA256SUMS.txt'
+            }), '');
+          }, 10);
+        },
+        unduhDanPasang: function () {
+          window.__mockNative.dipanggil++;
+          window.__mockNative.unduhArgs = Array.prototype.slice.call(arguments);
+        }
+      };
+    });
+    await page.goto(BASE + '/index.html', { waitUntil: 'load' });
+    await page.waitForSelector('#pageTitle');
+    await step('E1 Kontrak unduh pembaruan (S-2): URL tidak lagi dikirim dari JS', async () => {
+      await openSide(page, 'backup'); await sleep(120);
+      await page.click('[data-action="cek-pembaruan"]');
+      await page.waitForSelector('[data-action="unduh-pembaruan"]');
+      ok('E1a tombol Unduh dan pasang muncul TANPA atribut data-url', (await page.locator('[data-action="unduh-pembaruan"]').count()) === 1 && (await page.getAttribute('[data-action="unduh-pembaruan"]', 'data-url')) === null);
+      ok('E1b status verifikasi checksum ditampilkan', /SHA-256/.test(await page.textContent('#updateStatus')));
+      await page.click('[data-action="unduh-pembaruan"]');
+      await sleep(150);
+      const panggil = await page.evaluate(() => ({ n: window.__mockNative.dipanggil, args: window.__mockNative.unduhArgs }));
+      ok('E1c native.unduhDanPasang dipanggil tanpa argumen (sumber unduhan milik native)', panggil.n === 1 && Array.isArray(panggil.args) && panggil.args.length === 0, JSON.stringify(panggil));
+    });
+    ok('E2 tidak ada error JS di konsol (kontrak pembaruan)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
+  /* ====== F. Draf character per ID & terlindungi (temuan S-10 dan S-9) ========== */
+  console.log('\n== F. Draf character: melekat per character, tidak hilang diam-diam ==');
+  {
+    const { ctx, page } = await newPage({ width: 390, height: 844 });
+    await siapkanContoh(page);
+    await step('F1 Draf melekat per character (S-9): pindah character tanpa kehilangan', async () => {
+      await goNav(page, 'characters'); await sleep(100);
+      await page.click('[data-action="char-unlock"]');
+      await page.click('.modal [data-x="ok"]'); await sleep(120);
+      await page.fill('[data-char="name"]', 'Raka Belum Simpan');
+      await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
+      ok('F1a pindah character TANPA dialog dan tanpa kehilangan draf (S-9 Opsi A)', (await page.locator('.modal').count()) === 0);
+      ok('F1b penanda "Belum disimpan" tampil di kartu character yang sedang diedit', /Belum disimpan/.test(await page.textContent('.cards')));
+      await page.locator('.cards .item-card [data-action="character-select"]').first().click(); await sleep(150);
+      ok('F1c kembali ke character pertama: draf masih utuh (tidak dibuang diam-diam)', (await page.inputValue('[data-char="name"]')) === 'Raka Belum Simpan');
+      ok('F1d penanda S-11: "Sedang diedit" + project mengikuti versi terbaru setelah disimpan', /Sedang diedit/.test(await page.textContent('#charEditor')) && /mengikuti versi terbaru/.test(await page.textContent('#charEditor')));
+    });
+    await step('F2 Dua character bisa punya draf terbuka bersamaan; meninggalkan layar minta konfirmasi', async () => {
+      await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
+      await page.click('[data-action="char-unlock"]');
+      await page.click('.modal [data-x="ok"]'); await sleep(120);
+      await page.fill('[data-char="traits"]', 'Draf kedua');
+      ok('F2a character kedua punya editor & drafnya sendiri', (await page.inputValue('[data-char="traits"]')) === 'Draf kedua');
+      await page.click('.bank-tabs [data-id="products"]'); await sleep(150);
+      ok('F2b meninggalkan layar dengan draf belum disimpan → konfirmasi (S-10)', (await page.locator('.modal').count()) === 1 && /Buang perubahan character/.test(await page.textContent('.modal')));
+      await page.click('.modal [data-x="cancel"]'); await sleep(120);
+      ok('F2c batal: kedua draf tetap tersimpan (draf per ID)', /Belum disimpan/.test(await page.textContent('.cards')));
+      await page.click('[data-action="char-cancel"]'); await sleep(100);
+      await page.locator('.cards .item-card [data-action="character-select"]').first().click(); await sleep(120);
+      await page.click('[data-action="char-cancel"]'); await sleep(100);
+      ok('F2d tombol Batal membersihkan draf masing-masing character secara sadar', (await page.locator('.cards .pill.warn').count()) === 0 || !/Belum disimpan/.test(await page.textContent('.cards')));
+    });
+    ok('F3 tidak ada error JS di konsol (perlindungan draf)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
+  /* ====================== G. Urutan tombol Back sistem (temuan S-6 / T-6) ========== */
+  console.log('\n== G. Urutan tombol Back sistem (S-6) ==');
+  {
+    const { ctx, page } = await newPage({ width: 390, height: 844 });
+    await siapkanContoh(page);
+    await step('G1 Urutan Back: modal → drawer → Bank/Backup → Riwayat → Generator → keluar', async () => {
+      await page.click('[data-action="project-settings"]'); await page.waitForSelector('.modal');
+      ok('G1a Back menutup modal lebih dulu', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.locator('.modal').count()) === 0);
+      await page.click('[data-action="open-drawer"]'); await sleep(350);
+      ok('G1b Back menutup drawer', (await page.evaluate(() => window.VPApp.handleBack())) === true && !(await page.evaluate(() => document.body.classList.contains('drawer-open'))));
+      await openSide(page, 'bank'); await sleep(120);
+      ok('G1c dari Bank, Back kembali ke layar project terakhir', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.locator('.tabs [data-nav="generator"]').count()) === 1);
+      await openSide(page, 'backup'); await sleep(120);
+      ok('G1d dari Backup, Back kembali ke layar project terakhir', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.locator('.tabs [data-nav="generator"]').count()) === 1);
+      await goNav(page, 'history'); await sleep(100);
+      ok('G1e dari Riwayat, Back kembali ke Generator', (await page.evaluate(() => window.VPApp.handleBack())) === true && (await page.evaluate(() => document.querySelector('.tabs [data-nav="generator"]').classList.contains('active'))));
+      ok('G1f dari Generator, Back tidak dikonsumsi (Android menutup aplikasi)', (await page.evaluate(() => window.VPApp.handleBack())) === false);
+    });
+    ok('G2 tidak ada error JS di konsol (tombol Back)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
+  /* ======================== H. Content-Security-Policy (temuan S-4) ============== */
+  console.log('\n== H. Content-Security-Policy (S-4) ==');
+  {
+    const { ctx, page } = await newPage({ width: 390, height: 844 });
+    await siapkanContoh(page);
+    await step('H1 CSP aktif dan hanya mengizinkan sumber lokal', async () => {
+      const meta = await page.evaluate(() => {
+        const m = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+        return m ? m.getAttribute('content') : null;
+      });
+      ok('H1a meta CSP ada dan memuat default-src none + script-src self', !!meta && /default-src 'none'/.test(meta) && /script-src 'self'/.test(meta), meta);
+      ok('H1b font & gaya tetap termuat setelah CSP (cek font Sora terpakai)', await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "Sora"', 'Buat prompt'); }));
+    });
+    ok('H2 tidak ada error JS di konsol saat CSP aktif', errors.length === 0, errors.join(' || '));
+    await step('H3 request ke luar aplikasi dibuktikan diblokir CSP', async () => {
+      const diblokir = await page.evaluate(async () => {
+        try { await fetch('https://example.com/x'); return false; } catch (e) { return true; }
+      });
+      ok('H3a fetch ke host luar diblokir (connect-src none)', diblokir === true);
+    });
+    errors.length = 0;
     await ctx.close();
   }
 

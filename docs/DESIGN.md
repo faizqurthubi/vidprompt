@@ -3,7 +3,7 @@ name: vidprompt
 status: draf-usulan-v2 (sebagian diterapkan: putaran RD 3 Des 2026; mode gelap menyusul)
 dasar: revisi dari docs/DESIGN.md draft-v1, dengan prinsip hierarki tegas hasil analisis Tuckii
 keputusan_pemilik: 3 Desember 2026, palet dan font mengikuti Tuckii supaya senada. Maskot, stiker, foto, ilustrasi, teks, dan logo Tuckii tetap tidak boleh disalin.
-catatan_repo: salinan DESIGN.md pemilik di Drive (id 1kkvOl0Tg-Lq5Vy7DvT5g4LZEzIHKgs0a). Bila berbeda, Drive yang berlaku.
+catatan_repo: salinan DESIGN.md pemilik disimpan terpisah dari repositori
 lisensi_font: Sora dan Caveat keduanya SIL OFL 1.1, boleh dibundel dan dipakai komersial
 ---
 

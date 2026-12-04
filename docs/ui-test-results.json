@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-04T03:44:48.659Z",
-  "passed": 151,
+  "ranAt": "2026-12-04T07:35:41.649Z",
+  "passed": 175,
   "failed": 0,
   "results": [
     {
@@ -112,7 +112,7 @@
       "status": "PASS"
     },
     {
-      "name": "A6a2 kartu bank: 2 character, \"Dipakai project ini\", terkunci",
+      "name": "A6a2 kartu bank: 2 character, chip relasi \"Dipakai 1 project\", terkunci",
       "status": "PASS"
     },
     {
@@ -605,6 +605,102 @@
     },
     {
       "name": "D11 tidak ada error JS di konsol (DESIGN.md)",
+      "status": "PASS"
+    },
+    {
+      "name": "E1a tombol Unduh dan pasang muncul TANPA atribut data-url",
+      "status": "PASS"
+    },
+    {
+      "name": "E1b status verifikasi checksum ditampilkan",
+      "status": "PASS"
+    },
+    {
+      "name": "E1c native.unduhDanPasang dipanggil tanpa argumen (sumber unduhan milik native)",
+      "status": "PASS"
+    },
+    {
+      "name": "E2 tidak ada error JS di konsol (kontrak pembaruan)",
+      "status": "PASS"
+    },
+    {
+      "name": "F1a pindah character TANPA dialog dan tanpa kehilangan draf (S-9 Opsi A)",
+      "status": "PASS"
+    },
+    {
+      "name": "F1b penanda \"Belum disimpan\" tampil di kartu character yang sedang diedit",
+      "status": "PASS"
+    },
+    {
+      "name": "F1c kembali ke character pertama: draf masih utuh (tidak dibuang diam-diam)",
+      "status": "PASS"
+    },
+    {
+      "name": "F1d penanda S-11: \"Sedang diedit\" + project mengikuti versi terbaru setelah disimpan",
+      "status": "PASS"
+    },
+    {
+      "name": "F2a character kedua punya editor & drafnya sendiri",
+      "status": "PASS"
+    },
+    {
+      "name": "F2b meninggalkan layar dengan draf belum disimpan → konfirmasi (S-10)",
+      "status": "PASS"
+    },
+    {
+      "name": "F2c batal: kedua draf tetap tersimpan (draf per ID)",
+      "status": "PASS"
+    },
+    {
+      "name": "F2d tombol Batal membersihkan draf masing-masing character secara sadar",
+      "status": "PASS"
+    },
+    {
+      "name": "F3 tidak ada error JS di konsol (perlindungan draf)",
+      "status": "PASS"
+    },
+    {
+      "name": "G1a Back menutup modal lebih dulu",
+      "status": "PASS"
+    },
+    {
+      "name": "G1b Back menutup drawer",
+      "status": "PASS"
+    },
+    {
+      "name": "G1c dari Bank, Back kembali ke layar project terakhir",
+      "status": "PASS"
+    },
+    {
+      "name": "G1d dari Backup, Back kembali ke layar project terakhir",
+      "status": "PASS"
+    },
+    {
+      "name": "G1e dari Riwayat, Back kembali ke Generator",
+      "status": "PASS"
+    },
+    {
+      "name": "G1f dari Generator, Back tidak dikonsumsi (Android menutup aplikasi)",
+      "status": "PASS"
+    },
+    {
+      "name": "G2 tidak ada error JS di konsol (tombol Back)",
+      "status": "PASS"
+    },
+    {
+      "name": "H1a meta CSP ada dan memuat default-src none + script-src self",
+      "status": "PASS"
+    },
+    {
+      "name": "H1b font & gaya tetap termuat setelah CSP (cek font Sora terpakai)",
+      "status": "PASS"
+    },
+    {
+      "name": "H2 tidak ada error JS di konsol saat CSP aktif",
+      "status": "PASS"
+    },
+    {
+      "name": "H3a fetch ke host luar diblokir (connect-src none)",
       "status": "PASS"
     }
   ]
