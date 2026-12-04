@@ -313,6 +313,24 @@ Sumber: analisis terukur landing page Tuckii dan audit aplikasi (`analisis/LAPOR
 Perubahan yang menyentuh test: asersi yang memegang token/font lama (D2d, D4, D4b, D6, D8, A14a, A14a2, A17e) diperbarui ke nilai v2; interaksi `selectOption` diganti klik dropdown buatan. Inti verifikasi tetap sama, hanya nilai acuannya yang mengikuti keputusan desain baru.
 
 
+### 3f. Audit saran-vidprompt (S) — 4 Des 2026 · sumber: file "saran-vidprompt.md" di Drive pemilik
+
+Kritik atas hasil kerja AI pengerja (dibaca dari kode v1.2.6 oleh penulis saran). Aturan main: satu saran per giliran, rencana + diff dulu, persetujuan pemilik sebelum lanjut, tes setelah tiap perubahan, tanpa klaim "diuji di Android" bila belum dijalankan di perangkat. **✅ = selesai, ⏳ = menunggu persetujuan pemilik / belum dikerjakan.**
+
+Catatan kejujuran sumber: pengamatan penulis saran berbasis baca kode + tes inti + simulasi jsdom; belum ada render browser sungguhan, uji HP/emulator, maupun suite Playwright dari sisi penulis saran.
+
+- ✅ **S-1** (= T-1) Dokumen tidak cocok dengan manifest — README & TEST-REPORT masih mengklaim "tanpa izin INTERNET" dan "Gemini belum diimplementasikan". Kritik: dokumentasi tidak disinkronkan saat fitur pembaruan & Asisten AI masuk. **Selesai 4 Des 2026** (plus perapian bocoran operasional di dokumen publik: ID Drive dihapus, bagian deploy key/push dihapus).
+- ⏳ **S-2** (= T-2) Pembaruan APK tanpa verifikasi integritas — `unduhDanPasang` menerima URL apa pun dari JS dan memasang tanpa cek host/ukuran/SHA256. Kritik: kode pembaruan ceroboh; jembatan yang bisa dipanggil JS bisa mengarahkan unduhan ke APK lain (Android hanya menolak bila tanda tangan beda). Perbaikan: URL disimpan di sisi native, hanya https ke host GitHub resmi, cocokkan ukuran + SHA256 dengan aset SHA256SUMS.txt pada rilis, hapus file bila gagal.
+- ⏳ **S-3** (= T-3) Kunci API Asisten AI — disimpan sebagai teks biasa, `kunciAi()` mengembalikan kunci utuh ke JS, kunci Gemini dikirim lewat query string URL, nama model default belum diverifikasi. Kritik: kelola kredensial ceroboh di kode yang saya buat. Perbaikan: enkripsi Android Keystore (tanpa dependensi besar), JS hanya menerima provider/model/status terisi (mis. 4 karakter terakhir), kunci via header (cek dokumentasi resmi), model default divalidasi atau beri pesan jelas. Catatan: siapkan alur "isi ulang kunci" bila data aplikasi dibersihkan.
+- ⏳ **S-4** (= T-4) Tanpa Content-Security-Policy — index.html belum punya CSP (yang sudah baik: `esc()` konsisten, akses file/konten dimatikan, aset lewat WebViewAssetLoader). Perbaikan: meta CSP sumber lokal saja + uji semua layar (font, ikon, gaya).
+- ⏳ **S-5** (= T-5) Repo gemuk — dist/ berisi 13 APK (±24 MB) dan audit/ ±10 MB padahal updater sudah memakai GitHub Releases. Perbaikan: hentikan pelacakan dist/*.apk, tambah ke .gitignore, simpan SHA256SUMS.txt; penghapusan dari riwayat git hanya dengan izin pemilik.
+- ⏳ **S-6** (= T-6) Tombol Back sistem — Back hanya menutup modal/drawer; dari Bank/Backup/Riwayat langsung keluar aplikasi. Perbaikan: modal → drawer → layar global kembali ke layar project terakhir → Riwayat kembali ke Generator → keluar dari Generator. Perlu tes UI baru.
+- ⏳ **S-7** (= T-7) Layar awal (keputusan desain pemilik) — A buka project terakhir, B daftar project di layar awal, C tetap seperti sekarang. Dokumen saran condong B (sejalan S-8). Menunggu keputusan pemilik.
+- ⏳ **S-8** Struktur navigasi entitas setara (bagian 2 dokumen) — Bank/Backup terasa dinavigasi dari project aktif ("Dipakai project ini"). Usul: tab utama Project | Character | Produk | Template + ikon Pengaturan (backup semua, Asisten AI, pembaruan, izin), relasi antar-entitas sebagai chip ("N project"), pemasangan entitas ke project hanya di dalam project, Backup dipecah (per-project di menu project, semua di Pengaturan), layar awal = daftar project. Model data tidak berubah; yang berubah shell navigasi + teks + selektor tes.
+- ⏳ **S-9** Kunci per character (bagian 3–4 dokumen) — data kunci sudah per character, tetapi kontrol kunci/buka-kunci hanya satu di kartu editor dan state edit global (`ui.charEditing`/`ui.charDraft`/`ui.charId`). Usul Opsi A: daftar → detail per character dengan tombol kuncinya sendiri, draft disimpan per ID character, konfirmasi bila berpindah dengan draf belum disimpan.
+- ⏳ **S-10** Draf edit character hilang tanpa peringatan (bagian 4 dokumen; bug nyata) — pindah ke character lain (atau pindah tab Bank/halaman) saat draf belum disimpan membuang perubahan diam-diam. Minimal: konfirmasi "ada perubahan yang belum disimpan". Perlu tes UI baru.
+- ⏳ **S-11** Status "terkunci" saat diedit (bagian 4 dokumen; keputusan desain) — selama diedit, data character tetap `locked: true` sehingga project lain memakai versi tersimpan. Pemilik memutuskan: perilaku ini yang diinginkan, atau perlu penanda/perubahan.
+
 ## 4. Yang sudah baik dan harus dipertahankan (BAIK)
 
 | Kode | Butir | Status |
