@@ -180,9 +180,9 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .card-head .row-actions { margin: 0; }
 .step { margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--garis); font-size: var(--fs-body); color: var(--tinta); }
 .card > .step:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-.gen-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.gen-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 860px; margin: 0 auto; }
 @media (min-width: 1024px) {
-  .gen-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  /* .gen-grid tetap satu kolom: pipeline langkah */
   .result-card { position: sticky; top: 136px; max-height: calc(100dvh - 156px); overflow: auto; }
 }
 .placeholder { border: 2px solid var(--tinta); border-radius: var(--radius-control); padding: 16px; color: var(--redup); background: var(--kertas); box-shadow: var(--shadow-press); }
@@ -449,3 +449,30 @@ body.drawer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+/* Pipeline langkah (alur project): header tanpa lencana, kartu langkah, checklist karakter */
+.step-head { margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid var(--garis); font-size: var(--fs-body); color: var(--tinta); }
+.card > .step-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.step-card .card-head { align-items: center; }
+.step-card .card-head .step { margin: 0; padding-top: 0; border-top: 0; }
+.char-rows { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.char-row { position: relative; }
+.char-row .cselect { width: 100%; }
+/* X hapus menggantikan chevron di dalam kotak (keputusan pemilik 4 Des 2026) */
+.char-row .cselect-caret { display: none; }
+.char-row .cselect-trigger { padding-right: 52px; }
+.char-row-x { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; }
+.char-row-x:not(:disabled):hover { transform: translateY(-50%); box-shadow: none; }
+.char-row-x:not(:disabled):active { transform: translateY(calc(-50% + 2px)); box-shadow: none; }
+/* Baris "Tambah character": gaya tombol primary (kuning) seperti "Buat prompt".
+   Saat semua character sudah terpilih, tombol menjadi disabled kuning redup
+   (keputusan pemilik, 4 Des 2026). */
+.char-row-add .cselect-trigger { background: var(--kuning); border: 2px solid var(--tinta); color: var(--tinta); font-weight: 700; }
+.char-row-add .cselect-value { color: var(--tinta); }
+/* lebar daftar dropdown selalu sama dengan kotak pemicunya */
+.cselect-list { width: auto; }
+.cselect-teks { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-status:empty { display: none; }
+.ai-status .status { margin-top: 8px; }
+.step-result { margin-top: 8px; }
+.step-result .placeholder { margin-bottom: 0; }

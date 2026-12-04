@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jalur berbagi file untuk FileProvider: hanya folder pembaruan di cache aplikasi,
+     dipakai untuk menyalin APK pembaruan ke pemasang sistem. -->
+<paths>
+    <cache-path name="pembaruan" path="pembaruan/" />
+</paths>

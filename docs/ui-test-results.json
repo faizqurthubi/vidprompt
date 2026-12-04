@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-03T12:56:11.525Z",
-  "passed": 149,
+  "ranAt": "2026-12-04T03:44:48.659Z",
+  "passed": 151,
   "failed": 0,
   "results": [
     {
@@ -32,7 +32,7 @@
       "status": "PASS"
     },
     {
-      "name": "A1f data awal skema v2: bank universal, project hanya merujuk",
+      "name": "A1f data awal skema v2: bank universal, project berisi alur langkah multi karakter",
       "status": "PASS"
     },
     {
@@ -72,11 +72,11 @@
       "status": "PASS"
     },
     {
-      "name": "A4a tombol Buat Prompt aktif",
+      "name": "A4a tombol Buat Prompt tiap langkah aktif (data contoh lengkap)",
       "status": "PASS"
     },
     {
-      "name": "A4a2 tiga dropdown bank: character, produk, template",
+      "name": "A4a2 baris dropdown character multi + dropdown produk & template per langkah",
       "status": "PASS"
     },
     {
@@ -88,7 +88,7 @@
       "status": "PASS"
     },
     {
-      "name": "A4d metadata di luar blok: kode project, produk, template",
+      "name": "A4d metadata di luar blok: kode project, langkah, produk, template",
       "status": "PASS"
     },
     {
@@ -112,7 +112,7 @@
       "status": "PASS"
     },
     {
-      "name": "A6a2 kartu bank: 1 character, \"Dipakai project ini\", terkunci",
+      "name": "A6a2 kartu bank: 2 character, \"Dipakai project ini\", terkunci",
       "status": "PASS"
     },
     {
@@ -152,23 +152,23 @@
       "status": "PASS"
     },
     {
-      "name": "A6k nama character baru muncul di dropdown Generator",
+      "name": "A6k nama character baru muncul di baris character Generator",
       "status": "PASS"
     },
     {
-      "name": "A7a Buat Prompt dinonaktifkan tanpa storyboard",
+      "name": "A7a Buat Prompt dinonaktifkan tanpa adegan",
       "status": "PASS"
     },
     {
-      "name": "A7b status (tile) menunjukkan input kurang: Storyboard",
+      "name": "A7b status (tile) menunjukkan input kurang: Adegan",
       "status": "PASS"
     },
     {
-      "name": "A7c setelah storyboard diisi, tombol aktif",
+      "name": "A7c setelah adegan diisi, tombol aktif",
       "status": "PASS"
     },
     {
-      "name": "A7d prompt memuat storyboard pengguna & referensi foto \"tidak tersedia\"",
+      "name": "A7d prompt memuat adegan pengguna & referensi foto \"tidak tersedia\"",
       "status": "PASS"
     },
     {
@@ -216,7 +216,7 @@
       "status": "PASS"
     },
     {
-      "name": "A11a template tanpa instruksi tetap bisa dipakai",
+      "name": "A11a template tanpa instruksi tetap bisa dipakai (langkah 1)",
       "status": "PASS"
     },
     {
@@ -224,11 +224,15 @@
       "status": "PASS"
     },
     {
-      "name": "A11c template yang masih dipakai project tidak bisa dihapus: dialog penjelasan, jumlah tetap",
+      "name": "A11c template yang tidak dipakai langkah bisa dihapus",
       "status": "PASS"
     },
     {
-      "name": "A11d \"Pulihkan bawaan\" mengembalikan 5 template bawaan ke bank (total 6)",
+      "name": "A11c2 template yang masih dipakai langkah tidak bisa dihapus: dialog penjelasan, jumlah tetap",
+      "status": "PASS"
+    },
+    {
+      "name": "A11d \"Pulihkan bawaan\" mengembalikan template bawaan yang hilang (total 7 dengan template uji)",
       "status": "PASS"
     },
     {
@@ -252,7 +256,7 @@
       "status": "PASS"
     },
     {
-      "name": "A13b diarahkan ke Generator: dropdown bank tersedia, tombol nonaktif, status \"belum dipilih\"",
+      "name": "A13b diarahkan ke Generator: dropdown tambah character & produk tersedia, tombol nonaktif, status \"belum dipilih\"",
       "status": "PASS"
     },
     {
@@ -300,7 +304,11 @@
       "status": "PASS"
     },
     {
-      "name": "A14b status integrasi AI: belum diimplementasikan",
+      "name": "A14b kartu Asisten AI: kunci belum diisi, tombol simpan tersedia",
+      "status": "PASS"
+    },
+    {
+      "name": "A14b2 kartu Pembaruan: tombol Cek pembaruan tersedia",
       "status": "PASS"
     },
     {
@@ -348,7 +356,7 @@
       "status": "PASS"
     },
     {
-      "name": "A17b bank terisi (2 produk ditandai duplikat, 1 character, 5 template) & project merujuk",
+      "name": "A17b bank terisi (2 produk ditandai duplikat, 1 character, 6 template) & project merujuk + ber-alur langkah",
       "status": "PASS"
     },
     {
@@ -408,7 +416,7 @@
       "status": "PASS"
     },
     {
-      "name": "B3a grid dua kolom",
+      "name": "B3a pipeline langkah satu kolom (kartu berurutan)",
       "status": "PASS"
     },
     {
@@ -496,7 +504,7 @@
       "status": "PASS"
     },
     {
-      "name": "D2b #btnGenerate bukan primary lagi",
+      "name": "D2b tombol Buat Prompt bukan primary lagi",
       "status": "PASS"
     },
     {
@@ -552,7 +560,7 @@
       "status": "PASS"
     },
     {
-      "name": "D7a tiga tile (Character Bible, BAHAN produk, Input template) dengan ikon, label, dan status",
+      "name": "D7a empat tile (2 karakter, BAHAN produk, Input langkah) dengan ikon, label, dan status",
       "status": "PASS"
     },
     {

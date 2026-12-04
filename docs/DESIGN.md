@@ -15,6 +15,15 @@ Arah: alat kerja yang tenang tapi berkarakter, dengan rasa yang senada dengan Tu
 
 vidprompt: alat menyusun prompt video. Satu tugas utama per layar. Pengguna harus tahu apa yang dikerjakan dalam 3 detik.
 
+## Project dan alur langkah (keputusan pemilik, 4 Des 2026)
+
+- Satu project = satu rangkaian langkah kerja menuju satu video. Alur bawaan tiga langkah: **Ide cerita produk & karakter → Storyboard → Prompt video**. Jumlah dan nama langkah bebas diubah (tambah, ubah nama, naik-turun, hapus; minimal satu langkah).
+- Tiap langkah memuat: satu template dari bank, input tambahannya sendiri, kotak **Hasil dari AI lain** (opsional), tombol **Buat prompt**, dan kotak hasilnya. Hasil tiap langkah adalah teks prompt untuk ditempel ke AI eksternal; storyboard, gambar karakter, dan video dikerjakan di luar aplikasi.
+- Isi "Hasil dari AI lain" pada suatu langkah otomatis menjadi bahan langkah berikutnya (bagian HASIL LANGKAH SEBELUMNYA di prompt).
+- Produk maksimal satu per project. Character boleh lebih dari satu; semua yang terpilih wajib terkunci dan lengkap sebelum prompt dibuat. Prompt memuat tiap Character Bible sebagai blok terpisah bernomor bila lebih dari satu.
+- Lencana nomor langkah (warna bergilir) menandai urutan langkah, bukan bagian form.
+- Template adalah instruksi untuk AI eksternal. Deskripsi template tidak ditampilkan di layar Generator (keputusan pemilik: kegunaan template terbaca dari alur langkah).
+
 ## Warna (ikut Tuckii, nilai diukur dari CSS aslinya)
 
 | Nama | Nilai | Peran |
@@ -167,6 +176,8 @@ Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau 
 | Ghost | tanpa border dan bayangan, teks `tinta` bergaris bawah | aksi tersier, "Batal" |
 | Destructive | isi `stempel`, teks `putih`, bayangan `3px 3px 0 tinta` | hapus, selalu dengan konfirmasi |
 
+- Tombol **Tambah character** (baris tambah di Bahan project) memakai gaya primary kuning seperti **Buat prompt**, dan otomatis menjadi disabled kuning redup saat semua character sudah terpilih (keputusan pemilik, 4 Des 2026). Ini pengecualian yang disetujui pemilik dari aturan "maksimal satu primary per layar".
+- Tombol **Susun dengan AI** bersifat opsional dan selalu memakai gaya secondary, sejajar dengan **Buat prompt**. Tanpa kunci API atau tanpa internet, tombol ini menampilkan penjelasan singkat di bawahnya dan **Buat prompt** tetap berjalan offline. Hasil AI ditandai pil "Disusun AI" dan tetap wajib diperiksa pengguna.
 - Label kata kerja spesifik: "Buat prompt", "Salin prompt", "Simpan draf". Bukan "Submit", "OK".
 - Tinggi minimum 44px, area tap minimum 44x44px.
 - State wajib: hover (naik 2px), focus (outline 3px `tinta` dengan offset 3px; di area gelap pakai `di-atas-gelap`), active (turun 2px, bayangan hilang), disabled (opacity 0,5), loading (spinner, lebar tidak berubah).
@@ -182,7 +193,7 @@ Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau 
 ## Aturan teks
 
 - Kalimat biasa, bahasa Indonesia sehari-hari, langsung ke tindakan.
-- Anggaran kata per layar: Generator maksimal 140, Bank maksimal 130, Backup maksimal 120.
+- Anggaran kata per layar: Generator maksimal 140 per kartu langkah (belum termasuk isi prompt hasil generate), Bank maksimal 130, Backup maksimal 160 (termasuk kartu Pembaruan dan Asisten AI).
 - Tidak ada paragraf lebih dari 2 kalimat. Penjelasan cara kerja sistem pindahkan ke halaman bantuan.
 - Tidak ada baris meta berpemisah titik tengah. Pakai koma atau baris terpisah.
 - Tidak ada label berkurung penjelas asal seperti "Character (dari Character Bank)". Cukup "Character".
@@ -192,9 +203,10 @@ Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau 
 ## Ikon dan gerak
 
 - Ikon Lucide yang sudah ada, stroke 2px, 18px di tombol dan 20px mandiri.
+- Tombol "Susun dengan AI" sementara tanpa ikon: paket with-icons-brutal belum punya ikon berbentuk "sparkles/AI". Bila pemilik menyetujui ikon baru yang sesuai tema, tambahkan lebih dulu ke `icons.js` sebelum dipasang di tombol ini.
 - Tidak ada animasi masuk saat scroll. Gerak hanya untuk umpan balik tekan, buka-tutup panel, dan toast.
 - Yang tidak diambil dari Tuckii: maskot, stiker miring, ilustrasi, foto, teks, dan logo. Karakter aplikasi datang dari tipografi Sora yang tebal, kontras tinta-kertas-kuning, dan ketegasan garis.
-- Logo dan ikon launcher memakai bentuk logo milik pemilik (`logo_icon_vidprompt_baru.eps`), tetapi warnanya tunduk pada token: latar putih, karakter kuning, garis tinta. Aturan warna aset lama (limau/pink/rose) dicabut atas keputusan pemilik (3 Des 2026): semua warna ikon dan logo wajib memakai token. Ikon antarmuka dari paket with-icons-brutal juga dipetakan ke token (kuning paket ke `kuning`, pink ke `kuning`, hijau ke `putih`, biru ke biru `kat-5`, krem ke `kertas`, hitam ke `tinta`).
+- Logo dan ikon launcher memakai bentuk logo milik pemilik (`logo_icon_vidprompt_baru.eps`), tetapi warnanya tunduk pada token: latar putih, karakter kuning, garis tinta. Aturan warna aset lama (limau/pink/rose) dicabut atas keputusan pemilik (3 Des 2026), dan itu berlaku untuk logo serta favicon saja. Ikon antarmuka dari paket with-icons-brutal memakai warna paketnya apa adanya, jangan dipetakan ke token (koreksi pemilik atas RD-33, rilis v1.2.4). Pengecualian satu-satunya: ikon hapus (`trash`, `trash-2`) memakai `stempel` menggantikan kuning paket (RD-35).
 
 ## Label chip (status dan indikator)
 

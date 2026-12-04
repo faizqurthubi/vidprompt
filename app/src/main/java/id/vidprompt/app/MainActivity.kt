@@ -25,13 +25,17 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -41,8 +45,9 @@ import java.util.concurrent.TimeUnit
  *
  * Keamanan:
  *  - Hanya aset aplikasi yang boleh dimuat; request ke host lain diblokir.
- *  - Bridge JS (NativeBridge) hanya untuk halaman aplikasi ini; tidak ada izin INTERNET
- *    di manifest sehingga tidak ada data yang bisa keluar dari perangkat.
+ *  - Bridge JS (NativeBridge) hanya untuk halaman aplikasi ini.
+ *  - Izin INTERNET hanya dipakai kode pembaruan (cek rilis GitHub + unduh APK); WebView
+ *    tetap diblokir ke host lain dan tidak ada data pengguna yang dikirim.
  *  - Akses file & content:// dari WebView dinonaktifkan; impor/ekspor memakai
  *    Storage Access Framework (pemilih file Android).
  */
@@ -363,6 +368,193 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) { "file-import" }
     }
 
+    /* ------------------------------------------------------ bridge: pembaruan */
+    /** Mengecek rilis terbaru di GitHub; hasil dikirim ke window.__vpNative.onCekPembaruan. */
+    /* ------------------------------------------------------------- Asisten AI */
+    /* Setelan AI (provider, model, kunci API) disimpan di SharedPreferences pribadi,
+       terpisah dari data aplikasi supaya tidak ikut file backup. Panggilan jaringan
+       dilakukan di sini karena WebView terkunci ke aset aplikasi. */
+    private fun prefsAi() = getSharedPreferences("vp_ai", MODE_PRIVATE)
+
+    internal fun simpanKunciAi(json: String) {
+        prefsAi().edit().putString("setelan", json).apply()
+    }
+
+    internal fun kunciAi(): String = prefsAi().getString("setelan", "") ?: ""
+
+    internal fun aiSusun(payloadJson: String) {
+        Thread {
+            try {
+                val payload = JSONObject(payloadJson)
+                val provider = payload.optString("provider", "gemini")
+                val model = payload.optString("model")
+                val apiKey = payload.optString("apiKey")
+                val system = payload.optString("system")
+                val user = payload.optString("user")
+                if (apiKey.isBlank()) throw IllegalArgumentException("kunci API kosong")
+                val openai = provider == "openai"
+                val url: String
+                val body: JSONObject
+                if (openai) {
+                    url = "https://api.openai.com/v1/chat/completions"
+                    body = JSONObject()
+                        .put("model", if (model.isBlank()) "gpt-5.6-luna" else model)
+                        .put("messages", JSONArray()
+                            .put(JSONObject().put("role", "system").put("content", system))
+                            .put(JSONObject().put("role", "user").put("content", user)))
+                } else {
+                    val m = if (model.isBlank()) "gemini-3.8-flash" else model
+                    url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+                        java.net.URLEncoder.encode(m, "UTF-8") + ":generateContent?key=" +
+                        java.net.URLEncoder.encode(apiKey, "UTF-8")
+                    body = JSONObject()
+                        .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", user)))))
+                        .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+                }
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 20000
+                    readTimeout = 60000
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("User-Agent", "VidPrompt-Android")
+                    if (openai) setRequestProperty("Authorization", "Bearer $apiKey")
+                    doOutput = true
+                }
+                conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = conn.responseCode
+                val raw = (if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream))
+                    .bufferedReader(Charsets.UTF_8).use { it.readText() }
+                conn.disconnect()
+                if (code !in 200..299) {
+                    val msg = try { JSONObject(raw).optJSONObject("error")?.optString("message") ?: "HTTP $code" } catch (e: Exception) { "HTTP $code" }
+                    throw IllegalStateException(msg)
+                }
+                val hasil = parseAiText(JSONObject(raw), openai)
+                if (hasil.isBlank()) throw IllegalStateException("respons AI kosong")
+                runJs("window.__vpNative&&window.__vpNative.onAiSusun(${JSONObject.quote(hasil)},'')")
+            } catch (e: Exception) {
+                runJs("window.__vpNative&&window.__vpNative.onAiSusun('',${JSONObject.quote(e.message ?: "gagal menghubungi API")})")
+            }
+        }.start()
+    }
+
+    private fun parseAiText(json: JSONObject, openai: Boolean): String {
+        return try {
+            if (openai) {
+                json.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
+            } else {
+                val parts = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+                val sb = StringBuilder()
+                for (i in 0 until parts.length()) sb.append(parts.getJSONObject(i).optString("text"))
+                sb.toString()
+            }
+        } catch (e: Exception) { "" }
+    }
+
+    internal fun cekPembaruan() {
+        Thread {
+            try {
+                val conn = (URL("https://api.github.com/repos/$REPO_RILIS/releases/latest").openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 20000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "VidPrompt-Android")
+                }
+                val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                conn.disconnect()
+                val json = JSONObject(body)
+                var urlApk = ""
+                var ukuran = 0L
+                val assets = json.optJSONArray("assets")
+                if (assets != null) for (i in 0 until assets.length()) {
+                    val a = assets.getJSONObject(i)
+                    if (a.optString("name").endsWith("-release.apk")) {
+                        urlApk = a.optString("browser_download_url")
+                        ukuran = a.optLong("size")
+                        break
+                    }
+                }
+                val payload = JSONObject()
+                    .put("versi", json.optString("tag_name").removePrefix("v"))
+                    .put("catatan", json.optString("body"))
+                    .put("url", urlApk)
+                    .put("ukuran", ukuran)
+                    .toString()
+                runJs("window.__vpNative&&window.__vpNative.onCekPembaruan(${JSONObject.quote(payload)},'')")
+            } catch (e: Exception) {
+                Log.w("VidPrompt", "cekPembaruan gagal", e)
+                runJs("window.__vpNative&&window.__vpNative.onCekPembaruan('',${JSONObject.quote(e.message ?: "tidak bisa menghubungi server rilis")})")
+            }
+        }.start()
+    }
+
+    /** Mengunduh APK pembaruan ke cache lalu membuka pemasang sistem. */
+    internal fun unduhDanPasang(urlApk: String) {
+        Thread {
+            try {
+                val dir = File(cacheDir, "pembaruan").apply { mkdirs() }
+                val target = File(dir, "vidprompt-update.apk")
+                val conn = (URL(urlApk).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 20000
+                    readTimeout = 60000
+                    setRequestProperty("User-Agent", "VidPrompt-Android")
+                }
+                val total = conn.contentLengthLong
+                conn.inputStream.use { input ->
+                    FileOutputStream(target).use { out ->
+                        val buf = ByteArray(65536)
+                        var done = 0L
+                        var terakhir = -1
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            if (total > 0) {
+                                val pct = (done * 100 / total).toInt()
+                                if (pct >= terakhir + 10) { terakhir = pct; runJs("window.__vpNative&&window.__vpNative.onUnduhPembaruan('progres',$pct)") }
+                            }
+                        }
+                    }
+                }
+                conn.disconnect()
+                pasangApk(target)
+            } catch (e: Exception) {
+                Log.w("VidPrompt", "unduhDanPasang gagal", e)
+                runJs("window.__vpNative&&window.__vpNative.onUnduhPembaruan('gagal',${JSONObject.quote(e.message ?: "gagal mengunduh pembaruan")})")
+            }
+        }.start()
+    }
+
+    private fun pasangApk(file: File) {
+        runOnUiThread {
+            try {
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(intent)
+                runJs("window.__vpNative&&window.__vpNative.onUnduhPembaruan('memasang','')")
+            } catch (e: Exception) {
+                Log.w("VidPrompt", "pasangApk gagal", e)
+                runJs("window.__vpNative&&window.__vpNative.onUnduhPembaruan('izin',${JSONObject.quote(e.message ?: "izin pemasangan diperlukan")})")
+            }
+        }
+    }
+
+    /** Membuka setelan Android untuk mengizinkan pemasangan aplikasi dari sumber ini. */
+    internal fun bukaSetelanIzin() {
+        runOnUiThread {
+            try {
+                val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {
+                runJs("window.__vpNative&&window.__vpNative.onUnduhPembaruan('gagal',${JSONObject.quote("Tidak bisa membuka setelan izin")})")
+            }
+        }
+    }
+
     /* --------------------------------------------------------- bridge: misc */
     internal fun appInfo(): String {
         return JSONObject()
@@ -386,5 +578,6 @@ class MainActivity : ComponentActivity() {
         private const val START_URL = "https://$ASSET_HOST/assets/www/index.html"
         private const val DATA_FILE = "vidprompt-data.json"
         private const val MAX_IMPORT_BYTES = 30L * 1024 * 1024
+        private const val REPO_RILIS = "faizqurthubi/vidprompt"
     }
 }
