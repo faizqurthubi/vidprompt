@@ -464,10 +464,11 @@ body.drawer-open { overflow: hidden; }
 .char-row-x { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; }
 .char-row-x:not(:disabled):hover { transform: translateY(-50%); box-shadow: none; }
 .char-row-x:not(:disabled):active { transform: translateY(calc(-50% + 2px)); box-shadow: none; }
-/* Baris "Tambah character": tenang sesuai tier default DESIGN.md (1px garis, tanpa bayangan) */
-.char-row-add .cselect-trigger { border: 1px solid var(--garis); box-shadow: none; }
-.char-row-add .cselect-trigger:hover, .char-row-add .cselect-trigger:active { transform: none; box-shadow: none; }
-.char-row-add .cselect-value { color: var(--redup); }
+/* Baris "Tambah character": gaya tombol primary (kuning) seperti "Buat prompt".
+   Saat semua character sudah terpilih, tombol menjadi disabled kuning redup
+   (keputusan pemilik, 4 Des 2026). */
+.char-row-add .cselect-trigger { background: var(--kuning); border: 2px solid var(--tinta); color: var(--tinta); font-weight: 700; }
+.char-row-add .cselect-value { color: var(--tinta); }
 /* lebar daftar dropdown selalu sama dengan kotak pemicunya */
 .cselect-list { width: auto; }
 .cselect-teks { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

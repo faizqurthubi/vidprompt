@@ -176,6 +176,7 @@ Sidebar memakai panel terang `putih` dengan tepi 2px `tinta`. Item project atau 
 | Ghost | tanpa border dan bayangan, teks `tinta` bergaris bawah | aksi tersier, "Batal" |
 | Destructive | isi `stempel`, teks `putih`, bayangan `3px 3px 0 tinta` | hapus, selalu dengan konfirmasi |
 
+- Tombol **Tambah character** (baris tambah di Bahan project) memakai gaya primary kuning seperti **Buat prompt**, dan otomatis menjadi disabled kuning redup saat semua character sudah terpilih (keputusan pemilik, 4 Des 2026). Ini pengecualian yang disetujui pemilik dari aturan "maksimal satu primary per layar".
 - Tombol **Susun dengan AI** bersifat opsional dan selalu memakai gaya secondary, sejajar dengan **Buat prompt**. Tanpa kunci API atau tanpa internet, tombol ini menampilkan penjelasan singkat di bawahnya dan **Buat prompt** tetap berjalan offline. Hasil AI ditandai pil "Disusun AI" dan tetap wajib diperiksa pengguna.
 - Label kata kerja spesifik: "Buat prompt", "Salin prompt", "Simpan draf". Bukan "Submit", "OK".
 - Tinggi minimum 44px, area tap minimum 44x44px.
