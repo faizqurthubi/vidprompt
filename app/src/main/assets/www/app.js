@@ -18,6 +18,7 @@
   var pendingImportCb = null;
   var migrationReport = null; // ringkasan migrasi v1 -> v2; ditampilkan sekali setelah aplikasi dibuka
   var ui = { page: 'mulai', bankTab: 'products', charId: null, drawer: false, result: null, results: {}, aiBusy: null, charEditing: false, charDraft: null, modals: [], pageScroll: {} };
+  var charBaruUntukProject = false; // character baru dibuat dari dropdown Generator -> langsung dipakai project aktif
 
   /* ------------------------------------------------------------ helpers */
   function esc(s) {
@@ -534,19 +535,36 @@
       '<div class="row-actions"><button class="btn" data-action="copy-content" data-step="' + esc(stepId) + '">' + icon('copy') + 'Salin isi saja</button></div>' +
       '<p class="muted small"><b>Salin prompt</b> berisi metadata plus blok prompt. <b>Salin isi saja</b> hanya isi promptnya.</p>';
   }
+  function charRowHtml(p, cid, i) {
+    var others = p.characterIds.filter(function (x, j) { return j !== i; });
+    var opts = data.library.characters.filter(function (c) { return others.indexOf(c.id) === -1; })
+      .map(function (c) { return { value: c.id, label: charName(c) }; });
+    opts.push({ value: '__baru__', label: '+ Character baru\u2026' });
+    var c = VP.getCharacter(data, cid);
+    return '<div class="char-row">' +
+      cselectHtml('data-char-row="' + i + '"', opts, cid, c ? charName(c) : 'Pilih character\u2026', false) +
+      '<button class="btn small icon-only ghost" data-action="char-row-remove" data-id="' + i + '" aria-label="Lepas character ' + esc(c ? charName(c) : '') + '" title="Lepas dari project">' + icon('close') + '</button>' +
+      '</div>';
+  }
+  function charRowAddHtml(p) {
+    var dipakai = p.characterIds.slice();
+    var sisa = data.library.characters.filter(function (c) { return dipakai.indexOf(c.id) === -1; });
+    var opts = [{ value: '', label: sisa.length ? 'Tambah character\u2026' : 'Semua character sudah dipilih' }]
+      .concat(sisa.map(function (c) { return { value: c.id, label: charName(c) }; }))
+      .concat([{ value: '__baru__', label: '+ Character baru\u2026' }]);
+    return '<div class="char-row char-row-add">' + cselectHtml('data-char-add', opts, '', opts[0].label, false) + '</div>';
+  }
   function pageGenerator(p) {
     var product = VP.getActiveProduct(data, p);
     var html = '<div class="gen-grid">';
     /* Bahan project: dipakai semua langkah. Produk satu, character boleh lebih dari satu. */
     html += '<section class="card"><h2 class="step-head">Bahan project</h2>';
-    html += '<div class="field"><span>Character (boleh lebih dari satu)</span><ul class="char-check-list">';
-    if (!data.library.characters.length) html += '<li class="muted small">Belum ada character di bank.</li>';
-    data.library.characters.forEach(function (c) {
-      var on = p.characterIds.indexOf(c.id) !== -1;
-      html += '<li><label class="check"><input type="checkbox" data-char-toggle="' + esc(c.id) + '"' + (on ? ' checked' : '') + '> ' + esc(charName(c)) + '</label></li>';
-    });
-    html += '</ul></div>';
-    html += '<div class="row-actions"><button class="btn small" data-action="character-new">' + icon('plus') + 'Tambah character</button><button class="btn small ghost" data-nav="bank" data-bank-tab="characters">Kelola Character Bank</button></div>';
+    html += '<div class="field"><span>Character (boleh lebih dari satu)</span><div class="char-rows">';
+    p.characterIds.forEach(function (cid, i) { html += charRowHtml(p, cid, i); });
+    html += charRowAddHtml(p);
+    if (!data.library.characters.length) html += '<p class="muted small">Belum ada character di bank.</p>';
+    html += '</div></div>';
+    html += '<div class="row-actions"><button class="btn small ghost" data-nav="bank" data-bank-tab="characters">Kelola Character Bank</button></div>';
     var prodOpts = data.library.products.length
       ? [{ value: '', label: product ? '\u2013 pilih produk \u2013' : 'Belum ada produk yang dipilih' }].concat(data.library.products.map(function (pr) { return { value: pr.id, label: pr.name }; }))
       : [{ value: '', label: 'Belum ada produk' }];
@@ -849,9 +867,13 @@
     ui.charEditing = false; ui.charDraft = null;
     var p = activeProject();
     var autoSelected = false;
-    if (!p.characterIds.length) { p.characterIds = [c.id]; p.characterId = c.id; touch(p); autoSelected = true; }
+    if (charBaruUntukProject) {
+      if (p.characterIds.indexOf(c.id) === -1) { p.characterIds.push(c.id); p.characterId = p.characterIds[0] || null; }
+      touch(p); autoSelected = true;
+      charBaruUntukProject = false;
+    } else if (!p.characterIds.length) { p.characterIds = [c.id]; p.characterId = c.id; touch(p); autoSelected = true; }
     persist(); render();
-    if (autoSelected) toast('Character tersimpan dan dikunci. Karena project “' + p.name + '” belum memilih character, character ini dipilih otomatis (bisa diganti di Generator).');
+    if (autoSelected) toast('Character tersimpan dan dikunci, lalu langsung dipakai di project “' + p.name + '”.');
     else if (res.logAdded) toast(res.changed.length ? 'Character tersimpan, dicatat di log, dan dikunci lagi.' : 'Character dikunci dan dicatat di log.');
     else toast('Tidak ada perubahan field. Character tetap terkunci (tanpa catatan baru).');
   }
@@ -1625,7 +1647,15 @@
     'ai-key-save': function (id, btn) { aiKeySave(btn.closest('.modal-layer') || document); },
     'ai-key-clear': function () { aiKeyClear(); },
     'bank-tab': function (id) { ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render(); },
-    'character-new': function () { openNewCharacter(); },
+    'character-new': function () { charBaruUntukProject = false; openNewCharacter(); },
+    'char-row-remove': function (id) {
+      var p = activeProject();
+      var i = parseInt(id, 10);
+      if (i < 0 || i >= p.characterIds.length) return;
+      p.characterIds.splice(i, 1);
+      p.characterId = p.characterIds[0] || null;
+      touch(p); persist(); render();
+    },
     'cn-create': function (id, btn) { createCharacterFromModal(btn.closest('.modal-layer')); },
     'character-select': function (id) { characterSelect(id); },
     'character-use': function (id) { characterUse(id); },
@@ -1715,15 +1745,26 @@
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.matches('[data-char-toggle]')) {
+    if (t.matches('[data-char-row]')) {
       var p = activeProject();
-      var cid = t.getAttribute('data-char-toggle');
-      if (!VP.getCharacter(data, cid)) return;
-      var i = p.characterIds.indexOf(cid);
-      if (t.checked && i === -1) p.characterIds.push(cid);
-      if (!t.checked && i !== -1) p.characterIds.splice(i, 1);
+      var v = t.value;
+      if (v === '__baru__') { charBaruUntukProject = true; openNewCharacter(); return; }
+      if (!v || !VP.getCharacter(data, v)) return;
+      var i = parseInt(t.getAttribute('data-char-row'), 10);
+      if (i < 0 || i >= p.characterIds.length) return;
+      p.characterIds[i] = v;
       p.characterId = p.characterIds[0] || null;
       touch(p); persist(); render();
+    } else if (t.matches('[data-char-add]')) {
+      var p4 = activeProject();
+      var v4 = t.value;
+      if (v4 === '__baru__') { charBaruUntukProject = true; openNewCharacter(); return; }
+      if (!v4 || !VP.getCharacter(data, v4)) return;
+      if (p4.characterIds.indexOf(v4) === -1) {
+        p4.characterIds.push(v4);
+        p4.characterId = p4.characterIds[0] || null;
+        touch(p4); persist(); render();
+      }
     } else if (t.matches('[data-gen-product]')) {
       if (!t.value) return;
       var p1 = activeProject();

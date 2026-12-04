@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-04T01:54:58.657Z",
+  "ranAt": "2026-12-04T03:01:04.096Z",
   "passed": 151,
   "failed": 0,
   "results": [
@@ -76,7 +76,7 @@
       "status": "PASS"
     },
     {
-      "name": "A4a2 checklist character multi + dropdown produk & template per langkah",
+      "name": "A4a2 baris dropdown character multi + dropdown produk & template per langkah",
       "status": "PASS"
     },
     {
@@ -152,7 +152,7 @@
       "status": "PASS"
     },
     {
-      "name": "A6k nama character baru muncul di daftar character Generator",
+      "name": "A6k nama character baru muncul di baris character Generator",
       "status": "PASS"
     },
     {
@@ -256,7 +256,7 @@
       "status": "PASS"
     },
     {
-      "name": "A13b diarahkan ke Generator: daftar character & dropdown produk tersedia, tombol nonaktif, status \"belum dipilih\"",
+      "name": "A13b diarahkan ke Generator: dropdown tambah character & produk tersedia, tombol nonaktif, status \"belum dipilih\"",
       "status": "PASS"
     },
     {

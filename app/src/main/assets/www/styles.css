@@ -455,8 +455,11 @@ body.drawer-open { overflow: hidden; }
 .card > .step-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .step-card .card-head { align-items: center; }
 .step-card .card-head .step { margin: 0; padding-top: 0; border-top: 0; }
-.char-check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; grid-template-columns: minmax(0, 1fr); }
-.char-check-list .check { padding: 2px 0; }
+.char-rows { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.char-row { display: flex; gap: 8px; align-items: center; }
+.char-row .cselect { flex: 1 1 auto; min-width: 0; }
+.char-row .icon-only { flex: 0 0 auto; }
+.char-row-add .cselect-trigger { border-style: dashed; }
 .ai-status:empty { display: none; }
 .ai-status .status { margin-top: 8px; }
 .step-result { margin-top: 8px; }

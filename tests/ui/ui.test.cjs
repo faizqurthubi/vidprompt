@@ -141,7 +141,7 @@ const NL = String.fromCharCode(10);
     await step('A4 Generator: Buat Prompt dari data contoh (langkah Storyboard, Template A)', async () => {
       await goNav(page, 'generator');
       ok('A4a tombol Buat Prompt tiap langkah aktif (data contoh lengkap)', (await page.locator('[data-action="generate"]:not([disabled])').count()) === 3);
-      ok('A4a2 checklist character multi + dropdown produk & template per langkah', (await page.locator('[data-char-toggle]').count()) === 2 && (await page.locator('[data-char-toggle]:checked').count()) === 2 && (await page.locator('[data-gen-product]').count()) === 1 && (await page.locator('[data-gen-template]').count()) === 3);
+      ok('A4a2 baris dropdown character multi + dropdown produk & template per langkah', (await page.locator('[data-char-row]').count()) === 2 && (await page.locator('[data-char-add]').count()) === 1 && (await page.locator('[data-gen-product]').count()) === 1 && (await page.locator('[data-gen-template]').count()) === 3);
       await genBtn(page, 1).click();
       await page.waitForSelector('[data-step-card] pre.prompt');
       const pre = await page.textContent('[data-step-card] pre.prompt');
@@ -205,7 +205,7 @@ const NL = String.fromCharCode(10);
       await page.click('[data-action="char-cancel"]');
       // ubah character terlihat di Generator (daftar character memakai nama baru)
       await goNav(page, 'generator'); await sleep(80);
-      ok('A6k nama character baru muncul di daftar character Generator', /Raka Contoh [(]contoh[)]/.test(await page.textContent('.char-check-list')));
+      ok('A6k nama character baru muncul di baris character Generator', /Raka Contoh [(]contoh[)]/.test(await page.textContent('.char-rows')));
     });
     await step('A7 Template C (Video Bagian 1) memblokir tanpa adegan, lalu lolos setelah diisi', async () => {
       await goNav(page, 'generator');
@@ -325,10 +325,10 @@ const NL = String.fromCharCode(10);
       const act = d.projects.find(p => p.id === d.activeProjectId);
       const sampleP = d.projects.find(p => p.name === 'Contoh Video Produk');
       ok('A13a project baru aktif: belum memilih character/produk, template pertama bank dipilih', d.projects.length === 2 && act.name === 'Project Uji Kedua' && act.characterId === null && act.activeProductId === null && d.library.templates.some(t => t.id === act.activeTemplateId));
-      ok('A13b diarahkan ke Generator: daftar character & dropdown produk tersedia, tombol nonaktif, status "belum dipilih"', (await page.locator('[data-char-toggle]').count()) === 2 && (await page.locator('[data-char-toggle]:checked').count()) === 0 && !(await genBtn(page, 0).isEnabled()) && /Belum ada character yang dipilih/.test(await statusBox(page, 0).textContent()) && /Belum ada produk yang dipilih/.test(await statusBox(page, 0).textContent()));
+      ok('A13b diarahkan ke Generator: dropdown tambah character & produk tersedia, tombol nonaktif, status "belum dipilih"', (await page.locator('[data-char-row]').count()) === 0 && (await page.locator('[data-char-add]').count()) === 1 && !(await genBtn(page, 0).isEnabled()) && /Belum ada character yang dipilih/.test(await statusBox(page, 0).textContent()) && /Belum ada produk yang dipilih/.test(await statusBox(page, 0).textContent()));
       ok('A13c data project lama tidak tercampur (project baru tanpa pilihan; bank 3 produk tetap)', act.activeProductId === null && d.library.products.some(x => x.id === sampleP.activeProductId) && d.library.products.length === 3);
-      // pilih character (centang) & produk dari bank (tanpa mengisi ulang)
-      await page.locator('[data-char-toggle]').first().check();
+      // pilih character (dropdown tambah) & produk dari bank (tanpa mengisi ulang)
+      await pilihDropdown(page, 'data-char-add', 'Raka Contoh (contoh)');
       await sleep(80);
       await pilihDropdown(page, 'data-gen-product', 'Celana Jogger Baho');
       await sleep(100);
