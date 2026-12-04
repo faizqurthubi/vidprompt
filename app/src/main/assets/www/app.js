@@ -381,6 +381,10 @@
     if (page === 'character') { ui.bankTab = 'characters'; var ap = activeProject(); ui.charId = ap && ap.characterIds ? ap.characterIds[0] : null; page = 'bank'; }
     else if (page === 'products') { ui.bankTab = 'products'; page = 'bank'; }
     else if (page === 'templates') { ui.bankTab = 'templates'; page = 'bank'; }
+    if (ui.page !== page && drafCharacterKotor()) {
+      konfirmasiBuangDraf(function () { navigate(page); });
+      return;
+    }
     if (ui.page !== page) { ui.charEditing = false; ui.charDraft = null; }
     ui.page = page;
     if (page === 'generator' || page === 'history' || page === 'mulai') ui.lastProjectPage = page;
@@ -804,6 +808,26 @@
     html += '</section>';
     return html;
   }
+  /* S-10: perubahan character yang belum disimpan tidak boleh hilang diam-diam. */
+  function drafCharacterKotor() {
+    if (!ui.charEditing || !ui.charDraft) return false;
+    var c = selectedCharacter();
+    if (!c) return false;
+    return VP.CHAR_FIELDS.some(function (f) { return (ui.charDraft[f.key] || '') !== (c.fields[f.key] || ''); });
+  }
+  function konfirmasiBuangDraf(lanjut) {
+    if (!drafCharacterKotor()) { lanjut(); return; }
+    confirmDialog({
+      title: 'Buang perubahan character?',
+      message: 'Perubahan pada character yang sedang diedit belum disimpan. Tinggalkan dan buang perubahan?',
+      detail: 'Pilih “Tetap di sini” untuk kembali mengedit; “Buang perubahan” bila memang ingin meninggalkannya.',
+      confirmLabel: 'Buang perubahan', cancelLabel: 'Tetap di sini', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      ui.charEditing = false; ui.charDraft = null;
+      lanjut();
+    });
+  }
   function selectedCharacter() { return VP.getCharacter(data, ui.charId) || VP.getCharacters(data, activeProject())[0] || data.library.characters[0] || null; }
   function openNewCharacter() {
     openModal({
@@ -826,6 +850,10 @@
   }
   function characterSelect(id) {
     if (!VP.getCharacter(data, id)) return;
+    if (id !== ui.charId && drafCharacterKotor()) {
+      konfirmasiBuangDraf(function () { characterSelect(id); });
+      return;
+    }
     ui.charId = id; ui.charEditing = false; ui.charDraft = null;
     render();
     focusEl($('#charEditorHeading'));
@@ -1633,6 +1661,10 @@
   }
   function switchProject(id) {
     if (!VP.getProject(data, id)) return;
+    if (drafCharacterKotor()) {
+      konfirmasiBuangDraf(function () { switchProject(id); });
+      return;
+    }
     data.activeProjectId = id;
     ui.result = null; ui.charEditing = false; ui.charDraft = null; ui.charId = null; ui.page = 'generator';
     ui.drawer = false; syncDrawer();
@@ -1668,7 +1700,13 @@
     'ai-susun': function (id) { aiSusun(id); },
     'ai-key-save': function (id, btn) { aiKeySave(btn.closest('.modal-layer') || document); },
     'ai-key-clear': function () { aiKeyClear(); },
-    'bank-tab': function (id) { ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render(); },
+    'bank-tab': function (id) {
+      if (id !== ui.bankTab && drafCharacterKotor()) {
+        konfirmasiBuangDraf(function () { ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render(); });
+        return;
+      }
+      ui.bankTab = id; ui.charEditing = false; ui.charDraft = null; render();
+    },
     'character-new': function () { charBaruUntukProject = false; openNewCharacter(); },
     'char-row-remove': function (id) {
       var p = activeProject();

@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-04T06:36:22.291Z",
-  "passed": 155,
+  "ranAt": "2026-12-04T06:39:35.217Z",
+  "passed": 161,
   "failed": 0,
   "results": [
     {
@@ -621,6 +621,30 @@
     },
     {
       "name": "E2 tidak ada error JS di konsol (kontrak pembaruan)",
+      "status": "PASS"
+    },
+    {
+      "name": "F1a konfirmasi \"Buang perubahan character?\" muncul saat pindah",
+      "status": "PASS"
+    },
+    {
+      "name": "F1b pilih \"Tetap di sini\": draf tetap tersimpan di editor",
+      "status": "PASS"
+    },
+    {
+      "name": "F1c setelah konfirmasi \"Buang perubahan\": pindah character dan draf dibuang secara sadar",
+      "status": "PASS"
+    },
+    {
+      "name": "F2a konfirmasi muncul sebelum pindah tab (tidak hilang diam-diam)",
+      "status": "PASS"
+    },
+    {
+      "name": "F2b batal: tetap di tab Character dengan draf utuh",
+      "status": "PASS"
+    },
+    {
+      "name": "F3 tidak ada error JS di konsol (perlindungan draf)",
       "status": "PASS"
     }
   ]

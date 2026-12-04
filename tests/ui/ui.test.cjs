@@ -687,6 +687,39 @@ const NL = String.fromCharCode(10);
     await ctx.close();
   }
 
+  /* ==================== F. Draf character terlindungi (temuan S-10) ================ */
+  console.log('\n== F. Draf character tidak hilang diam-diam (S-10) ==');
+  {
+    const { ctx, page } = await newPage({ width: 390, height: 844 });
+    await siapkanContoh(page);
+    await step('F1 Pindah character dengan draf belum disimpan → konfirmasi, bukan dibuang diam-diam', async () => {
+      await goNav(page, 'characters'); await sleep(100);
+      await page.click('[data-action="char-unlock"]');
+      await page.click('.modal [data-x="ok"]'); await sleep(120);
+      await page.fill('[data-char="name"]', 'Raka Belum Simpan');
+      await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
+      ok('F1a konfirmasi "Buang perubahan character?" muncul saat pindah', (await page.locator('.modal').count()) === 1 && /Buang perubahan character/.test(await page.textContent('.modal')));
+      await page.click('.modal [data-x="cancel"]'); await sleep(120);
+      ok('F1b pilih "Tetap di sini": draf tetap tersimpan di editor', (await page.inputValue('[data-char="name"]')) === 'Raka Belum Simpan');
+      await page.locator('.cards .item-card [data-action="character-select"]').last().click(); await sleep(150);
+      await page.click('.modal [data-x="ok"]'); await sleep(150);
+      ok('F1c setelah konfirmasi "Buang perubahan": pindah character dan draf dibuang secara sadar', (await page.locator('[data-char]').count()) === 0, 'input editor: ' + (await page.locator('[data-char]').count()));
+    });
+    await step('F2 Ganti tab Bank dengan draf belum disimpan juga dikonfirmasi', async () => {
+      await page.click('[data-action="char-unlock"]');
+      await page.click('.modal [data-x="ok"]'); await sleep(120);
+      await page.fill('[data-char="traits"]', 'Diubah tanpa simpan');
+      await page.click('.bank-tabs [data-id="products"]'); await sleep(150);
+      ok('F2a konfirmasi muncul sebelum pindah tab (tidak hilang diam-diam)', (await page.locator('.modal').count()) === 1 && /Buang perubahan character/.test(await page.textContent('.modal')));
+      await page.click('.modal [data-x="cancel"]'); await sleep(120);
+      ok('F2b batal: tetap di tab Character dengan draf utuh', (await page.inputValue('[data-char="traits"]')) === 'Diubah tanpa simpan');
+      await page.click('[data-action="char-cancel"]'); await sleep(100);
+    });
+    ok('F3 tidak ada error JS di konsol (perlindungan draf)', errors.length === 0, errors.join(' || '));
+    errors.length = 0;
+    await ctx.close();
+  }
+
   await browser.close();
   server.close();
   console.log(`\
