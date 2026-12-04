@@ -4,7 +4,7 @@
 
 VidPrompt **bukan** alat posting otomatis dan **bukan** pembuat video. Hasil akhirnya adalah **satu prompt lengkap siap salin** (metadata di luar blok, isi prompt di dalam fenced block) yang ditempel pengguna ke layanan AI pilihan mereka.
 
-> Seluruh fungsi utama berjalan **offline**. APK **tidak meminta izin INTERNET** — tidak ada data atau foto yang keluar dari perangkat.
+> Seluruh fungsi utama berjalan **offline**. Izin **INTERNET** hanya dipakai untuk (1) memeriksa dan mengunduh **pembaruan** dari halaman rilis GitHub dan (2) **Asisten AI** bila Anda mengaktifkannya dengan kunci API milik sendiri. Izin **REQUEST_INSTALL_PACKAGES** hanya untuk memasang pembaruan. Tidak ada data atau foto pengguna yang dikirim ke layanan mana pun di luar kedua fungsi itu.
 
 ---
 
@@ -27,7 +27,7 @@ VidPrompt **bukan** alat posting otomatis dan **bukan** pembuat video. Hasil akh
 | Backup | Export/Import JSON satu project (mandiri: hanya entitas bank yang dirujuk) & semua project (seluruh bank); format berversi (`vidprompt-backup` **v2**; impor **v1** tetap didukung dan dipindahkan ke bank) dan divalidasi; ringkasan sebelum impor; pilihan **salinan baru** atau **ganti data yang dituju**; konfirmasi tambahan untuk mengganti semua; file rusak ditolak tanpa menghapus data lama; foto referensi ikut (base64) | ✅ |
 | Penyimpanan | File lokal di storage pribadi aplikasi (tulis atomik + `fsync`); pesan jelas bila gagal simpan; data rusak disalin ke `vidprompt-corrupt-*.json` sebelum mulai ulang | ✅ |
 | Data contoh | Project “Contoh Video Produk” · Celana Jogger Baho · Fashion pria, dengan detail visual, talent, lingkungan, gaya, dan contoh adegan Video 1 & 2 yang bisa diedit; ditandai **“DATA CONTOH — periksa dan sesuaikan sebelum digunakan”**; field tak dikenal ditandai “Belum diketahui” | ✅ |
-| AI / online | Integrasi Gemini **belum diimplementasikan** (ditampilkan sebagai rencana pengembangan; tidak ada tombol palsu); struktur data terpisah dari UI sehingga mudah ditambahkan | ⚠ rencana |
+| AI / online | **Asisten AI (opsional)**: tombol **Susun dengan AI** merapikan prompt lewat Gemini/OpenAI memakai **kunci API milik pengguna** (disimpan di perangkat, tidak ikut backup); tanpa kunci atau internet, **Buat prompt** tetap berjalan offline. **Pembaruan dalam aplikasi**: cek/unduh rilis GitHub, pasang lewat pemasang sistem | ✅ |
 | Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif **logo pemilik** (vektor dari EPS, bentuk asli), versionCode 6 / versionName 1.1.1, APK release ditandatangani, ikon perintah with-icons-brutal | ✅ |
 
 ---
@@ -39,7 +39,7 @@ vidprompt/
 ├── app/
 │   ├── build.gradle.kts              # applicationId id.vidprompt.app, minSdk 26, target/compile 34
 │   └── src/main/
-│       ├── AndroidManifest.xml       # TANPA izin INTERNET; allowBackup=false
+│       ├── AndroidManifest.xml       # izin INTERNET (pembaruan & Asisten AI) + REQUEST_INSTALL_PACKAGES (pasang pembaruan); allowBackup=false
 │       ├── java/id/vidprompt/app/
 │       │   ├── MainActivity.kt       # WebView + WebViewAssetLoader (origin https://appassets.androidplatform.net)
 │       │   └── NativeBridge.kt       # Bridge JS↔Kotlin: simpan/load data, clipboard, SAF ekspor/impor, info, flag Back
@@ -100,7 +100,12 @@ Struktur ini tidak bergantung pada UI; integrasi model AI (mis. Gemini) dapat di
 
 ## 3. Keamanan & privasi
 
-- **Tanpa izin INTERNET** di manifest → WebView tidak dapat mengirim data ke mana pun; request ke host aset lain diblokir di `shouldInterceptRequest`.
+- Izin **INTERNET** hanya dipakai di sisi Kotlin untuk (1) memeriksa dan mengunduh pembaruan dari halaman rilis GitHub dan (2) Asisten AI bila diaktifkan dengan kunci API milik pengguna. WebView tetap terkunci: request ke host selain aset aplikasi diblokir di `shouldInterceptRequest`, jadi halaman aplikasi tidak bisa mengirim data sendiri.
+
+| Izin di manifest | Untuk apa | Kapan dipakai |
+|---|---|---|
+| `android.permission.INTERNET` | Memeriksa dan mengunduh APK pembaruan dari halaman rilis GitHub; memanggil API Gemini/OpenAI pada Asisten AI | Hanya saat menekan "Cek pembaruan"/memasang pembaruan, atau saat menekan "Susun dengan AI" dengan kunci API yang Anda isi |
+| `android.permission.REQUEST_INSTALL_PACKAGES` | Memasang APK pembaruan lewat pemasang sistem Android | Hanya saat memasang pembaruan dari dalam aplikasi |
 - Bridge JS hanya dipasang pada WebView aplikasi; halaman dimuat dari origin aset aplikasi (`https://appassets.androidplatform.net`), bukan dari file/content/URL luar.
 - Semua data pengguna dirender lewat `esc()`; data impor dinormalisasi (`normalizeProject`) dan foto hanya diterima bila `dataUrl` berupa gambar (`png/jpeg/webp`) di bawah batas ukuran.
 - Tidak ada API key, token, atau kunci penandatanganan di repositori (lihat `.gitignore`). Kunci rilis disimpan di luar repo.
@@ -171,7 +176,7 @@ node tests/ui/a11y.test.cjs       # regresi aksesibilitas/mobile (fokus keyboard
 
 Hasil terakhir dan daftar ceklis dengan bukti: **[docs/TEST-REPORT.md](docs/TEST-REPORT.md)**.
 
-Ringkas (v1.1.1, 2026-12-03; suite sama dengan v1.1.0 + verifikasi logo): **28/28** uji logika inti lolos; **146/146** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800, migrasi data v1 tiruan; termasuk aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **60/60** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK **v1.1.1** (`dist/VidPrompt-1.1.1-release.apk`, versionCode 6) diverifikasi dengan `apksigner verify` (skema v2 OK, sertifikat sama dengan v1.0.0–v1.1.0) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 6, versionName 1.1.1, label VidPrompt, tanpa izin INTERNET); logo/ikon baru diverifikasi bentuknya (IoU 99,57 % EPS vs SVG, `audit/icons/logo-2026-12-03/`); rincian di `docs/RELEASE-NOTES-v1.1.1.md`.
+Ringkas (v1.1.1, 2026-12-03; suite sama dengan v1.1.0 + verifikasi logo): **28/28** uji logika inti lolos; **146/146** asersi UI lolos (HP 360×740, tablet 820×1180, desktop 1280×800, migrasi data v1 tiruan; termasuk aturan `docs/DESIGN.md`: maks satu tombol primary per layar, tanpa tombol berbentuk pil, font bundel termuat, token `:root` = DESIGN.md, tanpa emoji, lebar konten/baris, tile status, satu blok `night`, error di bawah input); **60/60** asersi aksesibilitas/mobile (`tests/ui/a11y.test.cjs`); tanpa error konsol; tanpa scroll horizontal di semua halaman. Verifikasi desain (kontras token, font, ekstraksi ElevateOS): `audit/scripts/{design-contrast,fonts-verify,elevateos-extract}.cjs` → `audit/raw/`, ringkasan di `audit/anti-slop/audit-002-design-2026-12-02.md`. APK **v1.1.1** (`dist/VidPrompt-1.1.1-release.apk`, versionCode 6) diverifikasi dengan `apksigner verify` (skema v2 OK, sertifikat sama dengan v1.0.0–v1.1.0) dan `aapt2 dump badging` (package `id.vidprompt.app`, versionCode 6, versionName 1.1.1, label VidPrompt; manifest v1.1.1 saat itu belum meminta izin jaringan apa pun); logo/ikon baru diverifikasi bentuknya (IoU 99,57 % EPS vs SVG, `audit/icons/logo-2026-12-03/`); rincian di `docs/RELEASE-NOTES-v1.1.1.md`.
 
 **Belum diuji**: aplikasi **belum dijalankan di HP/emulator Android sungguhan** (lingkungan build tidak menyediakan perangkat/emulator). Yang diuji hanyalah logika inti (Node), antarmuka (Chromium headless), dan artefak APK (signature, badging, alignment). Lihat daftar lengkap di `docs/TEST-REPORT.md`.
 
