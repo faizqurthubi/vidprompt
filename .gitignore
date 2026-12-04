@@ -1,3 +1,8 @@
+# APK rilis tidak lagi di-commit (S-5): APK distribusi disimpan di GitHub Releases,
+# SHA256SUMS.txt tetap di repo. Riwayat lama masih menyimpan APK lama — penghapusan
+# riwayat hanya dengan izin pemilik.
+dist/*.apk
+
 # Gradle / build
 .gradle/
 build/
