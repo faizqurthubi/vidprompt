@@ -21,8 +21,8 @@ android {
         applicationId = "id.vidprompt.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 11
-        versionName = "1.2.4"
+        versionCode = 13
+        versionName = "1.2.6"
         vectorDrawables { useSupportLibrary = true }
     }
 
