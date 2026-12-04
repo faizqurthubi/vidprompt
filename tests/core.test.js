@@ -395,6 +395,32 @@ test('C5c. Variabel template & sanitasi tetap bekerja', () => {
   assert.equal(VP.slug('Story Board! (v2)'), 'story_board_v2');
 });
 
+test('C5f. Input opsional kosong tidak membocorkan variabel {{input.*}} (audit UX 2026-12-05)', () => {
+  const d = freshData();
+  const p = VP.getActiveProject(d);
+  // Semua input langkah pertama (template F: arah & catatan, keduanya opsional) dikosongkan total.
+  p.steps[0].inputs = {};
+  const r = VP.buildPrompt(d, p, p.steps[0]);
+  assert.ok(r, 'prompt tetap dibuat');
+  assert.ok(!r.content.includes('{{'), 'tidak ada variabel mentah tersisa: ' + r.content.split(NL).filter(l => l.includes('{{')).join(' | '));
+  const tugas = r.content.split('## HASIL LANGKAH SEBELUMNYA')[0];
+  assert.ok(!tugas.includes('Arah cerita:'), 'baris label input kosong dibuang dari instruksi template');
+  assert.ok(!tugas.includes('Catatan tambahan:'), 'baris label input kosong dibuang dari instruksi template');
+  // Input terdaftar yang diisi tetap tersubstitusi normal.
+  p.steps[0].inputs = { arah: 'Keseharian di dapur' };
+  const r2 = VP.buildPrompt(d, p, p.steps[0]);
+  assert.ok(r2.content.includes('Arah cerita: Keseharian di dapur'), 'input terisi tetap masuk');
+  assert.ok(!r2.content.includes('{{'), 'input lain yang kosong juga tidak bocor');
+  // Template E: campuran wajib terisi + opsional kosong -> opsional hilang, wajib tetap ada.
+  const st = p.steps[2];
+  const tE = tplByKey(d.library, 'E');
+  st.templateId = tE.id;
+  st.inputs = { durasi: '15 detik', gayaVideo: 'vertikal 9:16' };
+  const r3 = VP.buildPrompt(d, p, st);
+  assert.ok(!r3.content.includes('{{'), 'template E: tidak ada variabel mentah');
+  assert.ok(r3.content.includes('Durasi: 15 detik'), 'input wajib tetap masuk');
+});
+
 test('C5d. Template langkah hilang dari bank → NO_TEMPLATE; buildPrompt mengembalikan null', () => {
   const d = freshData();
   const p = VP.getActiveProject(d);

@@ -8,8 +8,8 @@
  * ==========================================================================*/
 
 /* ---------------------------------------------------------- font bundel */
-/* Plus Jakarta Sans (UI) & JetBrains Mono (prompt/kode) – SIL OFL 1.1, lisensi di fonts/.
- * Keduanya font variabel (wght 200–800 dan 400–800), subset latin, ± 59 KB total. */
+/* Sora (UI), Caveat (aksen), & JetBrains Mono (prompt/kode) – SIL OFL 1.1, lisensi di fonts/.
+ * Ketiganya font variabel, subset latin. (Diperbarui audit UX 2026-12-05; sebelumnya tertulis Plus Jakarta Sans.) */
 @font-face {
   font-family: 'Sora'; font-style: normal; font-weight: 400 800; font-display: swap;
   src: url(fonts/Sora-var-latin.woff2) format('woff2');
@@ -117,6 +117,7 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .project-title h1 { margin: 0; font-size: var(--fs-body); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .project-title span { font-size: var(--fs-caption); color: var(--redup); letter-spacing: .04em; }
 .banner { background: var(--putih); color: var(--peringatan); font-weight: 700; font-size: 14px; text-align: center; padding: 8px 12px; border-bottom: 1px solid var(--peringatan); display: flex; gap: 8px; align-items: center; justify-content: center; }
+@media (max-width: 639px) { .banner { font-size: 13px; padding: 6px 10px; } .banner span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 10px 6px; } /* v1.1.0: Generator · Riwayat */
 .tabs button {
   min-height: 44px; border: 2px solid var(--tinta); background: var(--putih); border-radius: var(--radius-control);
@@ -124,13 +125,18 @@ body.drawer-open .sidebar { transform: translateX(0); }
   box-shadow: var(--shadow-press);
   transition: transform .15s ease, box-shadow .15s ease, background-color .15s, color .15s;
 }
-/* tab aktif: teks tinta + indikator kuning 3 px di tepi bawah (tab tetap kelompok tenang) */
-.tabs button.active { background: var(--kuning); border-color: var(--tinta); color: var(--tinta); box-shadow: var(--shadow-press); }
+/* tab aktif (audit UX 2026-12-05, keputusan pemilik): tinta penuh, teks putih, bayangan kuning.
+   Navigasi = tinta, aksi utama = kuning; tidak ada lagi dua kuning berbayang dalam satu layar. */
+.tabs button.active { background: var(--tinta); border-color: var(--tinta); color: var(--putih); box-shadow: var(--shadow-press-kuning); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .tabs button:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
 }
 .tabs button:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
 .tabs button:not(:disabled):active { background: var(--kertas); }
+.tabs button.active:not(:disabled):active { background: var(--tinta); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tabs button.active:not(:disabled):hover { box-shadow: 6px 6px 0 var(--kuning); }
+}
 .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .tabs button .icon { width: 18px; height: 18px; flex-basis: 18px; }
 @media (max-width: 639px) { .tabs button .icon { display: none; } } /* tab mobile: teks saja agar muat 360 px */
@@ -153,7 +159,7 @@ body.drawer-open .sidebar { transform: translateX(0); }
 }
 .proj-item:hover { background: var(--kertas); }
 /* item aktif = kartu putih bertepi tinta dengan bayangan tekan (bahasa tombol) */
-.proj-item.active { background: var(--putih); color: var(--tinta); border-color: var(--tinta); box-shadow: var(--shadow-press); }
+.proj-item.active { background: var(--pastel-kuning); color: var(--tinta); border-color: var(--tinta); border-left: 6px solid var(--kuning); box-shadow: var(--shadow-press); }
 .proj-item.active .proj-meta { color: var(--redup); }
 .proj-name { font-weight: 500; overflow-wrap: anywhere; }
 .proj-meta { font-size: var(--fs-caption); color: var(--redup); }
@@ -163,7 +169,8 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .side-link.active { background: var(--putih); color: var(--tinta); border-color: var(--tinta); box-shadow: var(--shadow-press); }
 .side-link { display: inline-flex; align-items: center; gap: 8px; }
 .side-link .icon { width: 18px; height: 18px; flex-basis: 18px; }
-.save-row { display: flex; align-items: center; gap: 8px; font-size: var(--fs-caption); color: var(--redup); padding: 0 4px; }
+.save-row { display: flex; align-items: center; gap: 8px; font-size: var(--fs-caption); color: var(--redup); padding: 0 4px; min-width: 0; }
+.save-status { min-width: 0; overflow-wrap: anywhere; } /* audit UX 2026-12-05: teks status simpan tidak lagi terpotong tepi sidebar */
 .save-status.bad { color: var(--tinta); font-weight: 700; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--garis); flex: 0 0 10px; } /* dekoratif; status selalu ada dalam teks di sampingnya */
 .dot.on { background: var(--sukses-teks); }
@@ -173,7 +180,7 @@ body.drawer-open .sidebar { transform: translateX(0); }
 .card { background: var(--putih); border: 1px solid var(--garis); border-radius: var(--radius-card); padding: 16px; box-shadow: var(--shadow-rest); min-width: 0; }
 .card h2 { margin: 0 0 12px; font-size: var(--fs-lead); }
 .card h3 { margin: 0 0 8px; font-size: var(--fs-lead); }
-.card p { max-width: 34em; } /* maks 70 karakter (DESIGN.md): rata-rata 0,48 em/karakter pada Plus Jakarta Sans 16 px (terukur Playwright) -> 34em = 544 px ~ 71 karakter. 70ch tidak dipakai: glyph "0" 0,75 em -> 840 px = 109 karakter. */
+.card p { max-width: 34em; } /* maks 70 karakter (DESIGN.md): rata-rata 0,48 em/karakter pada Sora 16 px (terukur Playwright) -> 34em = 544 px ~ 71 karakter. 70ch tidak dipakai: glyph "0" 0,75 em -> 840 px = 109 karakter. */
 @media (min-width: 640px) { .card h2 { font-size: var(--fs-h2); } }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .card-head h2 { margin: 0; }
@@ -294,6 +301,12 @@ input[type=file] { max-width: 100%; font-size: 14px; min-height: 44px; padding: 
 }
 .btn:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
 .btn.primary { background: var(--kuning); border-color: var(--tinta); color: var(--tinta); }
+/* "Susun dengan AI" (audit UX 2026-12-05): pastel kuning #FFF1C2 (--pastel-kuning), border tinta, TANPA bayangan keras.
+   Jelas di bawah primary kuning penuh, dan bukan putih. */
+.btn.ai { background: var(--pastel-kuning); border-color: var(--tinta); color: var(--tinta); box-shadow: none; }
+.btn.ai:not(:disabled):hover { box-shadow: none; transform: none; }
+.gen-actions { background: var(--putih); }
+.gen-actions .btn { flex: 1 1 200px; }
 .btn.solid { background: var(--tinta); border-color: var(--tinta); color: var(--putih); box-shadow: var(--shadow-press-kuning); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .btn.solid:not(:disabled):hover { box-shadow: 6px 6px 0 var(--kuning); }
@@ -302,6 +315,9 @@ input[type=file] { max-width: 100%; font-size: 14px; min-height: 44px; padding: 
 .btn.ghost { border: 0; background: transparent; box-shadow: none; color: var(--tinta); text-decoration: underline; text-decoration-color: var(--kuning); text-decoration-thickness: 3px; text-underline-offset: 3px; }
 .btn.ghost:not(:disabled):hover, .btn.ghost:not(:disabled):active { background: var(--kertas); box-shadow: none; transform: none; }
 .btn.ghost.danger { color: var(--stempel); }
+/* Aksi hapus ikon-saja (audit UX 2026-12-05): jangan ikon telanjang — beri bingkai 44x44
+   setara tombol edit di sebelahnya: border stempel, latar putih, bayangan tekan. */
+.btn.icon-only.danger.ghost { border: 2px solid var(--stempel); background: var(--putih); box-shadow: var(--shadow-press); text-decoration: none; }
 .btn.small { min-height: 44px; padding: 0 12px; font-size: 14px; }
 .btn.big { width: 100%; min-height: 48px; font-size: var(--fs-body); font-weight: 700; } /* tombol tile utama */
 /* Ikon Lucide 18 px di tombol; tombol ikon-saja (ICON-02) 44x44 dengan nama aksesibel lewat aria-label */
@@ -385,7 +401,7 @@ body.modal-open { overflow: hidden; }
 body.drawer-open { overflow: hidden; }
 
 /* --------------------------------------------------------------- toasts (kartu terangkat, bukan blok night kedua) */
-.toast-root { position: fixed; left: 0; right: 0; bottom: calc(16px + var(--keyboard-inset, 0px)); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 80; pointer-events: none; padding: 0 12px; }
+.toast-root { position: fixed; left: 0; right: 0; top: calc(12px + var(--vv-top, 0px)); /* audit UX 2026-12-05: toast di atas, tidak menutupi CTA sticky di bawah */ display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 80; pointer-events: none; padding: 0 12px; }
 .toast { background: var(--putih); color: var(--tinta); padding: 12px 16px; border: 1px solid var(--garis); border-left: 4px solid var(--redup); border-radius: var(--radius-control); max-width: 560px; width: 100%; box-shadow: var(--shadow-hover); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; opacity: 1; transition: opacity .2s; display: flex; gap: 10px; align-items: flex-start; }
 .toast .icon { margin-top: 1px; }
 .toast.ok { border-left-color: var(--sukses-teks); } .toast.ok .icon { color: var(--sukses-teks); }
@@ -468,6 +484,8 @@ body.drawer-open { overflow: hidden; }
    Saat semua character sudah terpilih, tombol menjadi disabled kuning redup
    (keputusan pemilik, 4 Des 2026). */
 .char-row-add .cselect-trigger { background: var(--kuning); border: 2px solid var(--tinta); color: var(--tinta); font-weight: 700; }
+.char-row-add .cselect-trigger:disabled { background: var(--kertas); border: 2px dashed var(--redup); color: var(--redup); opacity: 1; }
+.char-add-note { margin: 4px 2px 0; }
 .char-row-add .cselect-value { color: var(--tinta); }
 /* lebar daftar dropdown selalu sama dengan kotak pemicunya */
 .cselect-list { width: auto; }
@@ -476,3 +494,8 @@ body.drawer-open { overflow: hidden; }
 .ai-status .status { margin-top: 8px; }
 .step-result { margin-top: 8px; }
 .step-result .placeholder { margin-bottom: 0; }
+
+/* Tombol Pengaturan project berlabel teks (audit UX 2026-12-05) */
+@media (max-width: 639px) { .more-label { display: none; } }
+.char-row .cselect-value { overflow-wrap: anywhere; white-space: normal; } /* nama character tidak terpotong di mobile */
+.prompt { overflow-wrap: anywhere; }

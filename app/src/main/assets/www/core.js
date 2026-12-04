@@ -889,8 +889,21 @@
     var k = norm(key).replace(/[^a-z]/g, '');
     return map[k] || map[key] || key;
   }
-  function fillVariables(text, ctx) {
-    return str(text).replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, function (m, path) {
+  function fillVariables(text, ctx, template) {
+    /* Perbaikan audit UX 2026-12-05 (P0-1): variabel {{input.*}} yang TERDAFTAR
+       di extraInputs template tetapi kosong/tidak diisi tidak boleh bocor ke
+       hasil. Baris berbentuk "Label: {{input.x}}" dibuang seluruhnya; variabel
+       terdaftar yang muncul di tengah kalimat diganti string kosong.
+       Variabel yang TIDAK terdaftar (salah ketik penulis template) tetap
+       dibiarkan apa adanya agar penulis template menyadarinya (uji C5c). */
+    var declared = {};
+    ((template && template.extraInputs) || []).forEach(function (i) { declared[i.id] = true; });
+    function isDeclaredInput(path) {
+      var parts = path.split('.');
+      var head = parts[0].toLowerCase();
+      return (head === 'input' || head === 'masukan') && !!declared[parts[1]];
+    }
+    function resolve(path) {
       var parts = path.split('.');
       var head = parts[0].toLowerCase();
       var rest = parts.slice(1).join('.');
@@ -901,9 +914,21 @@
       else if (head === 'project' || head === 'projek') {
         if (rest === 'nama' || rest === 'name') val = ctx.projectName; else if (rest === 'kode' || rest === 'code') val = ctx.projectCode;
       }
-      if (val === undefined) return m;
-      return trim(val) || '(belum diisi)';
+      return val;
+    }
+    var varRe = /\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g;
+    var lines = str(text).split('\n').filter(function (line) {
+      var single = /^\s*-?\s*[^:\n{}]{1,80}:\s*\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}\s*$/.exec(line) ||
+        /^\s*\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}\s*$/.exec(line);
+      if (single && isDeclaredInput(single[1]) && !trim(resolve(single[1]))) return false; // baris label saja + input kosong -> buang baris
+      return true;
     });
+    return lines.join('\n').replace(varRe, function (m, path) {
+      var val = resolve(path);
+      if (val === undefined) return isDeclaredInput(path) ? '' : m;
+      if (!trim(val) && isDeclaredInput(path)) return '';
+      return trim(val) || '(belum diisi)';
+    }).replace(/\n{3,}/g, '\n\n');
   }
   function buildPrompt(data, project, step) {
     step = step || (project && project.steps && project.steps[0]) || null;
@@ -918,7 +943,7 @@
     out.push('KAMU adalah asisten penyusun konten video produk untuk kreator Shopee. Kerjakan tugas di bawah HANYA berdasarkan data yang diberikan.');
     out.push('');
     out.push('## TUGAS: ' + step.nama + ' \u2013 ' + template.name);
-    out.push(fillVariables(template.instructions, ctx));
+    out.push(fillVariables(template.instructions, ctx, template));
     out.push('');
     /* Hasil AI eksternal dari langkah sebelumnya menjadi bahan kerja langkah berikutnya. */
     var cur = project.steps.indexOf(step);

@@ -28,7 +28,7 @@ VidPrompt **bukan** alat posting otomatis dan **bukan** pembuat video. Hasil akh
 | Penyimpanan | File lokal di storage pribadi aplikasi (tulis atomik + `fsync`); pesan jelas bila gagal simpan; data rusak disalin ke `vidprompt-corrupt-*.json` sebelum mulai ulang | ✅ |
 | Data contoh | Project “Contoh Video Produk” · Celana Jogger Baho · Fashion pria, dengan detail visual, talent, lingkungan, gaya, dan contoh adegan Video 1 & 2 yang bisa diedit; ditandai **“DATA CONTOH — periksa dan sesuaikan sebelum digunakan”**; field tak dikenal ditandai “Belum diketahui” | ✅ |
 | AI / online | **Asisten AI (opsional)**: tombol **Susun dengan AI** merapikan prompt lewat Gemini/OpenAI memakai **kunci API milik pengguna** (disimpan di perangkat, tidak ikut backup); tanpa kunci atau internet, **Buat prompt** tetap berjalan offline. **Pembaruan dalam aplikasi**: cek/unduh rilis GitHub, pasang lewat pemasang sistem | ✅ |
-| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif **logo pemilik** (vektor dari EPS, bentuk asli), versionCode 6 / versionName 1.1.1, APK release ditandatangani, ikon perintah with-icons-brutal | ✅ |
+| Android | Kotlin, package ID baru `id.vidprompt.app`, ikon launcher adaptif **logo pemilik** (vektor dari EPS, bentuk asli), versionCode 15 / versionName 1.2.8, APK release ditandatangani, ikon perintah with-icons-brutal | ✅ |
 
 ---
 
@@ -46,7 +46,7 @@ vidprompt/
 │       ├── assets/www/
 │       │   ├── index.html            # kerangka UI (Bahasa Indonesia)
 │       │   ├── styles.css            # mobile-first; token docs/DESIGN.md di :root (warna, font, radius, elevasi); tanpa overflow horizontal
-│       │   ├── fonts/                # font bundel woff2 variabel (Plus Jakarta Sans, JetBrains Mono; OFL 1.1) + lisensi
+│       │   ├── fonts/                # font bundel woff2 variabel (Sora, Caveat, JetBrains Mono; OFL 1.1) + lisensi
 │       │   ├── core.js               # LOGIKA MURNI (tanpa DOM): skema v2 (library bank + projects), migrasi v1→v2, validasi, penyusun prompt, CSV, backup v1/v2
 │       │   └── app.js                # UI: render, navigasi, modal, aksi; semua data pengguna di-escape
 │       └── res/                      # tema, warna, ikon launcher adaptif (vector)
@@ -148,7 +148,7 @@ Versi terkunci: AGP 8.5.2 · Kotlin 1.9.24 · Gradle 8.9 · compileSdk/targetSdk
 
 ## 6. Memasang APK (tanpa coding)
 
-1. Salin file `dist/VidPrompt-1.1.1-release.apk` ke HP Android (8.0 / API 26 ke atas).
+1. Unduh APK rilis terbaru (v1.2.8) dari halaman GitHub Releases, lalu salin ke HP Android (8.0 / API 26 ke atas).
 2. Buka file itu dari File Manager / browser unduhan HP.
 3. Bila diminta, izinkan **“Instal aplikasi tidak dikenal”** untuk aplikasi yang dipakai membuka file (hanya untuk instalasi ini).
 4. Tekan **Pasang**, lalu buka **VidPrompt** dari launcher (ikon teal dengan balon bicara putih berisi simbol prompt `>_` – logo pemilik).
@@ -189,7 +189,7 @@ Semua kritik audit (18 temuan + temuan baru) dipecah dan diberi kode di **[ROADM
 ## 8c. Kredit & lisensi pihak ketiga
 
 - Ikon aplikasi & merek: **logo milik pemilik** (`VidPrompt_logo_icon.eps`, Adobe Illustrator, 2024) – dikonversi ke vektor (Ghostscript → PDF → SVG) **tanpa mengubah bentuk**; hanya warna (putih di atas aksen `#0F5C5A`; `currentColor` di sidebar) dan skala seragam (zona aman ikon adaptif Ø66 dp). Ikon sebelumnya (trace Vecteezy 47428370) sudah **tidak dipakai** sejak v1.1.1.
-- Font: Plus Jakarta Sans (tokotype) & JetBrains Mono (JetBrains) — SIL OFL 1.1 (`app/src/main/assets/www/fonts/OFL-*.txt`).
+- Font: Sora & Caveat, serta JetBrains Mono (JetBrains) untuk blok prompt — SIL OFL 1.1 (`app/src/main/assets/www/fonts/OFL-*.txt`).
 - Ikon perintah & navigasi: **with-icons-brutal** v0.6.0 — MIT (`app/src/main/assets/www/licenses/with-icons-brutal.txt`), 35 ikon terpilih dari paket neo-brutalism milik pemilik, digambar inline tanpa CDN.
 
 ## 9. Repositori & rilis
